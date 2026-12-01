@@ -378,6 +378,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": 59,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 2
    }
@@ -393,23 +395,27 @@
     "supervisor_lost_ms": 107,
     "zero_speed_applied_ms": 108,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Kill actuatord": {
-   "text": "controller left NORMAL after 104 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261201-124817_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261201-124817.jsonl",
+   "text": "controller left NORMAL after 180 ms; drive_sim (software model of a deadman) output 0 after 103 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261201-170511_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261201-170511.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 104,
+    "detect_ms": 180,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "events_after_5s": 22,
-    "events_after_fault": 123
+    "drive_zero_ms": 103,
+    "drive_deadman_ms": 103,
+    "events_after_5s": 20,
+    "events_after_fault": 121
    }
   },
   "Kill riskd": {
@@ -423,6 +429,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": 191,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 64,
     "events_after_fault": 368
    }
@@ -438,6 +446,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 0
    }
@@ -453,6 +463,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": 51,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 2
    }
@@ -468,22 +480,26 @@
     "supervisor_lost_ms": 100,
     "zero_speed_applied_ms": 100,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Freeze actuatord": {
-   "text": "controller left NORMAL after 206 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261201-124837_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261201-124837.jsonl",
+   "text": "controller left NORMAL after 186 ms; drive_sim (software model of a deadman) output 0 after 96 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261201-170533_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261201-170533.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 206,
+    "detect_ms": 186,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "events_after_5s": 22,
+    "drive_zero_ms": 96,
+    "drive_deadman_ms": 96,
+    "events_after_5s": 20,
     "events_after_fault": 121
    }
   },
@@ -498,6 +514,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": 183,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 63,
     "events_after_fault": 367
    }
@@ -513,6 +531,8 @@
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
+    "drive_zero_ms": null,
+    "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 0
    }

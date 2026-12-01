@@ -184,4 +184,24 @@ private:
     bool seen_ = false;
 };
 
+// Software MODEL of a hardware deadman at the drive (drive_sim). The motor output follows the last refreshed value
+// only while refreshes keep arriving; if none arrives within timeout_ms (or none ever did) the output is forced to 0
+// without any command from actuatord. A refresh after the lapse restores following. Emulated, not hardware.
+struct DriveDeadmanConfig { uint32_t timeout_ms = 100; };
+
+class DriveDeadman {
+public:
+    explicit DriveDeadman(const DriveDeadmanConfig& c = DriveDeadmanConfig()) : c_(c) {}
+    void refresh(uint64_t now_ns, int32_t value) { seen_ = true; last_ns_ = now_ns; value_ = value; }
+    bool expired(uint64_t now_ns) const { return !seen_ || (now_ns > last_ns_ && (now_ns - last_ns_) / 1000000ULL > c_.timeout_ms); }
+    int32_t output(uint64_t now_ns) const { return expired(now_ns) ? 0 : value_; }
+    uint64_t age_ms(uint64_t now_ns) const { return seen_ && now_ns > last_ns_ ? (now_ns - last_ns_) / 1000000ULL : 0; }
+
+private:
+    DriveDeadmanConfig c_;
+    uint64_t last_ns_ = 0;
+    int32_t value_ = 0;
+    bool seen_ = false;
+};
+
 }  // namespace edgert

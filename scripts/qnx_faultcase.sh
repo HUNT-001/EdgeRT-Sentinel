@@ -11,7 +11,7 @@ BIN=${BIN:-.}; CSV=${CSV:-hold_far.csv}
 if [ "$(uname -s)" = "QNX" ]; then RT=${RT:-1}; LOGDIR=${LOGDIR:-/dev/shmem/edgert}; else LOGDIR=${LOGDIR:-/tmp/edgert_fault}; fi
 export RT LOGDIR
 mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
-if [ -n "$RT" ]; then P_TELE="--prio 20"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
+if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
 NAME="fault_${ACT}_${SVC}"; RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
 echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"
@@ -20,7 +20,9 @@ echo "@@INFO scenario=$CSV rt=${RT:-0} fault=$ACT $SVC fault_at_s=8 observe_s=6"
 echo "@@STACKLOG-BEGIN"
 "$BIN/telemetryd" $P_TELE > "$LOGDIR/telemetry.jsonl" 2> "$LOGDIR/telemetryd.log" & PT=$!
 sleep 1
-"$BIN/actuatord" $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PA=$!
+"$BIN/drive_sim" $P_DRIVE > "$LOGDIR/drive_sim.log" 2>&1 & PD=$!   # software model of a hardware deadman
+sleep 1
+"$BIN/actuatord" --drive $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PA=$!
 "$BIN/safetyd" $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd.log" 2>&1 & PS=$!
 "$BIN/riskd" $P_RISK --persist > "$LOGDIR/riskd.log" 2>&1 & PR=$!
 sleep 1
@@ -31,9 +33,9 @@ sleep 8
 case "$SVC" in motiond) TP=$PM;; safetyd) TP=$PS;; actuatord) TP=$PA;; riskd) TP=$PR;; telemetryd) TP=$PT;; esac
 "$BIN/faultinj" $FA $TP $SVC
 sleep 6
-for p in $PX $PM $PR $PS $PA $PT; do kill -9 $p 2>/dev/null; done
+for p in $PX $PM $PR $PS $PA $PD $PT; do kill -9 $p 2>/dev/null; done
 sleep 1
-for f in actuatord safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done
+for f in actuatord drive_sim safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done
 echo "--- telemetry ($(wc -l < "$LOGDIR/telemetry.jsonl") events)"; cat "$LOGDIR/telemetryd.log"
 echo "@@STACKLOG-END rc=0"
 echo "@@TELEMETRY-BEGIN"

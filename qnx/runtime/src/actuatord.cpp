@@ -8,6 +8,8 @@
 // Log lines (absolute CLOCK_MONOTONIC ms, comparable across processes):
 //   ACT t_ms=<ms> applied=<mm/s> src=<init|motiond|safetyd|timeout|reset|supervisor> reason=<n>
 //   ACT SUPERVISOR_LOST t_ms=<ms> gap_ms=<ms since last safetyd pulse>
+//   4. with --drive, the applied speed is refreshed to drive_sim (a software model of a hardware deadman) at least every
+//      20 ms via PULSE_DRIVE_REFRESH; if actuatord dies or freezes, drive_sim forces the output to 0 by itself.
 // A SafetyCommand with state=DEGRADED releases the latch (sent only by safetyd after an operator reset).
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,12 +26,14 @@ int main(int argc, char** argv) {
     int prio = 0;
     uint32_t cmd_timeout_ms = 100;
     SupervisorConfig sc;
+    bool use_drive = false;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--cmd-timeout-ms") && i + 1 < argc) cmd_timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--sup-timeout-ms") && i + 1 < argc) sc.timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--sup-grace-ms") && i + 1 < argc) sc.startup_grace_ms = static_cast<uint32_t>(atoi(argv[++i]));
-        else { fprintf(stderr, "usage: actuatord [--prio P] [--cmd-timeout-ms N] [--sup-timeout-ms N] [--sup-grace-ms N]\n"); return 2; }
+        else if (!strcmp(argv[i], "--drive")) use_drive = true;
+        else { fprintf(stderr, "usage: actuatord [--drive] [--prio P] [--cmd-timeout-ms N] [--sup-timeout-ms N] [--sup-grace-ms N]\n"); return 2; }
     }
     install_stop_handlers();
     TeleTx tele(ServiceId::ACTUATOR, prio > 0 ? 20 : 0);
@@ -39,6 +43,9 @@ int main(int argc, char** argv) {
     if (!s) { perror("actuatord: server_open"); return 1; }
     server_set_exit_when_idle(s, false);
 
+    Client* drive = use_drive ? connect_retry(NAME_DRIVE, 3000) : nullptr;
+    if (use_drive && !drive) { fprintf(stderr, "actuatord: --drive but drive_sim not found\n"); return 1; }
+    uint64_t last_refresh_ns = 0;
     SupervisorWatch sup(now_ns(), sc);
     bool latched = false, timed_out = false, have_cmd = false;
     SafetyReason latch_reason = SafetyReason::NONE;
@@ -56,10 +63,18 @@ int main(int argc, char** argv) {
                       !strcmp(why, "motiond") ? 1 : !strcmp(why, "safetyd") ? 2 : !strcmp(why, "timeout") ? 3 : !strcmp(why, "reset") ? 4 : !strcmp(why, "supervisor") ? 5 : 0);
             printf("ACT t_ms=%llu applied=%d src=%s reason=%u\n", (unsigned long long)ms_of(now_ns()), v, why, reason);
             fflush(stdout);
+            if (drive) { client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied)); last_refresh_ns = now_ns(); }
         }
     };
 
     while (!g_stop) {
+        if (drive) {
+            const uint64_t t = now_ns();
+            if (last_refresh_ns == 0 || ms_of(t - last_refresh_ns) >= 20) {  // refresh even when idle: liveness for the deadman
+                client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied));
+                last_refresh_ns = t;
+            }
+        }
         union { ControlCommand c; SafetyCommand sc; uint8_t raw[64]; } m;
         size_t n = 0;
         int h = server_receive(s, &m, sizeof m, &n, 10);
@@ -143,6 +158,7 @@ int main(int argc, char** argv) {
     printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu supervisor_losses=%llu\n",
            (unsigned long long)commands, (unsigned long long)safety_stops, (unsigned long long)timeouts,
            (unsigned long long)bad, (unsigned long long)max_gap_ms, (unsigned long long)sup_losses);
+    if (drive) client_close(drive);
     server_close(s);
     return 0;
 }

@@ -54,6 +54,16 @@ SIGSTOP'd riskd or actuatord used to stall the control loop. A missed deadline c
 QNX (2026-12-01, single runs): freeze actuatord now gives `MOTION FAULT actuator` and SAFE STOP after 206 ms with
 no safetyd trip; freeze riskd makes motiond itself reach SAFE_STOP (183 ms to zero speed) with no safetyd trip.
 
+## drive_sim: software model of a hardware deadman (emulated)
+`drive_sim` is a separate process that owns the motor output. It is a SOFTWARE MODEL of the deadman or watchdog
+relay described below, not hardware, and everything runs under QEMU. actuatord (started with `--drive`) refreshes it
+with `PULSE_DRIVE_REFRESH` (value = applied speed) on every change and at least every 20 ms. If no refresh arrives
+for 100 ms, or none ever did, drive_sim forces its output to 0 without any command from actuatord, and it follows
+actuatord again when refreshes resume. Logic: `DriveDeadman` in `edgert_control.h`, unit-tested in
+`tests/unit/test_control.cpp`. Log: `DRIVE t_ms=<ms> output=<mm/s> src=<init|actuatord|deadman>`.
+It closes the software gap only in the model: a real drive still needs the real relay. The model's refresh is a
+pulse from the actuatord loop, so a loop that keeps pulsing while wedged would not be caught.
+
 ## Remaining hardware requirement
 Software cannot command a frozen or dead actuatord: if it stops, nothing applies a new speed and the drive keeps
 its last setpoint. motiond latches SAFE_STOP (ACTUATOR_TIMEOUT) and safetyd's watchdog still fires, but both

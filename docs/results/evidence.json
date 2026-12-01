@@ -388,6 +388,48 @@
       "SCHED_FIFO (RT=1)",
       "scenario run, 2026-12-01"
      ]
+    },
+    {
+     "label": "QNX fault: kill actuatord, drive_sim (software model of a hardware deadman) output 0 by deadman lapse (INJECT t_ms 35790 to DRIVE t_ms 35893)",
+     "value": "103",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261201-170511_stack.txt",
+     "match": "DRIVE t_ms=35893 output=0 src=deadman",
+     "run": "qnx_autorun.py fault:kill:actuatord. Single run, emulated under QEMU. Last ACT line is t_ms=29830 (none after the injection), so no command from actuatord caused the zero. Injection to matched line, same CLOCK_MONOTONIC.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX fault: freeze actuatord, drive_sim (software model of a hardware deadman) output 0 by deadman lapse (INJECT t_ms 57080 to DRIVE t_ms 57176)",
+     "value": "96",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261201-170533_stack.txt",
+     "match": "DRIVE t_ms=57176 output=0 src=deadman",
+     "run": "qnx_autorun.py fault:freeze:actuatord. Single run, emulated under QEMU. Last ACT line is t_ms=51126 (none after the injection). 96 ms because the last refresh arrived up to 20 ms before the injection.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX approach run with drive_sim: deadman lapses while actuatord is alive",
+     "value": "0",
+     "unit": "lapses",
+     "source": "docs/results/runtime/qnx_approach_rt_20261201-170455_stack.txt",
+     "match": "drive_sim: stopped refreshes=553 deadman_lapses=0",
+     "run": "qnx_autorun.py approach. Single run, emulated under QEMU.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

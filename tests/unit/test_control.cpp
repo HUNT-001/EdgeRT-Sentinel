@@ -243,6 +243,29 @@ static void test_supervisor() {
     }
 }
 
+static void test_drive_deadman() {
+    {
+        DriveDeadman d;
+        CHECK(d.expired(0) && d.output(5000 * MS) == 0);       // never refreshed: output 0
+        d.refresh(1000 * MS, 700);
+        CHECK(!d.expired(1000 * MS) && d.output(1000 * MS) == 700);
+        CHECK(d.output(1100 * MS) == 700);                     // exactly at the limit: still follows
+        CHECK(d.expired(1101 * MS) && d.output(1101 * MS) == 0);  // no refresh for > 100 ms: forced to 0
+        CHECK(d.age_ms(1130 * MS) == 130);
+        d.refresh(1200 * MS, 300);                             // refresh resumes: follows again
+        CHECK(d.output(1250 * MS) == 300);
+    }
+    {
+        DriveDeadman d;                                        // a refresh carrying 0 keeps the drive alive at 0
+        d.refresh(0, 0);
+        CHECK(!d.expired(50 * MS) && d.output(50 * MS) == 0);
+        DriveDeadmanConfig c; c.timeout_ms = 40;
+        DriveDeadman e(c);
+        e.refresh(0, -250);                                    // negative speeds (reverse) pass through
+        CHECK(e.output(40 * MS) == -250 && e.output(41 * MS) == 0);
+    }
+}
+
 // ---- scenario replay with invariants ------------------------------------------------------------
 
 struct Fr { long t_ms, flags, age, level, vmax, status; };
@@ -314,6 +337,7 @@ int main(int argc, char** argv) {
     test_actuator_timeout_latches();
     test_monitor();
     test_supervisor();
+    test_drive_deadman();
 
     if (argc > 1) {
         const char* d = argv[1];

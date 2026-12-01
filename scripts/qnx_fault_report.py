@@ -41,8 +41,12 @@ def svc_case(act, svc):
     if sup and zero and fin: fin += " (actuatord latched itself: safetyd supervisor lost)"
     if wd and zero and not sc: fin = "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)"
     before = [e for e in ev if e["t_ms"] < t0 and e["ev"] == "actuator_applied"]
+    drv = [(int(a), int(b), c) for a, b, c in re.findall(r"^DRIVE t_ms=(\d+) output=(-?\d+) src=(\w+)", log.read_text(), re.M)]
+    dz = next((t for t, o, _ in drv if t >= t0 and o == 0), None)             # drive_sim (software model of a deadman) output first 0
+    dd = next((t for t, o, src in drv if t >= t0 and o == 0 and src == "deadman"), None)
     obs = {"final_state": fin, "detect_ms": det["t_ms"] - t0 if det else None, "watchdog_trip_ms": wd["t_ms"] - t0 if wd else None,
            "supervisor_lost_ms": sup["t_ms"] - t0 if sup else None, "zero_speed_applied_ms": zero["t_ms"] - t0 if zero else None, "speed_before_mm_s": before[-1]["v0"] if before else None,
+           "drive_zero_ms": dz - t0 if dz is not None else None, "drive_deadman_ms": dd - t0 if dd is not None else None,
            "events_after_5s": sum(1 for e in ev if e["t_ms"] > t0 + 5000), "events_after_fault": len(post)}
     return obs, rec, log
 
@@ -53,6 +57,8 @@ def describe(title, obs):
     if obs.get("supervisor_lost_ms") is not None: p.append(f"actuatord latched on supervisor loss {obs['supervisor_lost_ms']} ms after the fault")
     if obs["detect_ms"] is not None: p.append(f"controller left NORMAL after {obs['detect_ms']} ms")
     if obs["zero_speed_applied_ms"] is not None: p.append(f"zero speed applied after {obs['zero_speed_applied_ms']} ms")
+    if obs.get("drive_zero_ms") is not None:
+        p.append(f"drive_sim (software model of a deadman) output 0 after {obs['drive_zero_ms']} ms" + (" by deadman lapse, no actuatord command" if obs.get("drive_deadman_ms") is not None else ""))
     if not p: p.append("no trip, no state change and no zero-speed command within 6 s")
     if not obs["events_after_5s"]: p.append("no telemetry events after 5 s")
     return "; ".join(p) + f"; final state {obs['final_state'] or 'not visible in telemetry'} (single run, QNX under QEMU)"

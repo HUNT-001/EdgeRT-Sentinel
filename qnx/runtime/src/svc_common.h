@@ -149,5 +149,6 @@ constexpr const char* NAME_RISKD = "edgert_riskd";
 constexpr const char* NAME_MOTIOND = "edgert_motiond";
 constexpr const char* NAME_SAFETYD = "edgert_safetyd";
 constexpr const char* NAME_ACTUATORD = "edgert_actuatord";
+constexpr const char* NAME_DRIVE = "edgert_drive";  // drive_sim: software model of a hardware deadman
 
 }  // namespace edgert

@@ -267,3 +267,35 @@ def test_telemetryd_loss_is_counted_not_fatal(tmp_path):
         assert "SAFETYD trip" not in (logs / "safetyd.log").read_text()
     finally:
         _finish(p, pid)
+
+
+DRIVE = re.compile(r"DRIVE t_ms=(\d+) output=(-?\d+) src=(\w+)")
+
+
+@pytest.mark.parametrize("action", ["kill", "freeze"])
+def test_drive_sim_zeroes_output_when_actuatord_dies(tmp_path, action):
+    """drive_sim is a SOFTWARE MODEL of a hardware deadman: with actuatord killed or frozen, its output goes to 0 within
+    about 100 ms and without any command from actuatord (no ACT line after the injection)."""
+    p, logs, pid, t_fault = _fault_run(tmp_path, "actuatord", action, observe_s=1.0)
+    t_inj_ms = (time.monotonic() - (time.time() - t_fault)) * 1000  # CLOCK_MONOTONIC ms at the injection
+    try:
+        drv = [(int(a), int(b), c) for a, b, c in DRIVE.findall((logs / "drive_sim.log").read_text())]
+        assert any(o > 0 and src == "actuatord" for _, o, src in drv), drv      # it followed actuatord before the fault
+        zero = [t for t, o, src in drv if o == 0 and src == "deadman" and t >= t_inj_ms - 50]
+        assert zero, drv
+        assert zero[0] - t_inj_ms <= 200, zero[0] - t_inj_ms                  # deadline 100 ms + poll + scheduling
+        assert drv[-1][1] == 0
+        last_act_ms = int(re.findall(r"ACT t_ms=(\d+)", (logs / "actuatord.log").read_text())[-1])
+        assert last_act_ms < zero[0]                                           # actuatord said nothing at or after the lapse
+    finally:
+        _finish(p, pid)
+
+
+def test_drive_sim_follows_actuatord_in_a_healthy_run(tmp_path):
+    rc, r = run_stack(tmp_path, "approach_stop")
+    text = (tmp_path / "logs" / "drive_sim.log").read_text()
+    drv = [(int(a), int(b), c) for a, b, c in DRIVE.findall(text)]
+    applied = {a for _, a, _, _ in r["act"]}
+    assert drv and max(o for _, o, _ in drv) > 0
+    assert {o for _, o, _ in drv} <= applied | {0}   # every drive output was an applied speed (or 0)
+    assert "src=deadman" not in text                 # the deadman never lapsed while actuatord was alive

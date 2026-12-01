@@ -10,7 +10,7 @@ LOGDIR=${LOGDIR:-/tmp/edgert_stack}; TAIL_MS=${TAIL_MS:-1500}
 mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
 
 if [ -n "$RT" ]; then
-  P_TELE="--prio 20"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"
+  P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"
 fi
 
 PIDS=""
@@ -19,7 +19,9 @@ trap cleanup EXIT INT TERM
 
 "$BIN/telemetryd" $P_TELE > "$LOGDIR/telemetry.jsonl" 2> "$LOGDIR/telemetryd.log" & PIDS="$PIDS $!"
 sleep 0.3 2>/dev/null || sleep 1
-"$BIN/actuatord" $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PIDS="$PIDS $!"
+"$BIN/drive_sim" $P_DRIVE > "$LOGDIR/drive_sim.log" 2>&1 & PIDS="$PIDS $!"   # software model of a hardware deadman
+sleep 0.3 2>/dev/null || sleep 1
+"$BIN/actuatord" --drive $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PIDS="$PIDS $!"
 "$BIN/safetyd" $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd.log" 2>&1 & SAFE=$!; PIDS="$PIDS $SAFE"
 "$BIN/riskd" $P_RISK --persist > "$LOGDIR/riskd.log" 2>&1 & PIDS="$PIDS $!"
 sleep 1
@@ -33,6 +35,6 @@ RC=$?
 kill $SAFE $MOT 2>/dev/null; sleep 1
 cleanup; sleep 1
 
-for f in actuatord safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done
+for f in actuatord drive_sim safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done
 echo "--- telemetry ($(wc -l < "$LOGDIR/telemetry.jsonl") events, full stream in $LOGDIR/telemetry.jsonl)"; cat "$LOGDIR/telemetryd.log"
 exit $RC
