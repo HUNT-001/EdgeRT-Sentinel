@@ -22,3 +22,8 @@ qnx800/
 
 accelerator/vectors/random_seeded.csv
 build_risk/
+*.tgz
+*.restore
+accelerator/hls/build_sweep_*/
+__pycache__/
+.venv/
