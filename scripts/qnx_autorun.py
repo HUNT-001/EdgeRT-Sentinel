@@ -26,7 +26,7 @@ JOBS = {
     "soakdisk": ("soak1", "LOGDIR=/data/home/root/stack SOAK=1 sh ./qnx_capture.sh soak1 soak_10min.csv", 1200),
 }
 FAULT_JOBS = [f"fault:{a}:{s}" for s in ("motiond", "safetyd", "actuatord", "riskd", "telemetryd") for a in ("kill", "freeze")] + \
-             ["csv:sensor_stale.csv", "csv:dropout_recovery.csv", "csv:invalid_frame.csv"]
+             ["csv:sensor_stale.csv", "csv:dropout_recovery.csv", "csv:invalid_frame.csv", "csv:low_confidence.csv"]
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
@@ -86,6 +86,7 @@ def main():
     ap.add_argument("jobs", nargs="+"); ap.add_argument("--build", action="store_true", help="build_qnx.sh + bake_runtime.sh first")
     ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
     ap.add_argument("--no-import", action="store_true")
+    ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
     a = ap.parse_args()
     jobs = []
     names = []
@@ -98,6 +99,7 @@ def main():
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
         else: sys.exit(f"unknown job {j!r}; use faults, approach, crash, wedge, soak, soakdisk or csv:<file>")
+    jobs = jobs * max(1, a.repeat)
     sdp = os.environ.get("QNX_SDP", str(Path.home() / "qnx800")); vm = os.environ.get("EDGERT_VM_DIR", str(Path.home() / "edgert-qnxvm"))
     if subprocess.run([sys.executable, "-c", "import edgert"], cwd=ROOT / "host", capture_output=True).returncode != 0 and not os.environ.get("PYTHONPATH"):
         os.environ["PYTHONPATH"] = str(ROOT / "host")
@@ -123,12 +125,13 @@ def main():
         con.send("ls\r"); out = con.sync(20, "ls output")
         for need in ("qnx_capture.sh", "stack_run.sh"):
             if need not in out: raise RuntimeError(f"{need} is not in the image. Re-run with --build (the image is stale).")
+        done_n = 0
         for key, name, cmdline, tmo in jobs:
-            t0 = time.time(); print(f"[{key}] running ...", flush=True)
+            t0 = time.time(); print(f"[{key}] running ... ({done_n + 1}/{len(jobs)})", flush=True)
             con.send(cmdline + "\r")
             con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
             con.sync(30, "prompt after the capture")
-            print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True)
+            print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True); done_n += 1
             if key in ("soak", "soakdisk"):
                 ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
                 for c in DIAG:
@@ -146,6 +149,8 @@ def main():
         p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
     print("console log:", logf)
+    if not a.no_import and a.repeat > 1:
+        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), str(logf), stamp], cwd=ROOT).returncode)
     if not a.no_import:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "import_qnx_capture.py"), str(logf)], cwd=ROOT)
         if any(j[0].startswith("fault:") or j[0].startswith("csv:") for j in jobs):
