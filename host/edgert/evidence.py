@@ -131,3 +131,53 @@ def read_recording(root: Path, name: str) -> bytes | None:
         return None
     p = root / REC_DIR / name
     return p.read_bytes() if p.is_file() else None
+
+
+# ---- causal timeline of a recorded fault run -------------------------------------------------------------------------
+# Built only from captured timestamps: the INJECT line printed by faultinj, the telemetry events of the recording and the
+# DRIVE/MOTION lines of the stack log. Nothing here is a constant: shift all captured times and every dt shifts with them.
+_STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
+_REASON = {0: "none", 1: "sensor stale", 2: "risk stale", 3: "risk invalid", 4: "deadline miss", 5: "critical risk",
+           6: "heartbeat lost", 7: "actuator timeout", 8: "command invalid", 9: "supervisor lost"}
+
+
+def timeline(root: Path, name: str) -> dict:
+    """Ordered events of one recorded QNX fault run, with dt_ms relative to the injection. {"error": ...} if not a fault run."""
+    import re
+    rec = read_recording(root, name)
+    if rec is None:
+        return {"error": "recording not found"}
+    stack = root / "docs" / "results" / "runtime" / (name[:-len(".jsonl")] + "_stack.txt")
+    text = stack.read_text(errors="replace") if stack.is_file() else ""
+    m = re.search(r"INJECT t_ms=(\d+) action=(\w+) target=(\w+) pid=\d+ rc=(\d+)", text)
+    if not m or m.group(4) != "0":
+        return {"error": "not a fault run: no successful INJECT line in " + stack.name}
+    t0 = int(m.group(1))
+    evs = [json.loads(l) for l in rec.decode().splitlines() if l.strip()]
+    post = [e for e in evs if e["t_ms"] >= t0]
+    out = [{"t_ms": t0, "kind": "injection", "label": f"fault injected: {m.group(2)} {m.group(3)}", "source": "INJECT line (faultinj)"}]
+    det = next((e for e in post if e["ev"] == "control_cycle" and (e["v2"] >> 20) & 15 != 0), None)
+    if det:
+        out.append({"t_ms": det["t_ms"], "kind": "detection", "label": "controller left NORMAL (" + _STATE.get((det["v2"] >> 20) & 15, "?") + ")", "source": "telemetry control_cycle"})
+    for e in post:
+        if e["ev"] == "watchdog_trip":
+            out.append({"t_ms": e["t_ms"], "kind": "detection", "label": f"safetyd watchdog trip (gap {e['v0']} ms)", "source": "telemetry watchdog_trip"})
+        elif e["ev"] == "supervisor_lost":
+            out.append({"t_ms": e["t_ms"], "kind": "detection", "label": f"actuatord: safetyd supervisor lost (gap {e['v0']} ms)", "source": "telemetry supervisor_lost"})
+        elif e["ev"] == "state_change":
+            out.append({"t_ms": e["t_ms"], "kind": "state", "label": f"state -> {_STATE.get(e['v0'], e['v0'])} (reason {_REASON.get(e['v1'], e['v1'])})", "source": "telemetry state_change"})
+    z = next((e for e in post if e["ev"] == "actuator_applied" and e["v0"] == 0), None)
+    if z:
+        out.append({"t_ms": z["t_ms"], "kind": "zero", "label": "actuatord applied 0", "source": "telemetry actuator_applied"})
+    for t, o, src in ((int(a), int(b), c) for a, b, c in re.findall(r"^DRIVE t_ms=(\d+) output=(-?\d+) src=(\w+)", text, re.M)):
+        if t >= t0 and o == 0:
+            out.append({"t_ms": t, "kind": "zero", "label": "drive_sim output 0 (" + src + "; software model of a hardware deadman)", "source": "stack log DRIVE line"})
+            break
+    for what, t in re.findall(r"^MOTION FAULT (\w+) t_ms=(\d+)", text, re.M):
+        if int(t) >= t0:
+            out.append({"t_ms": int(t), "kind": "detection", "label": f"motiond: MOTION FAULT {what}", "source": "stack log MOTION FAULT line"})
+    out.sort(key=lambda e: (e["t_ms"], {"injection": 0, "detection": 1, "state": 2, "zero": 3}[e["kind"]]))
+    for e in out:
+        e["dt_ms"] = e["t_ms"] - t0
+    return {"name": name, "inject_t_ms": t0, "events": out, "source": "docs/results/runtime/" + stack.name,
+            "note": "all times are captured timestamps (QNX under QEMU, guest clock); dt is relative to the injection"}

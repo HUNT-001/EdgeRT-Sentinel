@@ -473,6 +473,9 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/recording":
             b = ev.read_recording(ROOT, (qs.get("name") or [""])[0])
             self._send(404 if b is None else 200, b if b is not None else b'{"error":"not found"}', "application/x-ndjson" if b is not None else "application/json")
+        elif path == "/api/timeline":
+            r = ev.timeline(ROOT, (qs.get("name") or [""])[0])
+            self._json(404 if "error" in r else 200, r)
         elif path == "/api/stream":
             self._stream()
         else:

@@ -257,3 +257,68 @@ def test_qnx_capture_import_roundtrip_and_refusal(tmp_path):
     assert meta["target"] == "QNX test"
     bad = qnxcap.write_capture(qnxcap.parse_console(mk(ev[:4], by))[0], tmp_path / "x")
     assert bad["problems"] and not any(w.endswith(".jsonl") for w in bad["written"])
+
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+# ---- causal timeline (item 4): generated from captured timestamps, never hardcoded ----------------------------------
+
+def _fault_recordings():
+    import glob
+    out = {}
+    for f in sorted(glob.glob(str(ROOT / "docs/results/recordings/qnx_fault_*_2026120[1-9]-*.jsonl"))):
+        n = Path(f).name
+        if (ROOT / "docs/results/runtime" / (n[:-6] + "_stack.txt")).is_file() and "INJECT" in (ROOT / "docs/results/runtime" / (n[:-6] + "_stack.txt")).read_text():
+            out[n.rsplit("_", 1)[0]] = n          # latest run per case
+    return list(out.values())
+
+
+def test_timeline_renders_for_at_least_three_recorded_fault_runs(server):
+    names = _fault_recordings()
+    assert len(names) >= 3, names
+    reacted = 0
+    for n in names:
+        st, j = call(server, "GET", "/api/timeline?name=" + n)
+        assert st == 200, (n, j)
+        ev = j["events"]
+        assert ev[0]["kind"] == "injection" and ev[0]["dt_ms"] == 0
+        assert [e["t_ms"] for e in ev] == sorted(e["t_ms"] for e in ev)       # chronological
+        reacted += any(e["kind"] in ("zero", "state") for e in ev)           # telemetryd faults legitimately show no reaction
+        assert all(e["dt_ms"] == e["t_ms"] - j["inject_t_ms"] for e in ev)
+    assert reacted >= 3
+
+
+def test_timeline_is_derived_from_the_capture_not_hardcoded(tmp_path):
+    import json
+    from edgert import evidence as ev
+
+    def build(root, shift):
+        (root / "docs/results/recordings").mkdir(parents=True)
+        (root / "docs/results/runtime").mkdir(parents=True)
+        t0 = 1000 + shift
+        rows = [{"t_ms": t0 - 20, "src": "motion", "ev": "control_cycle", "v0": 500, "v1": 0, "v2": 0},
+                {"t_ms": t0 + 30, "src": "motion", "ev": "control_cycle", "v0": 500, "v1": 0, "v2": 2 << 20},
+                {"t_ms": t0 + 55, "src": "motion", "ev": "state_change", "v0": 2, "v1": 9, "v2": 7},
+                {"t_ms": t0 + 70, "src": "actuator", "ev": "actuator_applied", "v0": 0, "v1": 0, "v2": 5}]
+        (root / "docs/results/recordings/qnx_fault_kill_x_1.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        (root / "docs/results/runtime/qnx_fault_kill_x_1_stack.txt").write_text(
+            f"INJECT t_ms={t0} action=kill target=x pid=1 rc=0\nDRIVE t_ms={t0 + 90} output=0 src=deadman\n")
+    a, b = tmp_path / "a", tmp_path / "b"
+    build(a, 0); build(b, 7777)
+    ta, tb = ev.timeline(a, "qnx_fault_kill_x_1.jsonl"), ev.timeline(b, "qnx_fault_kill_x_1.jsonl")
+    assert [e["dt_ms"] for e in ta["events"]] == [e["dt_ms"] for e in tb["events"]] == [0, 30, 55, 70, 90]
+    assert [e["t_ms"] for e in tb["events"]] == [e["t_ms"] + 7777 for e in ta["events"]]
+    assert [e["kind"] for e in ta["events"]] == ["injection", "detection", "state", "zero", "zero"]
+
+
+def test_timeline_refuses_a_run_without_an_injection(server):
+    import glob
+    plain = [Path(f).name for f in glob.glob(str(ROOT / "docs/results/recordings/qnx_approach_rt_*.jsonl"))]
+    assert plain
+    st, j = call(server, "GET", "/api/timeline?name=" + plain[0])
+    assert st == 404 and "not a fault run" in j["error"]
+    st, j = call(server, "GET", "/api/timeline?name=../x.jsonl")
+    assert st == 404
