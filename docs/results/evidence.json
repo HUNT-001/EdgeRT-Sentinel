@@ -430,6 +430,34 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, 2026-12-01"
      ]
+    },
+    {
+     "label": "Control loop max execution time, approach run with drive_sim (cited in docs/contracts.md)",
+     "value": "12080",
+     "unit": "µs",
+     "source": "docs/results/runtime/qnx_approach_rt_20261201-170455_stack.txt",
+     "match": "MOTION summary cycles=476 misses=0 late=0 max_late_us=2348 max_exec_us=12080",
+     "run": "qnx_autorun.py approach. Single run, QEMU. The 20 ms cycle budget was not exceeded (misses=0).",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-12-01"
+     ]
+    },
+    {
+     "label": "Control loop max execution time, 10-minute RAM soak #2 (cited in docs/contracts.md)",
+     "value": "7894",
+     "unit": "µs",
+     "source": "docs/results/runtime/qnx_soak_ram_20261201-125158_stack.txt",
+     "match": "MOTION summary cycles=30076 misses=0 late=3 max_late_us=8793 max_exec_us=7894",
+     "run": "qnx_autorun.py soak. Single run, QEMU.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-12-01"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
