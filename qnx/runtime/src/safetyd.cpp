@@ -2,6 +2,8 @@
 // commands SAFE_STOP straight to actuatord (never via motiond) and keeps retrying until acknowledged.
 //   SAFETYD trip t_ms=<ms> gap_ms=<ms since last heartbeat> reason=<n>
 //   SAFETYD reset t_ms=<ms> result=<OperatorResult>
+// safetyd is itself supervised: it pulses actuatord (PULSE_SUPERVISOR, advancing counter) every ~20 ms;
+// when the pulses stop actuatord latches SAFE_STOP on its own (SUPERVISOR_LOST).
 // Operator RESET (from motiond): accepted only while heartbeats are fresh. safetyd clears its own latch and
 // itself tells actuatord to release; motiond alone can never unlatch the actuator.
 #include <stdio.h>
@@ -30,13 +32,16 @@ int main(int argc, char** argv) {
     Server* s = server_open(NAME_SAFETYD);
     if (!s) { perror("safetyd: server_open"); return 1; }
     server_set_exit_when_idle(s, false);
-    Client* act = connect_retry(NAME_ACTUATORD, 10000);
-    if (!act) { fprintf(stderr, "safetyd: cannot reach actuatord\n"); return 1; }
+    Client* act_raw = connect_retry(NAME_ACTUATORD, 10000);
+    if (!act_raw) { fprintf(stderr, "safetyd: cannot reach actuatord\n"); return 1; }
+    // Calls to actuatord run on a worker thread: a frozen actuatord must not stall the watchdog loop.
+    TimedCaller* act = new TimedCaller(act_raw, prio);
 
     SafetyMonitor mon(now_ns(), mc);
     uint64_t last_hb_ns = now_ns(), beats = 0;
     bool announced = false, acked = false;
-    uint32_t seq = 0, last_cycle_seen = 0;
+    uint32_t seq = 0, last_cycle_seen = 0, sup_counter = 0;
+    uint64_t last_sup_ns = 0;
     fprintf(stderr, "safetyd: watching heartbeat timeout=%u ms grace=%u ms\n", mc.heartbeat_timeout_ms, mc.startup_grace_ms);
 
     while (!g_stop) {
@@ -44,6 +49,10 @@ int main(int argc, char** argv) {
         size_t n = 0;
         int h = server_receive(s, buf, sizeof buf, &n, 10);
         uint64_t now = now_ns();
+        if (now - last_sup_ns >= 20ULL * 1000000ULL) {  // supervisor pulse: proves this loop is running
+            client_pulse(act_raw, PULSE_SUPERVISOR, ++sup_counter);
+            last_sup_ns = now;
+        }
         if (h == RX_PULSE) {
             int8_t code;
             uint32_t val;
@@ -65,7 +74,7 @@ int main(int argc, char** argv) {
                     rel.monotonic_timestamp_ns = now;
                     rel.state = static_cast<uint8_t>(SafetyState::DEGRADED);  // release the actuator latch
                     Ack ra;
-                    if (client_call(act, &rel, sizeof rel, &ra, sizeof ra, 10) == static_cast<int>(sizeof ra)) {
+                    if (act->call(&rel, sizeof rel, &ra, sizeof ra, 10) == static_cast<int>(sizeof ra)) {
                         mon.reset(now);
                         mon.heartbeat(now, last_cycle_seen);  // keep the monitor armed from the live heartbeat
                         announced = acked = false;
@@ -104,11 +113,10 @@ int main(int argc, char** argv) {
             sc.state = static_cast<uint8_t>(SafetyState::SAFE_STOP);
             sc.reason = static_cast<uint8_t>(SafetyReason::HEARTBEAT_LOST);
             Ack a;
-            if (client_call(act, &sc, sizeof sc, &a, sizeof a, 10) == static_cast<int>(sizeof a)) acked = true;
+            if (act->call(&sc, sizeof sc, &a, sizeof a, 10) == static_cast<int>(sizeof a)) acked = true;
         }
     }
     printf("safetyd: stopped beats=%llu tripped=%d acked=%d\n", (unsigned long long)beats, mon.tripped() ? 1 : 0, acked ? 1 : 0);
     server_close(s);
-    client_close(act);
-    return 0;
+    return 0;  // the TimedCaller worker may be blocked in the kernel; process exit reaps it
 }

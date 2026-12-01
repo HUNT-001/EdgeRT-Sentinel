@@ -1,0 +1,7 @@
+{
+ "source": "EdgeRT Sentinel workbench host stack (telemetryd JSONL, captured over the workbench SSE stream)",
+ "target": "Linux host processes with simulated plant. NOT QNX, NOT QEMU, NOT hardware.",
+ "recorded_at": "2026-11-16",
+ "captured_with": "workbench stack on Linux host; scenario: stale data fault, reset, kill motiond, restart, reset",
+ "notes": "Sample so the replay path can be exercised. Contains runtime telemetry only: no plant, injected-fault or true-distance data. Replace with a real stack_run.sh telemetry.jsonl from the QNX target for target evidence."
+}

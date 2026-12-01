@@ -3,14 +3,19 @@
 //   control thread  : timer tick -> snapshot frame -> riskd (timed call) -> Controller::step ->
 //                     ControlCommand to actuatord (timed call) -> heartbeat pulse to safetyd.
 // The heartbeat is sent LAST in the cycle, so it proves the whole cycle completed.
+// SIGUSR1 = wedge now (same effect as --wedge-after, used by the workbench's Freeze button).
 // Fault injection for tests:  --crash-after N  (SIGKILL self after N control cycles)
 //                             --wedge-after N  (stop all work but keep ticking and pulsing a frozen counter)
 // Log lines (absolute CLOCK_MONOTONIC ms):
 //   MOTION t_ms=<ms> cycle=<n> state=<0 normal|1 degraded|2 safe_stop> reason=<n> speed=<mm/s>   (on change)
 //   MOTION FAULT <crash|wedge> t_ms=<ms> cycle=<n>
 //   MOTION RESET <done|rejected> t_ms=<ms> cycle=<n>        (operator reset outcome; see opctl)
-//   MOTION summary cycles=.. misses=.. late=.. max_late_us=.. max_exec_us=.. riskd_err=.. act_err=..
+//   MOTION DIAG first actuator failure rc=.. errno=.. took_us=..   (first failed actuator call only)
+//   MOTION summary cycles=.. misses=.. late=.. max_late_us=.. max_exec_us=.. riskd_err=.. act_err=.. frames_rx=..
+//                  tele_dropped=<events dropped in motiond's telemetry ring> tele_failed=<events the forward to telemetryd failed>
+#include <errno.h>
 #include <pthread.h>
+#include <unistd.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,11 +41,14 @@ struct Shared {
 static Shared g_sh;
 static Server* g_srv;
 static int g_recv_prio = 0;
+static volatile sig_atomic_t g_wedge_req = 0;
 static uint32_t g_reset_hold_cycles = 25;  // 500 ms to prove healthy inputs after an operator reset
 
 static void* receiver(void*) {
     set_fifo_priority(g_recv_prio);
-    Client* safe_rx = connect_retry(NAME_SAFETYD, 10000);  // own connection: never shared with the control thread
+    Client* safe_rx_raw = connect_retry(NAME_SAFETYD, 10000);  // own connection: never shared with the control thread
+    // timed on a worker: a frozen safetyd must not block this thread (it also carries the sensor frames)
+    TimedCaller* safe_rx = safe_rx_raw ? new TimedCaller(safe_rx_raw, g_recv_prio) : nullptr;
     while (!g_stop) {
         union { SensorMsg m; OperatorCommand oc; uint8_t raw[64]; } u;
         SensorMsg& m = u.m;
@@ -65,7 +73,7 @@ static void* receiver(void*) {
                 OperatorCommand fwd = u.oc;
                 OperatorAck sa;
                 memset(&sa, 0, sizeof sa);
-                const int sn = safe_rx ? client_call(safe_rx, &fwd, sizeof fwd, &sa, sizeof sa, 50) : -1;
+                const int sn = safe_rx ? safe_rx->call(&fwd, sizeof fwd, &sa, sizeof sa, 50) : -1;
                 if (sn == static_cast<int>(sizeof sa) && sa.result == static_cast<uint8_t>(OperatorResult::OK)) {
                     pthread_mutex_lock(&g_sh.mu);
                     g_sh.reset_hold = g_reset_hold_cycles;
@@ -100,7 +108,6 @@ static void* receiver(void*) {
         }
         server_reply(g_srv, h, &a, sizeof a);
     }
-    if (safe_rx) client_close(safe_rx);
     return nullptr;
 }
 
@@ -118,6 +125,12 @@ int main(int argc, char** argv) {
     }
     if (g_recv_prio == 0 && prio > 5) g_recv_prio = prio - 5;  // receiver must never preempt the control loop
     install_stop_handlers();
+    {
+        struct sigaction wa;
+        memset(&wa, 0, sizeof wa);
+        wa.sa_handler = [](int) { g_wedge_req = 1; };
+        sigaction(SIGUSR1, &wa, nullptr);
+    }
     TeleTx tele(ServiceId::MOTION, prio > 0 ? 20 : 0);
     tele.emit(EventCode::SERVICE_START);
 
@@ -132,10 +145,13 @@ int main(int argc, char** argv) {
     pthread_t rt;
     if (pthread_create(&rt, nullptr, receiver, nullptr) != 0) { perror("motiond: pthread_create"); return 1; }
 
-    Client* risk = connect_retry(NAME_RISKD, 10000);
-    Client* act = connect_retry(NAME_ACTUATORD, 10000);
+    Client* risk_c = connect_retry(NAME_RISKD, 10000);
+    Client* act_c = connect_retry(NAME_ACTUATORD, 10000);
     Client* safe = connect_retry(NAME_SAFETYD, 10000);
-    if (!risk || !act || !safe) { fprintf(stderr, "motiond: cannot reach riskd/actuatord/safetyd\n"); g_stop = 1; }
+    // riskd and actuatord calls run on worker threads with a deadline: a frozen server cannot block the control loop
+    TimedCaller* risk = new TimedCaller(risk_c, prio);
+    TimedCaller* act = new TimedCaller(act_c, prio);
+    if (!risk_c || !act_c || !safe) { fprintf(stderr, "motiond: cannot reach riskd/actuatord/safetyd\n"); g_stop = 1; }
 
     if (!g_stop && set_fifo_priority(prio) != 0) { perror("motiond: set priority"); g_stop = 1; }
     Ticker* tk = g_stop ? nullptr : ticker_open(cc.cycle_ms);
@@ -149,6 +165,8 @@ int main(int argc, char** argv) {
     SafetyState last_state = SafetyState::DEGRADED;
     SafetyReason last_reason = SafetyReason::NONE;
     uint64_t misses = 0, late = 0, max_late_ns = 0, max_exec_ns = 0, riskd_err = 0, act_err = 0;
+    constexpr uint32_t kActFailLimit = 5;  // consecutive failed actuator calls (5 x cycle) = actuator fault
+    uint32_t act_fail_run = 0;
     fprintf(stderr, "motiond: running %u ms cycle, prio=%d recv_prio=%d\n", cc.cycle_ms, prio, g_recv_prio);
 
     while (!g_stop) {
@@ -171,7 +189,7 @@ int main(int argc, char** argv) {
             client_pulse(safe, PULSE_HEARTBEAT, tick);
             continue;
         }
-        if (wedge_after >= 0 && static_cast<long>(ctl_cycles) >= wedge_after) {
+        if (g_wedge_req || (wedge_after >= 0 && static_cast<long>(ctl_cycles) >= wedge_after)) {
             if (!wedged) {
                 wedged = true;
                 printf("MOTION FAULT wedge t_ms=%llu cycle=%u\n", (unsigned long long)ms_of(now_ns()), ctl_cycles);
@@ -194,7 +212,7 @@ int main(int argc, char** argv) {
         rq.sensor = frame;
         RiskResponse rp;
         memset(&rp, 0, sizeof rp);
-        const int rn = client_call(risk, &rq, sizeof rq, &rp, sizeof rp, 10);
+        const int rn = risk->call(&rq, sizeof rq, &rp, sizeof rp, 10);
         const bool rok = rn == static_cast<int>(sizeof rp) && risk_response_usable(rp, rq.sequence);
         if (!rok) { ++riskd_err; tele.emit(EventCode::RISK_REJECTED, rq.sequence); }
 
@@ -236,12 +254,30 @@ int main(int argc, char** argv) {
         cmd.reason = static_cast<uint8_t>(out.reason);
         ActuatorAck ak;
         memset(&ak, 0, sizeof ak);
-        const int an = client_call(act, &cmd, sizeof cmd, &ak, sizeof ak, 10);
+        const uint64_t act_t0 = now_ns();
+        const int an = act->call(&cmd, sizeof cmd, &ak, sizeof ak, 10);
+        const int an_errno = errno;
+        const uint64_t act_us = (now_ns() - act_t0) / 1000;
         if (an == static_cast<int>(sizeof ak) && ak.header.type == static_cast<uint16_t>(MsgType::ACTUATOR_ACK)) {
             override_stop = ak.safety_override != 0;
             override_reason = static_cast<SafetyReason>(ak.reason);
+            act_fail_run = 0;
         } else {
-            ++act_err;
+            if (++act_err == 1) {
+                printf("MOTION DIAG first actuator failure rc=%d errno=%d took_us=%llu t_ms=%llu\n", an, an_errno,
+                       (unsigned long long)act_us, (unsigned long long)ms_of(now_ns()));
+                fflush(stdout);
+            }
+            // actuatord dead or hung: stop commanding and latch SAFE_STOP (needs operator reset). This cannot
+            // stop a dead actuator; a hardware deadman at the actuator is still required.
+            if (++act_fail_run >= kActFailLimit) {
+                if (act_fail_run == kActFailLimit) {
+                    printf("MOTION FAULT actuator t_ms=%llu cycle=%u\n", (unsigned long long)ms_of(now_ns()), tick);
+                    fflush(stdout);
+                }
+                override_stop = true;
+                override_reason = SafetyReason::ACTUATOR_TIMEOUT;
+            }
         }
 
         if (first_log || out.state != last_state || out.reason != last_reason) {
@@ -253,6 +289,9 @@ int main(int argc, char** argv) {
             last_reason = out.reason;
             tele.emit(EventCode::STATE_CHANGE, static_cast<uint32_t>(out.state), static_cast<int32_t>(out.reason), tick);
         }
+        if (tick % 5 == 0 && rok)  // 10 Hz detail for the scene view: time to collision, stopping distance, speed limit
+            tele.emit(EventCode::RISK_RESPONSE_RX, rp.time_to_collision_ms, static_cast<int32_t>(rp.stopping_distance_mm),
+                      rp.max_safe_speed_mm_s);
         if (tick % 5 == 0)  // 10 Hz live view: speed, distance, packed risk/state
             tele.emit(EventCode::CONTROL_CYCLE, out.speed_mm_s, static_cast<int32_t>(frame.obstacle_distance_mm),
                       (rok ? rp.risk_q15 : 0u) | ((rok ? rp.risk_level : 4u) << 16) | (static_cast<uint32_t>(out.state) << 20) |
@@ -268,10 +307,10 @@ int main(int argc, char** argv) {
     }
 
     printf("MOTION summary cycles=%u misses=%llu late=%llu max_late_us=%llu max_exec_us=%llu riskd_err=%llu act_err=%llu "
-           "frames_rx=%llu\n",
+           "frames_rx=%llu tele_dropped=%llu tele_failed=%llu\n",
            ctl_cycles, (unsigned long long)misses, (unsigned long long)late, (unsigned long long)(max_late_ns / 1000),
            (unsigned long long)(max_exec_ns / 1000), (unsigned long long)riskd_err, (unsigned long long)act_err,
-           (unsigned long long)g_sh.frames_rx);
+           (unsigned long long)g_sh.frames_rx, (unsigned long long)tele.dropped(), (unsigned long long)tele.send_failed());
     fflush(stdout);
     g_stop = 1;
     pthread_join(rt, nullptr);

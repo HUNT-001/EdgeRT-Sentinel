@@ -1,0 +1,9 @@
+name: low_confidence
+description: Healthy approach, then the sensor reports confidence 0 for 1 s (frames arrive on time, but the risk core must reject them as LOW_CONFIDENCE and fail safe).
+rate_hz: 50
+duration_ms: 4000
+keyframes:
+  - {t: 0,    distance_mm: 8000, ego_speed_mm_s: 800}
+  - {t: 4000, distance_mm: 5000, ego_speed_mm_s: 800}
+faults:
+  - {type: low_confidence, from: 1500, to: 2500}

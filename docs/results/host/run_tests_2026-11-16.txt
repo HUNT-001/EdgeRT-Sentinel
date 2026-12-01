@@ -1,0 +1,15 @@
+== protocol contract (compile-time layout + round trip)
+PROTOCOL TEST: PASS
+== RACE C++ vs golden model (directed + 10000 random)
+GATE RISK TB: PASS (10096 vectors, 6402 batches, 0 errors)
+GATE RISK TB: PASS (496 vectors, 271 batches, 0 errors)
+== python: golden model properties + host CLI/scenarios
+...................                                                      [100%]
+19 passed in 0.72s
+............................................................             [100%]
+60 passed in 98.22s (0:01:38)
+== control policy + safety monitor (unit + scenario invariants)
+CONTROL TEST: PASS (193 checks)
+== riskd IPC replay of all scenarios (host transport)
+ALL TESTS PASS
+exit=0

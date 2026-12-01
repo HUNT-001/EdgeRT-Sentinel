@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Boot the QNX/QEMU image, drive its console, run captures, import the results. One command, no typing on the target.
+
+  python3 scripts/qnx_autorun.py approach crash wedge          # about 3 min including boot
+  python3 scripts/qnx_autorun.py faults                        # fault coverage on QNX
+  python3 scripts/qnx_autorun.py soak                          # about 13 min: 10 min run + diagnostics
+  python3 scripts/qnx_autorun.py --build approach crash wedge  # rebuild + re-bake the image first (about 2-4 min more)
+  python3 scripts/qnx_autorun.py csv:sensor_stale.csv          # any scenario CSV baked into the image
+
+Jobs: faults (10 process faults + 3 sensor-fault scenarios, about 6 min; updates docs/results/workbench/fault_coverage.json), approach, crash, wedge, soak, soak (10 min, logs in RAM), soakdisk (same with logs on the QEMU disk: reproduces the stall), csv:<file>. Needs the SDP env (QNX_SDP, default ~/qnx800), the VM dir
+(EDGERT_VM_DIR, default ~/edgert-qnxvm) and the repo venv active (edgert importable). Only the Python standard library is used.
+Console log: ~/qnx_autorun_<time>.log. Results are imported into docs/results/{recordings,runtime}.
+Soak mode writes no telemetry dump (too large for the console); after it the telemetry file on the target is
+summarised (deadline misses, gaps, trips) into docs/results/runtime/qnx_soak_diag_<time>.txt."""
+import argparse, getpass, os, pty, re, select, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ANSI = re.compile(rb"\x1b\[[0-9;?]*[A-Za-z]")
+JOBS = {
+    "approach": ("approach_rt", "sh ./qnx_capture.sh approach_rt approach_stop.csv", 120),
+    "crash": ("crash_rt", "sh ./qnx_capture.sh crash_rt invalid_frame.csv --crash-after 40", 120),
+    "wedge": ("wedge_rt", "sh ./qnx_capture.sh wedge_rt invalid_frame.csv --wedge-after 40", 120),
+    "soak": ("soak_ram", "SOAK=1 sh ./qnx_capture.sh soak_ram soak_10min.csv", 1200),  # logs in RAM (default)
+    # known-bad reproduction: every log on the QEMU disk. Tripped safetyd twice in 10-minute runs (2026-11-19, 2026-11-22).
+    "soakdisk": ("soak1", "LOGDIR=/data/home/root/stack SOAK=1 sh ./qnx_capture.sh soak1 soak_10min.csv", 1200),
+}
+FAULT_JOBS = [f"fault:{a}:{s}" for s in ("motiond", "safetyd", "actuatord", "riskd", "telemetryd") for a in ("kill", "freeze")] + \
+             ["csv:sensor_stale.csv", "csv:dropout_recovery.csv", "csv:invalid_frame.csv"]
+DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
+        "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
+        "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
+
+
+class Console:
+    def __init__(self, cmd, logfile):
+        self.master, slave = pty.openpty()
+        self.proc = subprocess.Popen(cmd, shell=True, stdin=slave, stdout=slave, stderr=slave, close_fds=True,
+                                     executable="/bin/bash", start_new_session=True)
+        os.close(slave)
+        self.buf = b""; self.log = open(logfile, "wb")
+
+    def _pump(self, timeout):
+        r, _, _ = select.select([self.master], [], [], timeout)
+        if not r:
+            return False
+        try:
+            d = os.read(self.master, 65536)
+        except OSError:
+            return False
+        if not d:
+            return False
+        self.log.write(d); self.log.flush(); self.buf += d
+        return True
+
+    def expect(self, pattern, timeout, what):
+        rx = re.compile(pattern.encode() if isinstance(pattern, str) else pattern)
+        end = time.time() + timeout
+        while time.time() < end:
+            if b"password for" in self.buf:  # mkqnximage asks for sudo (QEMU bridge/tap setup): relay the password from the real terminal
+                self.buf = b""
+                pw = getpass.getpass("sudo password (mkqnximage asks on every boot for the QEMU bridge setup; install /etc/sudoers.d/qnx-qemu to avoid this): ")
+                self.send(pw + "\r"); end = time.time() + timeout
+            m = rx.search(ANSI.sub(b"", self.buf))
+            if m:
+                clean = ANSI.sub(b"", self.buf); out = clean[:m.end()]; self.buf = clean[m.end():]
+                return out.decode(errors="replace")
+            if self.proc.poll() is not None and not self._pump(0.2):
+                break
+            self._pump(0.5)
+        tail = ANSI.sub(b"", self.buf)[-400:].decode(errors="replace")
+        raise TimeoutError(f"timed out after {timeout}s waiting for {what}. Last console text:\n{tail}")
+
+    def sync(self, timeout=30, what="the shell"):
+        """Return everything printed so far, ending at a unique marker echoed by the shell (robust against stray prompts)."""
+        self.n = getattr(self, "n", 0) + 1
+        self.send(f"echo @@RDY-{self.n}\r")
+        return self.expect(rf"(?m)(?:^|# )@@RDY-{self.n}[ \t\r]*$", timeout, what)
+
+    def send(self, s):
+        os.write(self.master, s if isinstance(s, bytes) else s.encode())
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("jobs", nargs="+"); ap.add_argument("--build", action="store_true", help="build_qnx.sh + bake_runtime.sh first")
+    ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
+    ap.add_argument("--no-import", action="store_true")
+    a = ap.parse_args()
+    jobs = []
+    names = []
+    for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
+        names += (FAULT_JOBS if j == "faults" else [j])
+    for j in names:
+        if j.startswith("fault:"):
+            _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
+        elif j in JOBS: jobs.append((j,) + JOBS[j])
+        elif j.startswith("csv:"):
+            f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
+        else: sys.exit(f"unknown job {j!r}; use faults, approach, crash, wedge, soak, soakdisk or csv:<file>")
+    sdp = os.environ.get("QNX_SDP", str(Path.home() / "qnx800")); vm = os.environ.get("EDGERT_VM_DIR", str(Path.home() / "edgert-qnxvm"))
+    if subprocess.run([sys.executable, "-c", "import edgert"], cwd=ROOT / "host", capture_output=True).returncode != 0 and not os.environ.get("PYTHONPATH"):
+        os.environ["PYTHONPATH"] = str(ROOT / "host")
+    est = sum(t[3] // (12 if t[0].startswith("soak") else 8) for t in jobs) + 60 + (240 if a.build else 0)
+    print(f"jobs: {', '.join(j[0] for j in jobs)}. Rough time: {est // 60} min {est % 60:02d} s (boot included).", flush=True)
+    if a.build:
+        for s in ("build_qnx.sh", "bake_runtime.sh"):
+            print("running", s, flush=True)
+            r = subprocess.run(["bash", str(ROOT / "scripts" / s)], cwd=ROOT)
+            if r.returncode: sys.exit(f"{s} failed (exit {r.returncode}); nothing was booted")
+    if not a.qemu_cmd:
+        run = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
+        if run:
+            sys.exit("QEMU is already running:\n" + run + "\nquit it first (pkill -f qemu-system)")
+    stamp = time.strftime("%Y%m%d-%H%M%S"); logf = Path.home() / f"qnx_autorun_{stamp}.log"
+    cmd = a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
+    con = Console(cmd, logf); diag = []
+    try:
+        print("booting QNX ...", flush=True)
+        con.expect(r"Startup complete", 180, "'Startup complete' (is the image built? run with --build)")
+        time.sleep(1); con.send("\r"); con.sync(30, "the QNX shell")
+        con.send("cd /data/home/root\r"); con.sync(20, "prompt after cd")
+        con.send("ls\r"); out = con.sync(20, "ls output")
+        for need in ("qnx_capture.sh", "stack_run.sh"):
+            if need not in out: raise RuntimeError(f"{need} is not in the image. Re-run with --build (the image is stale).")
+        for key, name, cmdline, tmo in jobs:
+            t0 = time.time(); print(f"[{key}] running ...", flush=True)
+            con.send(cmdline + "\r")
+            con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
+            con.sync(30, "prompt after the capture")
+            print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True)
+            if key in ("soak", "soakdisk"):
+                ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
+                for c in DIAG:
+                    c = c.replace("$LD", ld)
+                    con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
+        print("shutting QEMU down ...", flush=True)
+    finally:
+        try:
+            con.send(b"\x01x"); con.proc.wait(timeout=15)
+        except Exception:
+            try: con.proc.kill()
+            except Exception: pass
+        con.log.close()
+    if diag:
+        p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
+        p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
+    print("console log:", logf)
+    if not a.no_import:
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "import_qnx_capture.py"), str(logf)], cwd=ROOT)
+        if any(j[0].startswith("fault:") or j[0].startswith("csv:") for j in jobs):
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_fault_report.py")], cwd=ROOT)
+        sys.exit(r.returncode)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (TimeoutError, RuntimeError) as e:
+        sys.exit(f"qnx_autorun: {e}")

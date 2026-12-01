@@ -28,10 +28,9 @@ sleep 1
 "$BIN/sensor_replayd" $P_SENS --csv "$CSV" --tail-ms "$TAIL_MS" > "$LOGDIR/sensor.log" 2>&1
 RC=$?
 
-# Stop order: safetyd first (so a normal shutdown is not reported as a heartbeat loss), then motiond so
-# its summary prints, then the rest.
-kill $SAFE 2>/dev/null; sleep 1
-kill $MOT 2>/dev/null; sleep 1
+# Stop order: safetyd and motiond together (a normal shutdown must be neither a heartbeat loss nor a supervisor
+# loss: actuatord needs 100 ms without safetyd to latch and motiond exits well inside that), then the rest.
+kill $SAFE $MOT 2>/dev/null; sleep 1
 cleanup; sleep 1
 
 for f in actuatord safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done

@@ -36,6 +36,7 @@ enum class MsgType : uint16_t {
 constexpr int8_t PULSE_TICK = 1;       // periodic timer release
 constexpr int8_t PULSE_HEARTBEAT = 2;  // motiond -> safetyd, value = control cycle number
 constexpr int8_t PULSE_WATCHDOG = 3;   // watchdog expiry notification
+constexpr int8_t PULSE_SUPERVISOR = 4; // safetyd -> actuatord, value = safetyd loop counter (must advance)
 
 enum class SafetyState : uint8_t { NORMAL = 0, DEGRADED = 1, SAFE_STOP = 2 };
 
@@ -49,6 +50,7 @@ enum class SafetyReason : uint8_t {
     HEARTBEAT_LOST = 6,
     ACTUATOR_TIMEOUT = 7,
     COMMAND_INVALID = 8,
+    SUPERVISOR_LOST = 9,  // actuatord stopped receiving safetyd's supervisor pulses
 };
 
 enum class ServiceId : uint16_t { SENSOR = 1, RISK = 2, MOTION = 3, SAFETY = 4, ACTUATOR = 5, TELEMETRY = 6 };
@@ -70,6 +72,7 @@ enum class EventCode : uint16_t {
     FAULT_CLEARED = 14,
     OPERATOR_RESET = 15,    // value0 = OperatorResult
     ACTUATOR_APPLIED = 16,  // value0 = applied mm/s, value1 = ActuatorSource
+    SUPERVISOR_LOST = 17,   // actuatord latched: no safetyd pulse for value0 ms (0 = never seen after grace)
 };
 
 // Operator commands (opctl -> motiond; motiond -> safetyd). RESET releases a latched SAFE_STOP.
@@ -80,7 +83,7 @@ enum class OperatorResult : uint8_t {
     REJECTED = 2,       // a safety condition still holds
     UNSUPPORTED = 3,   // unknown command
 };
-enum class ActuatorSource : int32_t { INIT = 0, MOTIOND = 1, SAFETYD = 2, TIMEOUT = 3, RESET = 4 };
+enum class ActuatorSource : int32_t { INIT = 0, MOTIOND = 1, SAFETYD = 2, TIMEOUT = 3, RESET = 4, SUPERVISOR = 5 };
 
 constexpr uint8_t SENSOR_FLAG_INVALID = 0x01;
 constexpr uint8_t SENSOR_FLAG_REPLAY_END = 0x02;

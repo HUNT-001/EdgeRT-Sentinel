@@ -150,4 +150,38 @@ private:
     bool seen_ = false, trip_ = false;
 };
 
+// actuatord's watch on safetyd. safetyd sends a pulse with an advancing counter every ~20 ms; if none arrives
+// for timeout_ms (or none ever arrives within the startup grace) the actuator latches SAFE_STOP by itself.
+// A pulse whose counter did not advance does not count (a wedged safetyd that keeps pulsing is still lost).
+struct SupervisorConfig {
+    uint32_t timeout_ms = 100;       // 5 pulse periods
+    uint32_t startup_grace_ms = 2000;  // time allowed for the first pulse after actuatord starts
+};
+
+class SupervisorWatch {
+public:
+    explicit SupervisorWatch(uint64_t start_ns, const SupervisorConfig& c = SupervisorConfig()) : c_(c), start_ns_(start_ns) {}
+
+    void pulse(uint64_t now_ns, uint32_t counter) {
+        if (seen_ && counter == last_counter_) return;  // not advancing: ignore
+        seen_ = true;
+        last_counter_ = counter;
+        last_ns_ = now_ns;
+    }
+    // Milliseconds since the last accepted pulse (or since start if none), meaningful when lost() is true.
+    uint64_t gap_ms(uint64_t now_ns) const {
+        const uint64_t ref = seen_ ? last_ns_ : start_ns_;
+        return now_ns > ref ? (now_ns - ref) / 1000000ULL : 0;
+    }
+    bool lost(uint64_t now_ns) const { return gap_ms(now_ns) > (seen_ ? c_.timeout_ms : c_.startup_grace_ms); }
+    // Fresh = at least one pulse accepted and not overdue. Required before the actuator releases a latch.
+    bool fresh(uint64_t now_ns) const { return seen_ && !lost(now_ns); }
+
+private:
+    SupervisorConfig c_;
+    uint64_t start_ns_, last_ns_ = 0;
+    uint32_t last_counter_ = 0;
+    bool seen_ = false;
+};
+
 }  // namespace edgert

@@ -1,0 +1,7 @@
+name: hold_far
+description: Obstacle far away, steady ego speed, 16 s. Used by the fault-injection runs so the stack sits in NORMAL until a fault is injected.
+rate_hz: 50
+duration_ms: 16000
+keyframes:
+  - {t: 0,     distance_mm: 12000, ego_speed_mm_s: 800}
+  - {t: 16000, distance_mm: 12000, ego_speed_mm_s: 800}

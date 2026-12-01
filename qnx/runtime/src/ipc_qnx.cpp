@@ -97,7 +97,7 @@ void client_close(Client* c) {
 }
 
 Ticker* ticker_open(uint32_t period_ms) {
-    Ticker* t = new Ticker();  // zero-initialised (timer_t is an integer type on QNX)
+    Ticker* t = new Ticker();  // zero-initialised (timer_t is an integer type on QNX, not a pointer)
     t->period_ns = static_cast<uint64_t>(period_ms) * 1000000ULL;
     t->chid = ChannelCreate(0);
     if (t->chid == -1) { delete t; return nullptr; }

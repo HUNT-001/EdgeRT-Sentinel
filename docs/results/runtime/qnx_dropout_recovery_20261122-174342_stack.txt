@@ -1,0 +1,153 @@
+# QNX console capture (scripts/qnx_capture.sh). Target: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# dropout_recovery.csv rt=1 soak=0 motiond_args=
+--- actuatord
+
+ACT t_ms=207076 applied=0 src=init reason=0
+
+ACT t_ms=209304 applied=10 src=motiond reason=0
+
+ACT t_ms=209323 applied=20 src=motiond reason=0
+
+ACT t_ms=209342 applied=30 src=motiond reason=0
+
+ACT t_ms=209362 applied=40 src=motiond reason=0
+
+ACT t_ms=209383 applied=50 src=motiond reason=0
+
+ACT t_ms=209403 applied=60 src=motiond reason=0
+
+ACT t_ms=209423 applied=70 src=motiond reason=0
+
+ACT t_ms=209442 applied=80 src=motiond reason=0
+
+ACT t_ms=209463 applied=90 src=motiond reason=0
+
+ACT t_ms=209483 applied=100 src=motiond reason=0
+
+ACT t_ms=209502 applied=110 src=motiond reason=0
+
+ACT t_ms=209522 applied=120 src=motiond reason=0
+
+ACT t_ms=209542 applied=130 src=motiond reason=0
+
+ACT t_ms=209562 applied=140 src=motiond reason=0
+
+ACT t_ms=209583 applied=150 src=motiond reason=0
+
+ACT t_ms=209602 applied=160 src=motiond reason=0
+
+ACT t_ms=209622 applied=170 src=motiond reason=0
+
+ACT t_ms=209642 applied=180 src=motiond reason=0
+
+ACT t_ms=209662 applied=190 src=motiond reason=0
+
+ACT t_ms=209683 applied=200 src=motiond reason=0
+
+ACT t_ms=209702 applied=210 src=motiond reason=0
+
+ACT t_ms=209722 applied=220 src=motiond reason=0
+
+ACT t_ms=209743 applied=230 src=motiond reason=0
+
+ACT t_ms=209763 applied=240 src=motiond reason=0
+
+ACT t_ms=209783 applied=250 src=motiond reason=0
+
+ACT t_ms=209802 applied=260 src=motiond reason=0
+
+ACT t_ms=209823 applied=270 src=motiond reason=0
+
+ACT t_ms=209842 applied=280 src=motiond reason=0
+
+ACT t_ms=209862 applied=290 src=motiond reason=0
+
+ACT t_ms=209883 applied=300 src=motiond reason=0
+
+ACT t_ms=209903 applied=310 src=motiond reason=0
+
+ACT t_ms=209923 applied=320 src=motiond reason=0
+
+ACT t_ms=209942 applied=330 src=motiond reason=0
+
+ACT t_ms=209962 applied=340 src=motiond reason=0
+
+ACT t_ms=209982 applied=350 src=motiond reason=0
+
+ACT t_ms=210002 applied=360 src=motiond reason=0
+
+ACT t_ms=210022 applied=370 src=motiond reason=0
+
+ACT t_ms=210042 applied=380 src=motiond reason=0
+
+ACT t_ms=210062 applied=390 src=motiond reason=0
+
+ACT t_ms=210082 applied=400 src=motiond reason=0
+
+ACT t_ms=210102 applied=410 src=motiond reason=0
+
+ACT t_ms=210123 applied=420 src=motiond reason=0
+
+ACT t_ms=210143 applied=430 src=motiond reason=0
+
+ACT t_ms=210163 applied=440 src=motiond reason=0
+
+ACT t_ms=210182 applied=450 src=motiond reason=0
+
+ACT t_ms=210202 applied=460 src=motiond reason=0
+
+ACT t_ms=210222 applied=470 src=motiond reason=0
+
+ACT t_ms=210243 applied=480 src=motiond reason=0
+
+ACT t_ms=210263 applied=490 src=motiond reason=0
+
+ACT t_ms=210282 applied=500 src=motiond reason=0
+
+ACT t_ms=210302 applied=510 src=motiond reason=0
+
+ACT t_ms=210322 applied=520 src=motiond reason=0
+
+ACT t_ms=210343 applied=530 src=motiond reason=0
+
+ACT t_ms=210362 applied=540 src=motiond reason=0
+
+ACT t_ms=210382 applied=250 src=motiond reason=1
+
+ACT t_ms=210563 applied=0 src=motiond reason=1
+
+ACT t_ms=215937 applied=0 src=timeout reason=7
+
+actuatord: stopped commands=327 safety_stops=0 timeouts=1 bad=0 max_cmd_gap_ms=32
+
+--- safetyd
+
+safetyd: watching heartbeat timeout=60 ms grace=4000 ms
+
+safetyd: stopped beats=332 tripped=0 acked=0
+
+--- riskd
+
+riskd: serving 'edgert_riskd' prio=50 protocol=v1
+
+--- motiond
+
+motiond: running 20 ms cycle, prio=50 recv_prio=45
+
+MOTION t_ms=209302 cycle=58 state=1 reason=0 speed=10
+
+MOTION t_ms=209782 cycle=82 state=0 reason=0 speed=250
+
+MOTION t_ms=210382 cycle=112 state=1 reason=1 speed=250
+
+MOTION t_ms=210562 cycle=121 state=2 reason=1 speed=0
+
+MOTION summary cycles=327 misses=0 late=1 max_late_us=13519 max_exec_us=5019 riskd_err=20 act_err=0 frames_rx=171
+
+--- sensor
+
+sensor_replayd: done sent=171 errors=0
+
+--- telemetry (210 events, full stream in /dev/shmem/edgert/telemetry.jsonl)
+
+telemetryd: stopped events=210 lost=0 bad=0

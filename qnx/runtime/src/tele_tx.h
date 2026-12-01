@@ -4,6 +4,7 @@
 // a control loop. telemetryd detects drops as gaps in the per-source sequence number.
 #pragma once
 
+#include <atomic>
 #include <pthread.h>
 #include <stdint.h>
 #include <string.h>
@@ -42,7 +43,8 @@ public:
         else { ring_[(head_ + count_) % RING] = e; ++count_; }
         pthread_mutex_unlock(&mu_);
     }
-    uint64_t dropped() const { return dropped_; }
+    uint64_t dropped() const { return dropped_; }                  // events lost before leaving the ring (contention or full)
+    uint64_t send_failed() const { return failed_.load(); }        // events taken from the ring but not delivered to telemetryd
 
 private:
     static constexpr unsigned RING = 256;
@@ -58,9 +60,9 @@ private:
             pthread_mutex_unlock(&t->mu_);
             if (!have) { sleep_ms(5); continue; }
             if (!c) c = client_open(NAME_TELEMETRYD);
-            if (!c) continue;  // telemetryd not up: the event is lost (and shows as a gap)
+            if (!c) { t->failed_.fetch_add(1); continue; }  // telemetryd not up: the event is lost (and shows as a gap)
             Ack a;
-            client_call(c, &e, sizeof e, &a, sizeof a, 5);
+            if (client_call(c, &e, sizeof e, &a, sizeof a, 5) != static_cast<int>(sizeof a)) t->failed_.fetch_add(1);
         }
         if (c) client_close(c);
         return nullptr;
@@ -76,6 +78,7 @@ private:
     unsigned head_ = 0, count_ = 0;
     uint32_t seq_ = 0;
     uint64_t dropped_ = 0;
+    std::atomic<uint64_t> failed_{0};
 };
 
 }  // namespace edgert

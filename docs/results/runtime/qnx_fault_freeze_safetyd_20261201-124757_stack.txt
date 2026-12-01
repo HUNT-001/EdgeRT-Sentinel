@@ -1,0 +1,235 @@
+# QNX console capture (scripts/qnx_capture.sh). Target: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# hold_far.csv rt=1 fault=freeze safetyd fault_at_s=8 observe_s=6
+INJECT t_ms=113094 action=stop target=safetyd pid=1863700 rc=0
+
+--- actuatord
+
+ACT t_ms=102874 applied=0 src=init reason=0
+
+ACT t_ms=105188 applied=10 src=motiond reason=0
+
+ACT t_ms=105201 applied=20 src=motiond reason=0
+
+ACT t_ms=105222 applied=30 src=motiond reason=0
+
+ACT t_ms=105243 applied=40 src=motiond reason=0
+
+ACT t_ms=105261 applied=50 src=motiond reason=0
+
+ACT t_ms=105282 applied=60 src=motiond reason=0
+
+ACT t_ms=105302 applied=70 src=motiond reason=0
+
+ACT t_ms=105322 applied=80 src=motiond reason=0
+
+ACT t_ms=105342 applied=90 src=motiond reason=0
+
+ACT t_ms=105361 applied=100 src=motiond reason=0
+
+ACT t_ms=105382 applied=110 src=motiond reason=0
+
+ACT t_ms=105402 applied=120 src=motiond reason=0
+
+ACT t_ms=105421 applied=130 src=motiond reason=0
+
+ACT t_ms=105442 applied=140 src=motiond reason=0
+
+ACT t_ms=105461 applied=150 src=motiond reason=0
+
+ACT t_ms=105482 applied=160 src=motiond reason=0
+
+ACT t_ms=105502 applied=170 src=motiond reason=0
+
+ACT t_ms=105522 applied=180 src=motiond reason=0
+
+ACT t_ms=105541 applied=190 src=motiond reason=0
+
+ACT t_ms=105562 applied=200 src=motiond reason=0
+
+ACT t_ms=105582 applied=210 src=motiond reason=0
+
+ACT t_ms=105602 applied=220 src=motiond reason=0
+
+ACT t_ms=105622 applied=230 src=motiond reason=0
+
+ACT t_ms=105642 applied=240 src=motiond reason=0
+
+ACT t_ms=105661 applied=250 src=motiond reason=0
+
+ACT t_ms=105682 applied=260 src=motiond reason=0
+
+ACT t_ms=105702 applied=270 src=motiond reason=0
+
+ACT t_ms=105722 applied=280 src=motiond reason=0
+
+ACT t_ms=105741 applied=290 src=motiond reason=0
+
+ACT t_ms=105762 applied=300 src=motiond reason=0
+
+ACT t_ms=105782 applied=310 src=motiond reason=0
+
+ACT t_ms=105801 applied=320 src=motiond reason=0
+
+ACT t_ms=105822 applied=330 src=motiond reason=0
+
+ACT t_ms=105841 applied=340 src=motiond reason=0
+
+ACT t_ms=105862 applied=350 src=motiond reason=0
+
+ACT t_ms=105882 applied=360 src=motiond reason=0
+
+ACT t_ms=105902 applied=370 src=motiond reason=0
+
+ACT t_ms=105921 applied=380 src=motiond reason=0
+
+ACT t_ms=105942 applied=390 src=motiond reason=0
+
+ACT t_ms=105962 applied=400 src=motiond reason=0
+
+ACT t_ms=105982 applied=410 src=motiond reason=0
+
+ACT t_ms=106002 applied=420 src=motiond reason=0
+
+ACT t_ms=106022 applied=430 src=motiond reason=0
+
+ACT t_ms=106042 applied=440 src=motiond reason=0
+
+ACT t_ms=106062 applied=450 src=motiond reason=0
+
+ACT t_ms=106082 applied=460 src=motiond reason=0
+
+ACT t_ms=106102 applied=470 src=motiond reason=0
+
+ACT t_ms=106123 applied=480 src=motiond reason=0
+
+ACT t_ms=106141 applied=490 src=motiond reason=0
+
+ACT t_ms=106161 applied=500 src=motiond reason=0
+
+ACT t_ms=106182 applied=510 src=motiond reason=0
+
+ACT t_ms=106202 applied=520 src=motiond reason=0
+
+ACT t_ms=106222 applied=530 src=motiond reason=0
+
+ACT t_ms=106242 applied=540 src=motiond reason=0
+
+ACT t_ms=106262 applied=550 src=motiond reason=0
+
+ACT t_ms=106281 applied=560 src=motiond reason=0
+
+ACT t_ms=106302 applied=570 src=motiond reason=0
+
+ACT t_ms=106322 applied=580 src=motiond reason=0
+
+ACT t_ms=106342 applied=590 src=motiond reason=0
+
+ACT t_ms=106362 applied=600 src=motiond reason=0
+
+ACT t_ms=106382 applied=610 src=motiond reason=0
+
+ACT t_ms=106401 applied=620 src=motiond reason=0
+
+ACT t_ms=106422 applied=630 src=motiond reason=0
+
+ACT t_ms=106442 applied=640 src=motiond reason=0
+
+ACT t_ms=106462 applied=650 src=motiond reason=0
+
+ACT t_ms=106482 applied=660 src=motiond reason=0
+
+ACT t_ms=106502 applied=670 src=motiond reason=0
+
+ACT t_ms=106521 applied=680 src=motiond reason=0
+
+ACT t_ms=106541 applied=690 src=motiond reason=0
+
+ACT t_ms=106562 applied=700 src=motiond reason=0
+
+ACT t_ms=106582 applied=710 src=motiond reason=0
+
+ACT t_ms=106602 applied=720 src=motiond reason=0
+
+ACT t_ms=106622 applied=730 src=motiond reason=0
+
+ACT t_ms=106642 applied=740 src=motiond reason=0
+
+ACT t_ms=106662 applied=750 src=motiond reason=0
+
+ACT t_ms=106682 applied=760 src=motiond reason=0
+
+ACT t_ms=106701 applied=770 src=motiond reason=0
+
+ACT t_ms=106723 applied=780 src=motiond reason=0
+
+ACT t_ms=106742 applied=790 src=motiond reason=0
+
+ACT t_ms=106762 applied=800 src=motiond reason=0
+
+ACT t_ms=106781 applied=810 src=motiond reason=0
+
+ACT t_ms=106802 applied=820 src=motiond reason=0
+
+ACT t_ms=106822 applied=830 src=motiond reason=0
+
+ACT t_ms=106842 applied=840 src=motiond reason=0
+
+ACT t_ms=106862 applied=850 src=motiond reason=0
+
+ACT t_ms=106882 applied=860 src=motiond reason=0
+
+ACT t_ms=106902 applied=870 src=motiond reason=0
+
+ACT t_ms=106922 applied=880 src=motiond reason=0
+
+ACT t_ms=106942 applied=890 src=motiond reason=0
+
+ACT t_ms=106962 applied=900 src=motiond reason=0
+
+ACT t_ms=106982 applied=910 src=motiond reason=0
+
+ACT t_ms=107002 applied=920 src=motiond reason=0
+
+ACT t_ms=107022 applied=930 src=motiond reason=0
+
+ACT t_ms=107042 applied=940 src=motiond reason=0
+
+ACT t_ms=107063 applied=950 src=motiond reason=0
+
+ACT t_ms=107081 applied=960 src=motiond reason=0
+
+ACT t_ms=107102 applied=970 src=motiond reason=0
+
+ACT t_ms=107122 applied=980 src=motiond reason=0
+
+ACT t_ms=107142 applied=990 src=motiond reason=0
+
+ACT t_ms=107161 applied=1000 src=motiond reason=0
+
+ACT SUPERVISOR_LOST t_ms=113193 gap_ms=111
+
+ACT t_ms=113194 applied=0 src=supervisor reason=9
+
+ACT t_ms=113202 applied=0 src=safetyd reason=9
+
+--- safetyd
+
+safetyd: watching heartbeat timeout=60 ms grace=4000 ms
+
+--- riskd
+
+riskd: serving 'edgert_riskd' prio=50 protocol=v1
+
+--- motiond
+
+motiond: running 20 ms cycle, prio=50 recv_prio=45
+
+MOTION t_ms=105182 cycle=60 state=1 reason=0 speed=10
+
+MOTION t_ms=105661 cycle=84 state=0 reason=0 speed=250
+
+MOTION t_ms=113221 cycle=462 state=2 reason=9 speed=0
+
+--- sensor
+
+--- telemetry (389 events)

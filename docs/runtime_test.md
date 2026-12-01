@@ -41,3 +41,17 @@ What to look for:
   within ~100 ms of the fault. Last `applied` must be 0 and nothing non-zero after it.
 - After a scenario ends the sensor goes silent, so a final SAFE_STOP (reason=1) is expected and correct.
 Save the three outputs under `docs/results/runtime/`.
+
+## One-command QNX runs
+`bash scripts/qnx_autorun.sh approach crash wedge` boots the image, drives the console, runs the captures and imports the console log
+into `docs/results/{recordings,runtime}`. `soak` adds a 10-minute run plus a diagnostic summary of the target's telemetry file. `--build`
+rebuilds and re-bakes the image first. Needs the SDP env (`~/qnx800`), the VM dir (`~/edgert-qnxvm`) and the repo venv.
+
+Logging note: on the QEMU target, write logs to RAM, not the emulated disk. `qnx_capture.sh` defaults to `LOGDIR=/dev/shmem/edgert`.
+A 10-minute run with logs on the QEMU disk (`qnx_autorun.sh soakdisk`) stalled the whole stack for up to 330 ms and tripped safetyd twice.
+
+## Fault coverage on QNX
+`bash scripts/qnx_autorun.sh --build faults` (about 8 min with the rebuild) injects each process fault (kill = SIGKILL, freeze = SIGSTOP on motiond, safetyd,
+actuatord, riskd, telemetryd) into the running stack on the target, one at a time, plus the three sensor-fault scenarios. `faultinj` prints the injection
+time on the telemetry clock; `qnx_fault_report.py` turns the recordings into the `qnx` section of `docs/results/workbench/fault_coverage.json`
+(single run per case, emulated timing; a case without a recording stays "not tested"). Low-confidence sensor data has no QNX scenario yet.

@@ -1,0 +1,46 @@
+name: soak_10min
+description: 10 minutes of repeated approach and retreat at 800 mm/s for QNX soak runs (no faults). Run three times back to back for 30 minutes.
+rate_hz: 50
+duration_ms: 600000
+keyframes:
+  - {t: 0, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 15000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 30000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 45000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 60000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 75000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 90000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 105000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 120000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 135000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 150000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 165000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 180000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 195000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 210000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 225000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 240000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 255000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 270000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 285000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 300000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 315000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 330000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 345000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 360000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 375000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 390000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 405000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 420000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 435000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 450000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 465000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 480000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 495000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 510000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 525000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 540000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 555000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 570000, distance_mm: 9000, ego_speed_mm_s: 800}
+  - {t: 585000, distance_mm: 3500, ego_speed_mm_s: 800}
+  - {t: 600000, distance_mm: 9000, ego_speed_mm_s: 800}

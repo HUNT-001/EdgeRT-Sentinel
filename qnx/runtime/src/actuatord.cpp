@@ -1,14 +1,19 @@
 // actuatord: the only place a speed is "applied". It enforces two things regardless of what motiond says:
 //   1. a SAFE_STOP from safetyd latches and forces zero speed;
 //   2. no ControlCommand for 100 ms forces zero speed until commands resume (a dead or wedged motiond
-//      must never leave the last speed applied).
+//      must never leave the last speed applied);
+//   3. safetyd is supervised: it sends a pulse every ~20 ms. If none arrives for 100 ms (or none within the
+//      startup grace) actuatord latches SAFE_STOP itself with reason SUPERVISOR_LOST and refuses to release
+//      a latch while safetyd is not alive, so a dead or frozen safetyd can never leave the actuator driving.
 // Log lines (absolute CLOCK_MONOTONIC ms, comparable across processes):
-//   ACT t_ms=<ms> applied=<mm/s> src=<init|motiond|safetyd|timeout|reset> reason=<n>
+//   ACT t_ms=<ms> applied=<mm/s> src=<init|motiond|safetyd|timeout|reset|supervisor> reason=<n>
+//   ACT SUPERVISOR_LOST t_ms=<ms> gap_ms=<ms since last safetyd pulse>
 // A SafetyCommand with state=DEGRADED releases the latch (sent only by safetyd after an operator reset).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "edgert_control.h"
 #include "edgert_protocol.h"
 #include "svc_common.h"
 #include "tele_tx.h"
@@ -18,10 +23,13 @@ using namespace edgert;
 int main(int argc, char** argv) {
     int prio = 0;
     uint32_t cmd_timeout_ms = 100;
+    SupervisorConfig sc;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--cmd-timeout-ms") && i + 1 < argc) cmd_timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
-        else { fprintf(stderr, "usage: actuatord [--prio P] [--cmd-timeout-ms N]\n"); return 2; }
+        else if (!strcmp(argv[i], "--sup-timeout-ms") && i + 1 < argc) sc.timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
+        else if (!strcmp(argv[i], "--sup-grace-ms") && i + 1 < argc) sc.startup_grace_ms = static_cast<uint32_t>(atoi(argv[++i]));
+        else { fprintf(stderr, "usage: actuatord [--prio P] [--cmd-timeout-ms N] [--sup-timeout-ms N] [--sup-grace-ms N]\n"); return 2; }
     }
     install_stop_handlers();
     TeleTx tele(ServiceId::ACTUATOR, prio > 0 ? 20 : 0);
@@ -31,11 +39,12 @@ int main(int argc, char** argv) {
     if (!s) { perror("actuatord: server_open"); return 1; }
     server_set_exit_when_idle(s, false);
 
+    SupervisorWatch sup(now_ns(), sc);
     bool latched = false, timed_out = false, have_cmd = false;
     SafetyReason latch_reason = SafetyReason::NONE;
     int32_t applied = 0;
     const char* src = "init";
-    uint64_t last_cmd_ns = 0, commands = 0, safety_stops = 0, timeouts = 0, bad = 0, max_gap_ms = 0;
+    uint64_t last_cmd_ns = 0, commands = 0, safety_stops = 0, timeouts = 0, bad = 0, max_gap_ms = 0, sup_losses = 0;
     printf("ACT t_ms=%llu applied=0 src=init reason=0\n", (unsigned long long)ms_of(now_ns()));
     fflush(stdout);
 
@@ -44,7 +53,7 @@ int main(int argc, char** argv) {
             applied = v;
             src = why;
             tele.emit(EventCode::ACTUATOR_APPLIED, static_cast<uint32_t>(v),
-                      !strcmp(why, "motiond") ? 1 : !strcmp(why, "safetyd") ? 2 : !strcmp(why, "timeout") ? 3 : !strcmp(why, "reset") ? 4 : 0);
+                      !strcmp(why, "motiond") ? 1 : !strcmp(why, "safetyd") ? 2 : !strcmp(why, "timeout") ? 3 : !strcmp(why, "reset") ? 4 : !strcmp(why, "supervisor") ? 5 : 0);
             printf("ACT t_ms=%llu applied=%d src=%s reason=%u\n", (unsigned long long)ms_of(now_ns()), v, why, reason);
             fflush(stdout);
         }
@@ -55,7 +64,12 @@ int main(int argc, char** argv) {
         size_t n = 0;
         int h = server_receive(s, &m, sizeof m, &n, 10);
         const uint64_t now = now_ns();
-        if (h >= 0) {
+        if (h == RX_PULSE) {
+            int8_t code;
+            uint32_t val;
+            server_last_pulse(s, &code, &val);
+            if (code == PULSE_SUPERVISOR) sup.pulse(now, val);
+        } else if (h >= 0) {
             const MsgHeader hd = *reinterpret_cast<const MsgHeader*>(&m);
             if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::CONTROL_COMMAND) &&
                 n == sizeof(ControlCommand)) {
@@ -87,6 +101,9 @@ int main(int argc, char** argv) {
                     ++safety_stops;
                     apply(0, "safetyd", m.sc.reason);
                 }
+                else if (m.sc.state == static_cast<uint8_t>(SafetyState::DEGRADED) && latched && !sup.fresh(now)) {
+                    // release refused: safetyd is not demonstrably alive (stays latched)
+                }
                 else if (m.sc.state == static_cast<uint8_t>(SafetyState::DEGRADED) && latched) {
                     latched = false;
                     latch_reason = SafetyReason::NONE;
@@ -106,15 +123,26 @@ int main(int argc, char** argv) {
                 server_reply(s, h, &a, sizeof a);  // never leave a sender blocked
             }
         }
+        if (!latched && sup.lost(now)) {
+            const uint64_t gap = sup.gap_ms(now);
+            latched = true;
+            latch_reason = SafetyReason::SUPERVISOR_LOST;
+            ++safety_stops;
+            ++sup_losses;
+            printf("ACT SUPERVISOR_LOST t_ms=%llu gap_ms=%llu\n", (unsigned long long)ms_of(now), (unsigned long long)gap);
+            fflush(stdout);
+            tele.emit(EventCode::SUPERVISOR_LOST, static_cast<uint32_t>(gap));
+            apply(0, "supervisor", static_cast<uint8_t>(SafetyReason::SUPERVISOR_LOST));
+        }
         if (have_cmd && !latched && !timed_out && ms_of(now - last_cmd_ns) > cmd_timeout_ms) {
             timed_out = true;
             ++timeouts;
             apply(0, "timeout", static_cast<uint8_t>(SafetyReason::ACTUATOR_TIMEOUT));
         }
     }
-    printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu\n",
+    printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu supervisor_losses=%llu\n",
            (unsigned long long)commands, (unsigned long long)safety_stops, (unsigned long long)timeouts,
-           (unsigned long long)bad, (unsigned long long)max_gap_ms);
+           (unsigned long long)bad, (unsigned long long)max_gap_ms, (unsigned long long)sup_losses);
     server_close(s);
     return 0;
 }

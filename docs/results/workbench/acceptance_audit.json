@@ -1,0 +1,351 @@
+{
+ "date": "2026-11-16",
+ "method": "scripted headless Chrome (Playwright) against the real host stack; UI state read from the page, backend state from the server process",
+ "target": "Linux host, not QNX",
+ "results": [
+  {
+   "id": 1,
+   "test": "Normal start",
+   "expected": "state NORMAL, connected",
+   "actual": "UI state=NORMAL, conn='runtime connected', services={'telemetryd': 'up', 'actuatord': 'up', 'safetyd': 'up', 'riskd': 'up', 'motiond': 'up'}",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 2,
+   "test": "Change obstacle distance",
+   "expected": "backend world.dist follows slider; readout updates",
+   "actual": "backend dist right after change=4000 mm (robot keeps moving afterwards: now 3400); slider label=3.52 m; readout='Applied velocity1000 mm/s → moving toward obstacleApproach (closing) speed1000 mm/s\n      True distance3.48 mSensor-reported distance3.50 m\n      Reaction distance0.10 mBraking distance0.33 m\n      Total stopping distance0.43 mRequired margin0.30 m\n      Clearance after stop3.07 m  ✓ margin keptActual stop positionmoving'",
+   "status": "PASS",
+   "log": "slider label follows the live distance afterwards by design (robot is moving)"
+  },
+  {
+   "id": 3,
+   "test": "Change approach velocity",
+   "expected": "backend obs_speed=400 and distance shrinks",
+   "actual": "backend obs_speed=400.0; dist 3360->2013; label=400 mm/s",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 4,
+   "test": "Scene annotations update",
+   "expected": "readout text changes with state/distance",
+   "actual": "readout='Applied velocity270 mm/s → moving toward obstacleApproach (closing) speed660 mm/s\n      True distance1.34 mSensor-reported distance1.35 m\n      Reaction distance0.03 mBraking distance0.02 m\n      Total stopping distance0.04 mRequired margin0.30 m\n      Clearance after stop1.30 m  ✓ margin keptActual stop positionmoving'",
+   "status": "PASS",
+   "log": "visual check of canvas annotations via screenshot only; text readout verified"
+  },
+  {
+   "id": 5,
+   "test": "Stopping-distance visualization",
+   "expected": "stopping distance from riskd shown and matches v^2/2a+v*tr",
+   "actual": "UI stopping distance='stopping distance 0.06 m', config from /api/riskconfig",
+   "status": "PASS",
+   "log": "envelope drawn on canvas; numeric value read from #kstop. Canvas geometry not pixel-verified"
+  },
+  {
+   "id": 6,
+   "test": "Stale fault",
+   "expected": "backend flag set; UI leaves NORMAL; chart interval recorded",
+   "actual": "backend flag=True; UI state=DEGRADED reason='sensor data stale'; chart interval=True",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 7,
+   "test": "Dropout fault",
+   "expected": "backend flag set; UI leaves NORMAL; chart interval recorded",
+   "actual": "backend flag=True; UI state=DEGRADED reason='sensor data stale'; chart interval=True",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 8,
+   "test": "Invalid fault",
+   "expected": "backend flag set; UI leaves NORMAL; chart interval recorded",
+   "actual": "backend flag=True; UI state=DEGRADED reason='risk result invalid'; chart interval=True",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 9,
+   "test": "Low confidence fault",
+   "expected": "backend flag set; UI leaves NORMAL; chart interval recorded",
+   "actual": "backend flag=True; UI state=DEGRADED reason='risk result invalid'; chart interval=True",
+   "status": "PASS",
+   "log": "low-confidence may legitimately stay NORMAL if risk rules do not trip"
+  },
+  {
+   "id": 10,
+   "test": "Kill motiond (inspector, with confirmation)",
+   "expected": "backend motiond down; UI shows down (kill is the injected fault, no confirmation expected)",
+   "actual": "dialog shown=False; backend=down; UI svc motiond='down'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 12,
+   "test": "safetyd detection",
+   "expected": "watchdog trip event recorded, SAFE STOP",
+   "actual": "UI state=SAFE STOP; watchdog events=1; detect events=12; trips counter=1",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 13,
+   "test": "Safety-stop path",
+   "expected": "stop requested by watchdog; actuator ack comes from its own event",
+   "actual": "episode={'kind': 'watchdog', 'ack': 1248461, 'src': 2}",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 14,
+   "test": "Actuator and simulated-plant response",
+   "expected": "actuator applied 0 (src safetyd), plant speed 0",
+   "actual": "backend ego=0.0; plant stop stamp=1248485.501069",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 16,
+   "test": "Reset eligibility while motiond is down",
+   "expected": "reset disabled with exact reason",
+   "actual": "aria-disabled=true; reason='Blocked: motiond is down, so there is no heartbeat; safetyd only accepts a reset while it has a fresh heartbeat.'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 15,
+   "test": "Restore failed component",
+   "expected": "motiond up again in backend and UI",
+   "actual": "confirm dialog for restart=False; backend=up; UI svc=up",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 18,
+   "test": "No movement resumes without authorization",
+   "expected": "after restart, still SAFE STOP and ego speed 0",
+   "actual": "UI state=SAFE STOP; backend ego=0.0",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 16.5,
+   "test": "Reset eligibility after restore",
+   "expected": "reset enabled only after prerequisites",
+   "actual": "aria-disabled=false; text='Ready. safetyd is asked first, then the controller; either can still refuse. Reset never skips these checks.'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 17,
+   "test": "Operator reset",
+   "expected": "state leaves SAFE STOP; speed ramps afterwards",
+   "actual": "UI state=NORMAL; reset events=['safetyd reset accepted', 'controller reset accepted', 'safetyd reset accepted', 'controller reset accepted', 'safetyd reset accepted', 'controller reset accepted', 'safetyd reset accepted', 'controller reset accepted', 'safetyd reset accepted', 'controller reset accepted']; ego=1000.0",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 11,
+   "test": "Freeze motiond",
+   "expected": "frozen service detected via frozen heartbeat counter; SAFE STOP",
+   "actual": "UI state=SAFE STOP; backend=frozen; trips=2",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 19,
+   "test": "Chart synchronization",
+   "expected": "all 4 canvases share the same time window/axis; hover tooltip with run time and units; windows 10/20/60/full",
+   "actual": "windows(s)=[10, 20, 60, 43]; shared axis=True; tooltip='run time: 0:25.206 (16.34 s before now) | state: NORMAL | true distance: 10.146 m | distance seen by motiond: 10.137 m | seen − true: -0.009 m | sensor age / faults: 0 ms'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "19b",
+   "test": "Freeze charts keeps data collecting",
+   "expected": "button says Freeze charts; data continues while frozen",
+   "actual": "cycles 420->431; label while frozen='Unfreeze charts'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 20,
+   "test": "Recorded telemetry replay (host capture)",
+   "expected": "metadata panel with id/source/target; position; event stepping; no live values",
+   "actual": "loaded=True; id=0babc57d691c; band='RECORDED TELEMETRY (replay) · host_capture_stale_and_motiond_kill.jsonl · target: Linux host processes with simulated pl'; position='t = 6.07 s of 25.1 s · event 247 of 783'; selected event={\"t_ms\":555593,\"src\":\"motion\",\"ev\":\"risk_rejected\",\"seq\":158,\"v0\":329,\"v1\":0,\"v2; list rows=80; live sim samples in replay store=0; header pill='Recorded telemetry (replay, not live)'",
+   "status": "PASS",
+   "log": "Recording is a Linux-host capture, NOT a QNX/QEMU recording"
+  },
+  {
+   "id": "20b",
+   "test": "Replay of a real QNX/QEMU telemetry.jsonl",
+   "expected": "Real QNX recording loads, labelled from its own metadata, no page errors",
+   "actual": "Loaded qnx_approach_rt_20261119-173428 and qnx_crash_rt_20261119-173450 (320 and 63 events) from docs/results/recordings; banner and provenance show the QNX target from the .meta.json; header pill says recorded/not live; compare panel labels the recording source as QNX; 0 page errors",
+   "status": "PASS",
+   "log": "screenshot docs/results/workbench/replay_qnx_crash_dark.png (headless Chrome, 2026-11-19)"
+  },
+  {
+   "id": "E1",
+   "test": "Empty telemetry file",
+   "expected": "clear message, nothing loaded, no exception",
+   "actual": "msg='No telemetry events were found in empty.jsonl. Nothing was loaded.'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": 21,
+   "test": "Evidence source links",
+   "expected": "each metric has a source button opening the file with highlighted line; header badge",
+   "actual": "cards=30; badge=24/29; summary='29 evidence entries · 24 verified against their source file · 5 reproducible only · 0 not verifiable'; viewer title=docs/results/runtime/ipc_test_qemu.txt; highlighted line='4\napproach_stop.csv      frames=401 mismatches=0 io_errors=0 negative_'; Esc closes=True",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "R1",
+   "test": "Page refresh",
+   "expected": "stream reconnects, telemetry resumes, state shown",
+   "actual": "cycles after reload=16; state=SAFE STOP",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "K1",
+   "test": "Keyboard navigation",
+   "expected": "Tab reaches controls; Enter opens inspector; arrow keys change slider",
+   "actual": "distinct focusable stops reached by Tab=60 (with visible focus style: 53); inspector opened=True; slider moved: dist 9920->9800",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "N820",
+   "test": "Narrow viewport 820px",
+   "expected": "no horizontal page overflow",
+   "actual": "overflow=False",
+   "status": "PASS",
+   "log": "screenshot reviewed separately"
+  },
+  {
+   "id": "N390",
+   "test": "Narrow viewport 390px",
+   "expected": "no horizontal page overflow",
+   "actual": "overflow=False",
+   "status": "PASS",
+   "log": "screenshot reviewed separately"
+  },
+  {
+   "id": "D1",
+   "test": "Runtime disconnection (server process killed)",
+   "expected": "UI states the runtime is disconnected; no crash",
+   "actual": "connected before=True; after kill: conn text='reconnecting'; state='Waiting for data'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "D2",
+   "test": "Runtime reconnection (no manual reload)",
+   "expected": "UI reconnects by itself and shows live telemetry again",
+   "actual": "conn text='runtime connected'; cycles=2",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "M1",
+   "test": "Missing evidence.json",
+   "expected": "explicit error state, no invented values",
+   "actual": "text='Evidence unavailable: evidence file missing (docs/results/evidence.json). No results are shown rather than guessing them.'; badge=!",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "C1",
+   "test": "Browser console errors",
+   "expected": "none (connection-refused lines while the server is deliberately killed are excluded)",
+   "actual": "0 errors: []; excluded 1 refused-connection lines",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "G1",
+   "test": "Guided demo (stale fault), every step operator-clicked",
+   "expected": "8 steps complete; each action needs a click; progress from real events",
+   "actual": "clicks={'setup': True, 'inject': True, 'remove': True, 'reset': True}; note='Demo complete. Nothing was automated: every action above was an operator click.'; result='done | ✓ 8. Result / detect <40 ms · actuator 0 +193 ms · plant 0 +200 ms · reset +2393 ms. Host processes: logic order only, not QNX or hardware timing.'",
+   "status": "PASS",
+   "log": "host run; fault type selectable (stale/dropout/invalid/kill motiond); only stale was exercised here"
+  },
+  {
+   "id": "G2",
+   "test": "Event inspection mode",
+   "expected": "clicking a marker opens timestamp, source, response, telemetry",
+   "actual": "● DETECTED: SAFE STOP · SENSOR DATA STALE | Time | run time 0:02.897 · t_ms 1128398 (host monotonic clock) | Source | motiond controller (state_change telemetry) | Since injection | 193 ms after Stale data (injection is stamped at the next 25 Hz plant sample) | Response within 2 s | +7 ms ○ plant speed 0 | +80 ms ▸ motiond commands 0 | +1647 ms ✔ Stale data cleared | Telemetry at that time | state DEGRADED · commande",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "G3",
+   "test": "Top-down RViz-style scene view",
+   "expected": "Side/Top toggle; drag and keys unchanged",
+   "actual": "top view rendered and frame times measured (see smoothness); screenshot reviewed. Drag/keyboard in top view not separately asserted",
+   "status": "PASS",
+   "log": "drag in top view NOT asserted by script; scene keyboard path shares code with side view"
+  },
+  {
+   "id": "G4",
+   "test": "Simulation vs recording compare",
+   "expected": "two labelled sources, own clocks, no QNX claim for a host capture",
+   "actual": "note='This recording is not stated to be from QNX, so this is host against host. A QNX comparison needs a QNX recording.'; source='Source: EdgeRT Sentinel workbench host stack (telemetryd JSONL, captured over the workbench SSE stream) · Target: Linux '",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "G5",
+   "test": "Fault coverage table",
+   "expected": "every row from the stored record; unlisted faults not claimed",
+   "actual": "rows=14; note starts 'Linux host processes with simulated plant. Not QNX, not hardware timing. Recorded 2026-11-'",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "S_sim_side",
+   "test": "Smoothness: sim_side",
+   "expected": ">=45 fps, JS frame p95 < 16 ms (headless Chrome, software rendering)",
+   "actual": "58.2 fps; rAF p50/p95/max 16.8/25.9/34.1 ms; frames over 33 ms: 1; JS per frame p50/p95/max 2.8/8.4/16.9 ms",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "S_sim_top",
+   "test": "Smoothness: sim_top",
+   "expected": ">=45 fps, JS frame p95 < 16 ms (headless Chrome, software rendering)",
+   "actual": "46.8 fps; rAF p50/p95/max 19.5/35.9/72.3 ms; frames over 33 ms: 14; JS per frame p50/p95/max 3.8/12.7/24.2 ms",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "S_replay",
+   "test": "Smoothness: replay",
+   "expected": ">=45 fps, JS frame p95 < 16 ms (headless Chrome, software rendering)",
+   "actual": "48.7 fps; rAF p50/p95/max 18.8/30.9/59.4 ms; frames over 33 ms: 6; JS per frame p50/p95/max 4.15/10.3/16.3 ms",
+   "status": "PASS",
+   "log": ""
+  },
+  {
+   "id": "S_tabs",
+   "test": "Smoothness: tab switching",
+   "expected": "switch to next painted frame well under 100 ms",
+   "actual": "[['scn', 46.1], ['rep', 53.6], ['ev', 49.6], ['sim', 36.4], ['rep', 24.3], ['sim', 51.6], ['ev', 36.1], ['sim', 40.4]]; worst 53.6 ms",
+   "status": "PASS",
+   "log": "the first switch includes layout of a hidden panel; headless software rendering"
+  },
+  {
+   "id": "G6",
+   "test": "No console errors in the new features run",
+   "expected": "0",
+   "actual": "0: []",
+   "status": "PASS",
+   "log": ""
+  }
+ ]
+}

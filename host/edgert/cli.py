@@ -52,6 +52,14 @@ def probe(
     raise typer.Exit(0 if s["pass"] else 1)
 
 
+@app.command()
+def workbench(port: int = typer.Option(8765, help="Local port (127.0.0.1 only)")) -> None:
+    """Open the live workbench: run scenarios on the host stack, watch telemetry, inject faults, reset."""
+    from . import workbench as wb
+
+    wb.main(port)
+
+
 scenario_app = typer.Typer(help="Scenario files: validate, expand, summarize")
 app.add_typer(scenario_app, name="scenario")
 

@@ -1,0 +1,31 @@
+# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run
+$ cd /dev/shmem/edgert
+# cd /dev/shmem/edgert
+# echo @@RDY-5
+@@RDY-5
+$ ls -l telemetry.jsonl
+# ls -l telemetry.jsonl
+-rw-r--r--  2 root root 1099114 2026-11-22 11:12 telemetry.jsonl
+# echo @@RDY-6
+@@RDY-6
+$ grep -c deadline_miss telemetry.jsonl
+# grep -c deadline_miss telemetry.jsonl
+0
+# echo @@RDY-7
+@@RDY-7
+$ grep deadline_miss telemetry.jsonl | head -40
+# grep deadline_miss telemetry.jsonl | head -40
+# echo @@RDY-8
+@@RDY-8
+$ grep '"ev":"gap"' telemetry.jsonl | head -20
+# grep '"ev":"gap"' telemetry.jsonl | head -20
+# echo @@RDY-9
+@@RDY-9
+$ grep watchdog_trip telemetry.jsonl
+# grep watchdog_trip telemetry.jsonl
+# echo @@RDY-10
+@@RDY-10
+$ cd /data/home/root
+# cd /data/home/root
+# echo @@RDY-11
+@@RDY-11

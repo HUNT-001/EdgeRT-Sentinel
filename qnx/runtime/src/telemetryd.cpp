@@ -21,11 +21,13 @@ static const char* ev_name(uint16_t e) {
         case EventCode::CONTROL_CYCLE: return "control_cycle";
         case EventCode::DEADLINE_MISS: return "deadline_miss";
         case EventCode::SENSOR_STALE: return "sensor_stale";
+        case EventCode::RISK_RESPONSE_RX: return "risk_detail";
         case EventCode::RISK_REJECTED: return "risk_rejected";
         case EventCode::STATE_CHANGE: return "state_change";
         case EventCode::WATCHDOG_TRIP: return "watchdog_trip";
         case EventCode::OPERATOR_RESET: return "operator_reset";
         case EventCode::ACTUATOR_APPLIED: return "actuator_applied";
+        case EventCode::SUPERVISOR_LOST: return "supervisor_lost";
         default: return "other";
     }
 }

@@ -168,3 +168,102 @@ def test_latch_release_path_with_fake_motiond(tmp_path):
         for p in procs:
             p.terminate()
             p.wait(timeout=5)
+
+
+# ---- process faults injected into the running stack (logic on the host transport; QNX runs are separate) --------
+
+import signal
+
+
+def _pid(name):
+    r = subprocess.run(["pgrep", "-f", f"{BIN}/{name}( |$)"], capture_output=True, text=True)
+    pids = [int(x) for x in r.stdout.split()]
+    assert pids, f"{name} not running"
+    return pids[0]
+
+
+def _fault_run(tmp_path, service, action, observe_s=1.5):
+    """Start hold_far, wait until NORMAL, inject kill/freeze into `service`, observe, return the logs."""
+    p = _launch(tmp_path, "hold_far")
+    logs = tmp_path / "logs"
+    pid = None
+    try:
+        assert _wait_log(logs / "motiond.log", r"state=0 reason=0", timeout=30), "stack never reached NORMAL"
+        time.sleep(0.5)
+        pid = _pid(service)
+        os.kill(pid, signal.SIGKILL if action == "kill" else signal.SIGSTOP)
+        t_fault = time.time()
+        time.sleep(observe_s)
+        return p, logs, pid, t_fault
+    except BaseException:
+        if pid:
+            os.kill(pid, signal.SIGKILL)
+        p.kill()
+        raise
+
+
+def _finish(p, pid):
+    try:
+        os.kill(pid, signal.SIGKILL)  # a frozen process would otherwise outlive the run
+    except ProcessLookupError:
+        pass
+    p.communicate(timeout=60)
+
+
+@pytest.mark.parametrize("action", ["kill", "freeze"])
+def test_safetyd_loss_latches_the_actuator(tmp_path, action):
+    p, logs, pid, _ = _fault_run(tmp_path, "safetyd", action)
+    try:
+        act = (logs / "actuatord.log").read_text()
+        assert re.search(r"ACT SUPERVISOR_LOST t_ms=\d+ gap_ms=\d+", act), act
+        gap = int(re.search(r"ACT SUPERVISOR_LOST t_ms=\d+ gap_ms=(\d+)", act).group(1))
+        assert 100 < gap <= 200
+        acts = ACT.findall(act)
+        assert acts[-1][1] == "0" and acts[-1][3] == "9"
+        mot = (logs / "motiond.log").read_text()
+        assert "state=2 reason=9" in mot, mot                           # motiond follows the actuator override
+        assert re.search(r"ACT t_ms=\d+ applied=0 src=supervisor reason=9", act)
+        # operator reset must be refused while safetyd is absent
+        r = _opctl()
+        assert r.returncode != 0, r.stdout
+        time.sleep(0.3)
+        assert "MOTION RESET rejected" in (logs / "motiond.log").read_text()
+        assert ACT.findall((logs / "actuatord.log").read_text())[-1][1] == "0"
+        assert any(e["ev"] == "supervisor_lost" for e in _events(tmp_path))
+    finally:
+        _finish(p, pid)
+
+
+def test_frozen_actuatord_is_a_motiond_fault_not_a_stall(tmp_path):
+    p, logs, pid, _ = _fault_run(tmp_path, "actuatord", "freeze")
+    try:
+        mot = (logs / "motiond.log").read_text()
+        assert re.search(r"MOTION FAULT actuator t_ms=\d+ cycle=\d+", mot), mot
+        assert "state=2 reason=7" in mot
+        assert "SAFETYD trip" not in (logs / "safetyd.log").read_text()   # motiond kept heartbeating throughout
+    finally:
+        _finish(p, pid)
+
+
+def test_frozen_riskd_stops_motiond_itself(tmp_path):
+    p, logs, pid, _ = _fault_run(tmp_path, "riskd", "freeze", observe_s=2.0)
+    try:
+        mot = (logs / "motiond.log").read_text()
+        assert re.search(r"state=2 reason=[13]", mot), mot               # motiond reached SAFE_STOP on its own
+        assert "SAFETYD trip" not in (logs / "safetyd.log").read_text()  # and never stopped heartbeating
+    finally:
+        _finish(p, pid)
+
+
+def test_telemetryd_loss_is_counted_not_fatal(tmp_path):
+    p, logs, pid, _ = _fault_run(tmp_path, "telemetryd", "kill", observe_s=1.0)
+    try:
+        out, _ = p.communicate(timeout=60)
+        mot = (logs / "motiond.log").read_text()
+        m = re.search(r"MOTION summary .*tele_dropped=(\d+) tele_failed=(\d+)", mot)
+        assert m, mot
+        assert int(m.group(2)) > 0                                       # events that could not be delivered are counted
+        assert not re.search(r"state=2 reason=[^1]", mot), mot           # no control impact (only the end-of-scenario sensor stop)
+        assert "SAFETYD trip" not in (logs / "safetyd.log").read_text()
+    finally:
+        _finish(p, pid)

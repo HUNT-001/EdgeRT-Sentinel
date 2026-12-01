@@ -1,0 +1,42 @@
+# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run
+$ cd /data/home/root/stack
+# cd /data/home/root/stack
+# echo @@RDY-5
+@@RDY-5
+$ ls -l telemetry.jsonl
+# ls -l telemetry.jsonl
+-rw-r--r--  1 root root 1102518 2026-11-22 10:54 telemetry.jsonl
+# echo @@RDY-6
+@@RDY-6
+$ grep -c deadline_miss telemetry.jsonl
+# grep -c deadline_miss telemetry.jsonl
+0
+# echo @@RDY-7
+@@RDY-7
+$ grep deadline_miss telemetry.jsonl | head -40
+# grep deadline_miss telemetry.jsonl | head -40
+# echo @@RDY-8
+@@RDY-8
+$ grep '"ev":"gap"' telemetry.jsonl | head -20
+# grep '"ev":"gap"' telemetry.jsonl | head -20
+{"t_ms":53311,"src":"motion","ev":"gap","lost":1}
+{"t_ms":73410,"src":"motion","ev":"gap","lost":1}
+{"t_ms":123811,"src":"motion","ev":"gap","lost":1}
+{"t_ms":143911,"src":"motion","ev":"gap","lost":1}
+{"t_ms":194311,"src":"motion","ev":"gap","lost":1}
+{"t_ms":274910,"src":"motion","ev":"gap","lost":1}
+{"t_ms":295011,"src":"motion","ev":"gap","lost":1}
+{"t_ms":345310,"src":"motion","ev":"gap","lost":1}
+{"t_ms":587458,"src":"motion","ev":"gap","lost":1}
+{"t_ms":607558,"src":"motion","ev":"gap","lost":1}
+# echo @@RDY-9
+@@RDY-9
+$ grep watchdog_trip telemetry.jsonl
+# grep watchdog_trip telemetry.jsonl
+{"t_ms":527818,"src":"safety","ev":"watchdog_trip","seq":2,"v0":168,"v1":0,"v2":0}
+# echo @@RDY-10
+@@RDY-10
+$ cd /data/home/root
+# cd /data/home/root
+# echo @@RDY-11
+@@RDY-11

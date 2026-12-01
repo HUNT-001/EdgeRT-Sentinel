@@ -169,6 +169,20 @@ static void test_external_stop_overrides() {
     CHECK(o.state == SafetyState::SAFE_STOP && o.speed_mm_s == 0 && o.reason == SafetyReason::HEARTBEAT_LOST);
 }
 
+static void test_actuator_timeout_latches() {
+    Controller c;
+    CycleOutput o;
+    run(c, good(), 60, &o);
+    CycleInput e = good(); e.external_stop = true; e.external_reason = SafetyReason::ACTUATOR_TIMEOUT;
+    o = c.step(e);  // motiond raises this after consecutive actuator call failures
+    CHECK(o.state == SafetyState::SAFE_STOP && o.speed_mm_s == 0 && o.reason == SafetyReason::ACTUATOR_TIMEOUT);
+    run(c, good(), 100, &o);  // demand gone, but SAFE_STOP stays latched without an operator reset
+    CHECK(o.state == SafetyState::SAFE_STOP && o.speed_mm_s == 0);
+    CycleInput r = good(); r.reset_request = true; r.external_stop = true; r.external_reason = SafetyReason::ACTUATOR_TIMEOUT;
+    o = c.step(r);  // actuator still failing: reset refused
+    CHECK(o.state == SafetyState::SAFE_STOP);
+}
+
 static const uint64_t MS = 1000000ULL;
 
 static void test_monitor() {
@@ -193,6 +207,39 @@ static void test_monitor() {
         m.heartbeat(20 * MS, 7);
         m.heartbeat(40 * MS, 7);
         CHECK(m.evaluate(41 * MS));
+    }
+}
+
+static void test_supervisor() {
+    static_assert(static_cast<uint8_t>(SafetyReason::SUPERVISOR_LOST) == 9, "wire value");
+    {
+        SupervisorWatch w(0);
+        CHECK(!w.lost(1999 * MS) && !w.fresh(1999 * MS));  // never seen, within grace: not lost, not fresh
+        CHECK(w.lost(2001 * MS));                          // safetyd never came: lost after the grace
+    }
+    {
+        SupervisorWatch w(0);
+        uint64_t t = 0;
+        for (uint32_t k = 1; k <= 50; ++k) { t += 20 * MS; w.pulse(t, k); CHECK(w.fresh(t) && !w.lost(t)); }
+        CHECK(!w.lost(t + 100 * MS));                      // exactly at the limit: ok
+        CHECK(w.lost(t + 101 * MS) && !w.fresh(t + 101 * MS));
+        CHECK(w.gap_ms(t + 130 * MS) == 130);
+        w.pulse(t + 150 * MS, 51);                         // safetyd restarted/recovered: fresh again
+        CHECK(w.fresh(t + 150 * MS));
+    }
+    {
+        SupervisorWatch w(0);                              // pulses keep coming but the counter is frozen
+        w.pulse(20 * MS, 7);
+        w.pulse(60 * MS, 7);
+        w.pulse(100 * MS, 7);
+        CHECK(w.lost(121 * MS));                           // only the first pulse counted
+    }
+    {
+        SupervisorConfig c; c.timeout_ms = 40; c.startup_grace_ms = 100;
+        SupervisorWatch w(0, c);
+        CHECK(w.lost(101 * MS));
+        w.pulse(110 * MS, 1);
+        CHECK(!w.lost(150 * MS) && w.lost(151 * MS));
     }
 }
 
@@ -264,7 +311,9 @@ int main(int argc, char** argv) {
     test_critical_sustained();
     test_reset_rules();
     test_external_stop_overrides();
+    test_actuator_timeout_latches();
     test_monitor();
+    test_supervisor();
 
     if (argc > 1) {
         const char* d = argv[1];
@@ -279,6 +328,11 @@ int main(int argc, char** argv) {
             CHECK(r.final_state == SafetyState::SAFE_STOP && r.final_speed == 0);
             CHECK(r.reason == SafetyReason::SENSOR_STALE);                    // reason must say why, not just "invalid"
             CHECK(r.stop_t_ms >= 1500 && r.stop_t_ms <= 1500 + 12 * 20);      // 200 ms after data goes stale
+        });
+        scenario(d, "low_confidence", 4000, [](const Result& r) {
+            CHECK(r.final_state == SafetyState::SAFE_STOP && r.final_speed == 0);   // 1 s of rejected frames is a stop
+            CHECK(r.reason == SafetyReason::RISK_INVALID);                        // risk core rejects: not "stale"
+            CHECK(r.stop_t_ms >= 1500 && r.stop_t_ms <= 1500 + 12 * 20);
         });
         scenario(d, "dropout_recovery", 4000, [](const Result& r) {
             CHECK(r.final_state == SafetyState::SAFE_STOP);                    // 600 ms silence is a stop

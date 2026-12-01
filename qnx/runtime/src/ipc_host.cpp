@@ -61,7 +61,8 @@ int server_receive(Server* s, void* buf, size_t cap, size_t* len, int timeout_ms
         pollfd p[MAXC + 1];
         p[0] = {s->lfd, POLLIN, 0};
         for (int i = 0; i < s->nc; ++i) p[i + 1] = {s->cfd[i], POLLIN, 0};
-        int r = poll(p, static_cast<nfds_t>(s->nc + 1), wait);
+        const int polled = s->nc;  // only these fds have a valid revents below (accept() may append more)
+        int r = poll(p, static_cast<nfds_t>(polled + 1), wait);
         if (r < 0) return errno == EINTR ? RX_TIMEOUT : -1;
         if (r == 0) return RX_TIMEOUT;
         if (p[0].revents & POLLIN) {
@@ -69,7 +70,7 @@ int server_receive(Server* s, void* buf, size_t cap, size_t* len, int timeout_ms
             if (fd >= 0 && s->nc < MAXC) { s->cfd[s->nc++] = fd; s->had_client = true; }
             else if (fd >= 0) close(fd);
         }
-        for (int i = 0; i < s->nc; ++i) {
+        for (int i = 0; i < polled; ++i) {
             if (!(p[i + 1].revents & (POLLIN | POLLHUP))) continue;
             ssize_t n = recv(s->cfd[i], buf, cap, MSG_TRUNC);  // MSG_TRUNC: report the sender's real size
             if (n <= 0) {

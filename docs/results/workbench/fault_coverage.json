@@ -1,0 +1,651 @@
+{
+ "date": "2026-12-02",
+ "environment": "Linux host processes with simulated plant. Not QNX, not hardware timing.",
+ "method": "each fault injected alone from a fresh NORMAL state; 6 s observed; then fault removed or service restarted, then operator reset requested; all values from runtime telemetry",
+ "cases": [
+  {
+   "fault": "Stale sensor data",
+   "how": "sensor frames keep arriving with an old timestamp",
+   "expected": "motiond marks its input unhealthy: DEGRADED, then SAFE STOP after repeated unhealthy cycles",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 31,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 211,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 362,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       10
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Sensor dropout",
+   "how": "frames stop arriving",
+   "expected": "motiond marks its input unhealthy: DEGRADED, then SAFE STOP",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 194,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 294,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 122,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       10
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Invalid sensor frame",
+   "how": "frames fail validation",
+   "expected": "motiond rejects the reading: DEGRADED, then SAFE STOP",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 95,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 195,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 362,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       10
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Low-confidence reading",
+   "how": "frames carry low confidence",
+   "expected": "motiond treats the reading as degraded input",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 95,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 194,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 361,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "motion",
+       10
+      ],
+      [
+       "safety",
+       0
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Kill motiond",
+   "how": "kill the motiond process",
+   "expected": "safetyd sees the heartbeat stop (kill) or the counter freeze (freeze) and latches SAFE STOP through actuatord",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": 66,
+    "zero_speed_applied_ms": 67,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": false,
+    "events_seen": 2,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       10
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Freeze motiond",
+   "how": "freeze the motiond process",
+   "expected": "safetyd sees the heartbeat stop (kill) or the counter freeze (freeze) and latches SAFE STOP through actuatord",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": 34,
+    "zero_speed_applied_ms": 34,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": false,
+    "events_seen": 2,
+    "after_restore_and_reset": {
+     "state": "NORMAL",
+     "speed_applied_again": true,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       10
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Kill safetyd",
+   "how": "kill the safetyd process",
+   "expected": "actuatord loses safetyd's supervision pulses and latches SAFE STOP itself (SUPERVISOR_LOST) after 100 ms",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 198,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 98,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 122,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": []
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Freeze safetyd",
+   "how": "freeze the safetyd process",
+   "expected": "actuatord loses safetyd's supervision pulses and latches SAFE STOP itself (SUPERVISOR_LOST) after 100 ms",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 195,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 105,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 122,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": []
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Kill actuatord",
+   "how": "kill the actuatord process",
+   "expected": "commands go unanswered; motiond latches SAFE STOP (ACTUATOR_TIMEOUT) but the plant is no longer driven by the runtime",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 195,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 119,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": [
+      [
+       "safety",
+       2
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Freeze actuatord",
+   "how": "freeze the actuatord process",
+   "expected": "commands go unanswered; motiond latches SAFE STOP (ACTUATOR_TIMEOUT) but the plant is no longer driven by the runtime",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 205,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 121,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": [
+      [
+       "safety",
+       2
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Kill riskd",
+   "how": "kill the riskd process",
+   "expected": "motiond receives no usable risk result: DEGRADED, then SAFE STOP",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 95,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 195,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 361,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       11
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Freeze riskd",
+   "how": "freeze the riskd process",
+   "expected": "motiond receives no usable risk result: DEGRADED, then SAFE STOP",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 105,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": 204,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": true,
+    "events_seen": 362,
+    "after_restore_and_reset": {
+     "state": "SAFE STOP",
+     "speed_applied_again": false,
+     "reset_events": [
+      [
+       "safety",
+       0
+      ],
+      [
+       "motion",
+       11
+      ]
+     ]
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Kill telemetryd",
+   "how": "kill the telemetryd process",
+   "expected": "workbench loses telemetry; control and safety are unaffected on the runtime side",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "telemetry_alive_after_6s": false,
+    "events_seen": 0,
+    "after_restore_and_reset": {
+     "state": null,
+     "speed_applied_again": false,
+     "reset_events": []
+    }
+   },
+   "baseline_normal": true
+  },
+  {
+   "fault": "Freeze telemetryd",
+   "how": "freeze the telemetryd process",
+   "expected": "workbench loses telemetry; control and safety are unaffected on the runtime side",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 0,
+    "telemetry_alive_after_6s": false,
+    "events_seen": 0,
+    "after_restore_and_reset": {
+     "state": null,
+     "speed_applied_again": false,
+     "reset_events": []
+    }
+   },
+   "baseline_normal": false
+  }
+ ],
+ "qnx": {
+  "Kill motiond": {
+   "text": "watchdog trip 57 ms after the fault; zero speed applied after 59 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_motiond_20261201-124657_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_motiond_20261201-124657.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
+    "detect_ms": null,
+    "watchdog_trip_ms": 57,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": 59,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 0,
+    "events_after_fault": 2
+   }
+  },
+  "Kill safetyd": {
+   "text": "actuatord latched on supervisor loss 107 ms after the fault; controller left NORMAL after 198 ms; zero speed applied after 108 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261201-124736_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_safetyd_20261201-124736.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
+    "detect_ms": 198,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": 107,
+    "zero_speed_applied_ms": 108,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 20,
+    "events_after_fault": 124
+   }
+  },
+  "Kill actuatord": {
+   "text": "controller left NORMAL after 104 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261201-124817_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261201-124817.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 104,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 22,
+    "events_after_fault": 123
+   }
+  },
+  "Kill riskd": {
+   "text": "controller left NORMAL after 52 ms; zero speed applied after 191 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_riskd_20261201-124857_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_riskd_20261201-124857.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 52,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": 191,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 64,
+    "events_after_fault": 368
+   }
+  },
+  "Kill telemetryd": {
+   "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261201-124938_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261201-124938.jsonl",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 0,
+    "events_after_fault": 0
+   }
+  },
+  "Freeze motiond": {
+   "text": "watchdog trip 49 ms after the fault; zero speed applied after 51 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261201-124716_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_motiond_20261201-124716.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
+    "detect_ms": null,
+    "watchdog_trip_ms": 49,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": 51,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 0,
+    "events_after_fault": 2
+   }
+  },
+  "Freeze safetyd": {
+   "text": "actuatord latched on supervisor loss 100 ms after the fault; controller left NORMAL after 188 ms; zero speed applied after 100 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261201-124757_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_safetyd_20261201-124757.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
+    "detect_ms": 188,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": 100,
+    "zero_speed_applied_ms": 100,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 20,
+    "events_after_fault": 124
+   }
+  },
+  "Freeze actuatord": {
+   "text": "controller left NORMAL after 206 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261201-124837_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261201-124837.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 206,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 22,
+    "events_after_fault": 121
+   }
+  },
+  "Freeze riskd": {
+   "text": "controller left NORMAL after 84 ms; zero speed applied after 183 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261201-124918_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_riskd_20261201-124918.jsonl",
+   "observed": {
+    "final_state": "SAFE STOP",
+    "detect_ms": 84,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": 183,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 63,
+    "events_after_fault": 367
+   }
+  },
+  "Freeze telemetryd": {
+   "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261201-124958_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261201-124958.jsonl",
+   "observed": {
+    "final_state": null,
+    "detect_ms": null,
+    "watchdog_trip_ms": null,
+    "supervisor_lost_ms": null,
+    "zero_speed_applied_ms": null,
+    "speed_before_mm_s": 1000,
+    "events_after_5s": 0,
+    "events_after_fault": 0
+   }
+  },
+  "Stale sensor data": {
+   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
+   "source": "docs/results/recordings/qnx_sensor_stale_20261201-125018.jsonl",
+   "recording": "docs/results/recordings/qnx_sensor_stale_20261201-125018.jsonl",
+   "observed": {
+    "state_changes": [
+     [
+      245996,
+      "DEGRADED",
+      "none"
+     ],
+     [
+      246468,
+      "NORMAL",
+      "none"
+     ],
+     [
+      247489,
+      "DEGRADED",
+      "sensor silent/stale"
+     ],
+     [
+      247669,
+      "SAFE STOP",
+      "sensor silent/stale"
+     ]
+    ],
+    "max_state_seen": 2
+   }
+  },
+  "Sensor dropout": {
+   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
+   "source": "docs/results/recordings/qnx_dropout_recovery_20261201-125030.jsonl",
+   "recording": "docs/results/recordings/qnx_dropout_recovery_20261201-125030.jsonl",
+   "observed": {
+    "state_changes": [
+     [
+      257714,
+      "DEGRADED",
+      "none"
+     ],
+     [
+      258191,
+      "NORMAL",
+      "none"
+     ],
+     [
+      258790,
+      "DEGRADED",
+      "sensor silent/stale"
+     ],
+     [
+      258971,
+      "SAFE STOP",
+      "sensor silent/stale"
+     ]
+    ],
+    "max_state_seen": 2
+   }
+  },
+  "Invalid sensor frame": {
+   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
+   "source": "docs/results/recordings/qnx_invalid_frame_20261201-125041.jsonl",
+   "recording": "docs/results/recordings/qnx_invalid_frame_20261201-125041.jsonl",
+   "observed": {
+    "state_changes": [
+     [
+      269447,
+      "DEGRADED",
+      "none"
+     ],
+     [
+      269917,
+      "NORMAL",
+      "none"
+     ],
+     [
+      270237,
+      "DEGRADED",
+      "low confidence"
+     ],
+     [
+      270817,
+      "NORMAL",
+      "none"
+     ],
+     [
+      271537,
+      "DEGRADED",
+      "sensor silent/stale"
+     ],
+     [
+      271718,
+      "SAFE STOP",
+      "sensor silent/stale"
+     ]
+    ],
+    "max_state_seen": 2
+   }
+  },
+  "Low-confidence reading": {
+   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > SAFE STOP(low confidence); scenario run on QNX under QEMU (single run)",
+   "source": "docs/results/recordings/qnx_low_confidence_20261201-125051.jsonl",
+   "recording": "docs/results/recordings/qnx_low_confidence_20261201-125051.jsonl",
+   "observed": {
+    "state_changes": [
+     [
+      279240,
+      "DEGRADED",
+      "none"
+     ],
+     [
+      279716,
+      "NORMAL",
+      "none"
+     ],
+     [
+      280738,
+      "DEGRADED",
+      "low confidence"
+     ],
+     [
+      280918,
+      "SAFE STOP",
+      "low confidence"
+     ]
+    ],
+    "max_state_seen": 2
+   }
+  }
+ }
+}

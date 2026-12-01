@@ -1,0 +1,621 @@
+{
+ "schema": 2,
+ "note": "QEMU measurements show software and runtime determinism on QNX under emulation. They are NOT target-hardware execution timing and must not be quoted as such. HLS figures are Vitis C-synthesis estimates, not place-and-route results. No hardware measurements exist yet.",
+ "sections": [
+  {
+   "id": "A",
+   "class": "qemu",
+   "title": "A. QEMU runtime measurements",
+   "target": "QNX 8.0.0 x86pc under QEMU (x86_64)",
+   "tool": "stack_run.sh / ipc_test / rt_probe on the target image",
+   "disclaimer": "Emulated timing. Shows ordering, latency bounds and absence of deadline misses in software; not real-hardware timing.",
+   "metrics": [
+    {
+     "label": "IPC round trip riskd, approach_stop, p50",
+     "value": "82.4",
+     "unit": "µs",
+     "source": "docs/results/runtime/ipc_test_qemu.txt",
+     "match": "approach_stop.csv      frames=401 mismatches=0 io_errors=0 negative_fail=0  rtt_us p50=82.4",
+     "run": "ipc_test, riskd --prio 50",
+     "date": "2026-11-10",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)"
+     ]
+    },
+    {
+     "label": "IPC round trip, approach_stop, p99 / max",
+     "value": "193.2 / 882.2",
+     "unit": "µs",
+     "source": "docs/results/runtime/ipc_test_qemu.txt",
+     "match": "p99=193.2 max=882.2",
+     "run": "ipc_test",
+     "date": "2026-11-10"
+    },
+    {
+     "label": "IPC frames compared across 5 scenarios",
+     "value": "1125",
+     "unit": "frames, 0 mismatches",
+     "detail": "Sum of frames=401+171+201+201+151 in the file; 0 mismatches, 0 io_errors in every row. The total is derived by adding the rows.",
+     "source": "docs/results/runtime/ipc_test_qemu.txt",
+     "match": [
+      "frames=401 mismatches=0",
+      "frames=171 mismatches=0",
+      "frames=201 mismatches=0",
+      "frames=151 mismatches=0"
+     ],
+     "run": "ipc_test",
+     "date": "2026-11-10"
+    },
+    {
+     "label": "Control loop deadline misses",
+     "value": "0 of 529 cycles",
+     "unit": "",
+     "detail": "late=0; max lateness 2794 µs; max execution 4320 µs (QEMU).",
+     "source": "docs/results/runtime/stack_qemu.txt",
+     "match": "MOTION summary cycles=529 misses=0 late=0 max_late_us=2794 max_exec_us=4320",
+     "run": "stack_run.sh RT=1 (safetyd 60, actuatord 55, riskd 50, motiond 50)",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "motiond crash to safetyd watchdog trip",
+     "value": "47",
+     "unit": "ms",
+     "detail": "Heartbeat gap 65 ms, reason 6 (watchdog). Single run.",
+     "source": "docs/results/runtime/stack_qemu.txt",
+     "match": "SAFETYD trip t_ms=237837 gap_ms=65 reason=6",
+     "run": "stack_run.sh crash scenario",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Wedged control loop: trip after fault",
+     "value": "21",
+     "unit": "ms",
+     "detail": "Frozen heartbeat counter detected. Single run.",
+     "source": "docs/results/runtime/stack_qemu.txt",
+     "match": "21 ms after the fault; frozen counter detected",
+     "run": "stack_run.sh wedge scenario",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Wedged control loop: zero speed applied after fault",
+     "value": "24",
+     "unit": "ms",
+     "detail": "actuatord event src=safetyd. Single run.",
+     "source": "docs/results/runtime/stack_qemu.txt",
+     "match": "zero speed applied 24 ms after the fault",
+     "run": "stack_run.sh wedge scenario",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "50 Hz RT jitter probe, |jitter| p99",
+     "value": "1469",
+     "unit": "µs",
+     "detail": "p50 256 µs, max 1968 µs, 0 overruns, 3000 cycles, SCHED_FIFO.",
+     "source": "docs/results/gate1/qemu/rt_probe.txt",
+     "match": "p99=1469us max=1968us overruns=0",
+     "prov": [
+      "QNX 8.0.0 2026/06/05"
+     ],
+     "run": "rt_probe, gate 1",
+     "date": "2026-11"
+    },
+    {
+     "label": "Telemetry link probe",
+     "value": "200 / 200",
+     "unit": "frames received",
+     "detail": "0 gaps, 0 malformed, 0 out of order.",
+     "source": "docs/results/gate1/qemu/link_probe.txt",
+     "match": "\"expected\": 200, \"received\": 200, \"malformed\": 0, \"gaps\": 0",
+     "run": "link_probe, gate 1",
+     "date": "2026-11"
+    },
+    {
+     "label": "Full stack, approach_stop: cycles / deadline misses / max release lateness",
+     "value": "526 / 0 / 1942",
+     "unit": "count / count / µs",
+     "source": "docs/results/runtime/qnx_approach_rt_20261119-173428_stack.txt",
+     "match": "MOTION summary cycles=526 misses=0 late=0 max_late_us=1942 max_exec_us=4710",
+     "run": "qnx_capture.sh approach_stop.csv, RT=1",
+     "date": "2026-11-19",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-19"
+     ]
+    },
+    {
+     "label": "Telemetry on QNX, approach_stop: events recorded / lost",
+     "value": "320 / 0",
+     "unit": "events",
+     "source": "docs/results/runtime/qnx_approach_rt_20261119-173428_stack.txt",
+     "match": "telemetryd: stopped events=320 lost=0 bad=0",
+     "run": "same run; recording docs/results/recordings/qnx_approach_rt_20261119-173428.jsonl",
+     "date": "2026-11-19",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-19"
+     ]
+    },
+    {
+     "label": "Crash of motiond: safetyd heartbeat gap at trip",
+     "value": "67",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_crash_rt_20261119-173450_stack.txt",
+     "match": "SAFETYD trip t_ms=84494 gap_ms=67 reason=6",
+     "run": "qnx_capture.sh invalid_frame.csv --crash-after 40",
+     "date": "2026-11-19",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-19"
+     ]
+    },
+    {
+     "label": "Crash of motiond: actuator forced to 0 (fault line at t_ms=84445)",
+     "value": "53 after fault line",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_crash_rt_20261119-173450_stack.txt",
+     "match": "ACT t_ms=84498 applied=0 src=safetyd reason=6",
+     "run": "same run; guest-clock timestamps from two processes",
+     "date": "2026-11-19",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-19"
+     ]
+    },
+    {
+     "label": "Wedge of motiond: actuator forced to 0 (fault line at t_ms=95967)",
+     "value": "25 after fault line",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_wedge_rt_20261119-173502_stack.txt",
+     "match": "ACT t_ms=95992 applied=0 src=safetyd reason=6",
+     "run": "qnx_capture.sh invalid_frame.csv --wedge-after 40",
+     "date": "2026-11-19",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-19"
+     ]
+    },
+    {
+     "label": "10-minute soak, logs in RAM: cycles / deadline misses / max release lateness",
+     "value": "30127 / 0 / 3382",
+     "unit": "count / count / µs",
+     "source": "docs/results/runtime/qnx_soak_ram_20261122-110210_stack.txt",
+     "match": "MOTION summary cycles=30127 misses=0 late=0 max_late_us=3382 max_exec_us=3572",
+     "run": "qnx_autorun.py soak (LOGDIR=/dev/shmem/edgert). Single run. The safe stop at the end is the expected sensor-silent stop.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-22"
+     ]
+    },
+    {
+     "label": "10-minute soak, logs in RAM: telemetry events lost",
+     "value": "0",
+     "unit": "events",
+     "source": "docs/results/runtime/qnx_soak_ram_20261122-110210_stack.txt",
+     "match": "telemetryd: stopped events=12160 lost=0 bad=0",
+     "run": "same run",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-22"
+     ]
+    },
+    {
+     "label": "10-minute soak, logs on the QEMU disk: safetyd trip (fail-safe worked, run did not complete cleanly)",
+     "value": "trip at heartbeat gap 168",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_soak1_20261122-104444_stack.txt",
+     "match": "SAFETYD trip t_ms=527818 gap_ms=168 reason=6",
+     "run": "qnx_autorun.py soakdisk configuration. Reproduced twice (also 91 ms gap on 2026-11-19). Cause: logging to the emulated QEMU disk; see note.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-22"
+     ]
+    },
+    {
+     "label": "10-minute soak, logs on the QEMU disk: late cycles / max release lateness",
+     "value": "4099 / 149504",
+     "unit": "count / µs",
+     "source": "docs/results/runtime/qnx_soak1_20261122-104444_stack.txt",
+     "match": "MOTION summary cycles=30120 misses=0 late=4099 max_late_us=149504",
+     "run": "same run; execution time was only 3388 µs, so the process was not scheduled, not slow",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-11-22"
+     ]
+    },
+    {
+     "label": "QNX fault: kill motiond, actuator forced to 0 after injection (t_ms 15669 to 15728)",
+     "value": "59",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_kill_motiond_20261122-174020_stack.txt",
+     "match": "ACT t_ms=15728 applied=0 src=safetyd reason=6",
+     "run": "qnx_autorun.py faults Single run; times are injection (faultinj, telemetry clock) to the matched line.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-11-22"
+     ]
+    },
+    {
+     "label": "QNX fault: freeze motiond (SIGSTOP), actuator forced to 0 (t_ms 34633 to 34697)",
+     "value": "64",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261122-174039_stack.txt",
+     "match": "ACT t_ms=34697 applied=0 src=safetyd reason=6",
+     "run": "qnx_autorun.py faults Single run; times are injection (faultinj, telemetry clock) to the matched line.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-11-22"
+     ]
+    },
+    {
+     "label": "QNX fault: freeze riskd, motiond itself latches SAFE STOP and keeps heartbeating (no safetyd trip in the log)",
+     "value": "183",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261201-124918_stack.txt",
+     "match": "ACT t_ms=194313 applied=0 src=motiond reason=3",
+     "run": "qnx_autorun.py faults, after the TimedCaller change. Single run; injection (faultinj, telemetry clock) to zero speed. The log has no SAFETYD trip line.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX fault: kill riskd, controller reaches SAFE STOP with zero speed (t_ms 129804 to 129990)",
+     "value": "186",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_kill_riskd_20261122-174214_stack.txt",
+     "match": "ACT t_ms=129990 applied=0 src=motiond reason=3",
+     "run": "qnx_autorun.py faults Single run; times are injection (faultinj, telemetry clock) to the matched line.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-11-22"
+     ]
+    },
+    {
+     "label": "QNX fault: kill safetyd, actuatord latches SUPERVISOR_LOST and forces 0",
+     "value": "107",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261201-124736_stack.txt",
+     "match": "ACT SUPERVISOR_LOST t_ms=93062 gap_ms=109",
+     "run": "qnx_autorun.py faults, after the supervisor change. Single run; injection to latch (telemetry clock). The log then shows applied=0 src=safetyd reason=9.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX fault: freeze safetyd, actuatord latches SUPERVISOR_LOST and forces 0",
+     "value": "100",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261201-124757_stack.txt",
+     "match": "ACT SUPERVISOR_LOST t_ms=113193 gap_ms=111",
+     "run": "qnx_autorun.py faults, after the supervisor change. Single run; injection to latch (telemetry clock).",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX fault: kill actuatord, motiond latches SAFE STOP (ACTUATOR_TIMEOUT) (t_ms 97221 to 97337)",
+     "value": "116",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261122-180312_stack.txt",
+     "match": "MOTION t_ms=97337 cycle=460 state=2 reason=7 speed=0",
+     "run": "qnx_autorun.py faults. Single run. Fix: 5 consecutive failed actuator calls. It cannot stop a dead actuator.",
+     "date": "2026-11-22",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection after actuator-timeout change, 2026-11-22"
+     ]
+    },
+    {
+     "label": "QNX fault: freeze actuatord (SIGSTOP), motiond reports MOTION FAULT actuator and latches SAFE STOP",
+     "value": "206",
+     "unit": "ms",
+     "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261201-124837_stack.txt",
+     "match": "MOTION FAULT actuator t_ms=153352 cycle=460",
+     "run": "qnx_autorun.py faults, after the TimedCaller change. Single run; injection to controller leaving NORMAL. The zero command to the frozen actuator cannot take effect (hardware deadman required).",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-01"
+     ]
+    },
+    {
+     "label": "10-minute soak #2, logs in RAM, new binaries (TimedCaller + supervisor): cycles / deadline misses / late cycles / max release lateness",
+     "value": "30076 / 0 / 3 / 8793",
+     "unit": "count / count / count / µs",
+     "source": "docs/results/runtime/qnx_soak_ram_20261201-125158_stack.txt",
+     "match": "MOTION summary cycles=30076 misses=0 late=3 max_late_us=8793 max_exec_us=7894",
+     "run": "qnx_autorun.py soak (LOGDIR=/dev/shmem/edgert). Second RAM soak, run 2026-12-01 with the supervisor/TimedCaller runtime; the first (2026-11-22) had late=0 and max 3382 µs on the older runtime, so max lateness varies run to run. The safe stop at the end is the expected sensor-silent stop; the SUPERVISOR_LOST after it comes from the end-of-run shutdown.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-12-01"
+     ]
+    },
+    {
+     "label": "10-minute soak #2, logs in RAM: telemetry events lost / dropped / failed",
+     "value": "0 / 0 / 0",
+     "unit": "events",
+     "source": "docs/results/runtime/qnx_soak_ram_20261201-125158_stack.txt",
+     "match": "tele_dropped=0 tele_failed=0",
+     "run": "Same run. telemetryd 'lost=0' and the MOTION summary counters.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "console capture, 2026-12-01"
+     ]
+    },
+    {
+     "label": "QNX scenario: low-confidence sensor ends in SAFE STOP (reason low confidence)",
+     "value": "SAFE STOP",
+     "unit": "result",
+     "source": "docs/results/runtime/qnx_low_confidence_20261201-125051_stack.txt",
+     "match": "MOTION t_ms=280915 cycle=142 state=2 reason=3 speed=0",
+     "run": "qnx_autorun.py csv:low_confidence.csv. Single run. reason=3 is RISK_INVALID: the risk engine rejects the low-confidence frame. State sequence from telemetry: DEGRADED > NORMAL > DEGRADED(low confidence) > SAFE STOP(low confidence); see fault_coverage.json.",
+     "date": "2026-12-01",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64)",
+      "SCHED_FIFO (RT=1)",
+      "scenario run, 2026-12-01"
+     ]
+    }
+   ],
+   "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
+  },
+  {
+   "id": "B",
+   "class": "hls",
+   "title": "B. HLS synthesis and implementation data",
+   "target": "xc7a100t-csg324-1 (Artix-7), C synthesis",
+   "tool": "Vitis HLS 2025.1 (Build 6135595, 2026-11-11 23:46 run)",
+   "disclaimer": "C-synthesis estimates after HLS only. Place-and-route (implementation) results are not available, so no post-implementation utilisation or timing is shown.",
+   "metrics": [
+    {
+     "label": "LUT",
+     "value": "21,213",
+     "unit": "of 63,400 (33%)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|Total            |        8|   20|   35743|  21213|",
+     "run": "risk_kernel csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Flip-flops",
+     "value": "35,743",
+     "unit": "of 126,800 (28%)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|Total            |        8|   20|   35743|  21213|",
+     "run": "risk_kernel csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "DSP48",
+     "value": "20",
+     "unit": "of 240 (8%)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|Total            |        8|   20|   35743|  21213|",
+     "run": "risk_kernel csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "BRAM 18K",
+     "value": "8",
+     "unit": "of 270 (2%)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|Total            |        8|   20|   35743|  21213|",
+     "run": "risk_kernel csynth",
+     "date": "2026-11-11"
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "class": "hls",
+   "title": "C. HLS initiation interval",
+   "target": "xc7a100t-csg324-1 (Artix-7), C synthesis",
+   "tool": "Vitis HLS 2025.1 (Build 6135595, 2026-11-11 23:46 run)",
+   "metrics": [
+    {
+     "label": "risk_loop initiation interval",
+     "value": "1",
+     "unit": "cycle",
+     "detail": "Pipeline report: iteration latency 94, II 1, trip count 1 to 256, pipelined.",
+     "source": "accelerator/reports/risk_kernel_Pipeline_risk_loop_csynth.rpt",
+     "match": "|- risk_loop  |       93|      348|        94|          1|          1|  1 ~ 256|       yes|",
+     "run": "risk_kernel_Pipeline_risk_loop csynth",
+     "date": "2026-11-11"
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "class": "hls",
+   "title": "D. Timing results (estimates)",
+   "target": "xc7a100t-csg324-1 (Artix-7), C synthesis",
+   "tool": "Vitis HLS 2025.1 (Build 6135595, 2026-11-11 23:46 run)",
+   "disclaimer": "Observation: the estimated clock (6.603 ns) plus the 2.16 ns uncertainty exceeds the 8.00 ns target. The tool reports it as an estimate; it is not a closed-timing claim.",
+   "metrics": [
+    {
+     "label": "Target clock",
+     "value": "8.00",
+     "unit": "ns",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
+     "run": "csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Estimated clock period",
+     "value": "6.603",
+     "unit": "ns",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
+     "run": "csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Clock uncertainty",
+     "value": "2.16",
+     "unit": "ns",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
+     "run": "csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Kernel latency (csynth)",
+     "value": "113 to 368",
+     "unit": "cycles (0.904 to 2.944 µs at the estimated clock)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "match": "|      113|      368|  0.904 us|  2.944 us|",
+     "run": "csynth",
+     "date": "2026-11-11"
+    },
+    {
+     "label": "Co-simulation latency / interval (min/avg/max)",
+     "value": "117/118/158 · 139/154/188",
+     "unit": "cycles",
+     "detail": "xsim, Verilog, status Pass.",
+     "source": "accelerator/reports/risk_kernel_cosim.rpt",
+     "match": "|   Verilog|      Pass|            117|            118|            158|            139|            154|            188|",
+     "run": "C/RTL cosim, xsim",
+     "date": "2026-11-11"
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "class": "sim",
+   "title": "E. Verification and test counts",
+   "target": "Linux host (WSL), software only",
+   "tool": "scripts/run_tests.sh",
+   "disclaimer": "Host results: logic only. They say nothing about timing on the target.",
+   "metrics": [
+    {
+     "label": "Risk testbench vectors (equivalence)",
+     "value": "10,096",
+     "unit": "vectors, 0 errors",
+     "source": "docs/results/host/run_tests_2026-11-16.txt",
+     "match": "GATE RISK TB: PASS (10096 vectors, 6402 batches, 0 errors)",
+     "run": "run_tests.sh",
+     "date": "2026-11-16"
+    },
+    {
+     "label": "Risk testbench vectors (golden set)",
+     "value": "496",
+     "unit": "vectors, 0 errors",
+     "source": "docs/results/host/run_tests_2026-11-16.txt",
+     "match": "GATE RISK TB: PASS (496 vectors, 271 batches, 0 errors)",
+     "run": "run_tests.sh",
+     "date": "2026-11-16"
+    },
+    {
+     "label": "Control checks",
+     "value": "259",
+     "unit": "checks passed",
+     "source": "docs/results/host/run_tests_2026-12-02.txt",
+     "match": "CONTROL TEST: PASS (259 checks)",
+     "run": "run_tests.sh",
+     "date": "2026-12-02"
+    },
+    {
+     "label": "Host package tests (CLI, workbench, closed-loop stack)",
+     "value": "66",
+     "unit": "passed",
+     "source": "docs/results/host/run_tests_2026-12-02.txt",
+     "match": "66 passed in",
+     "run": "run_tests.sh (pytest)",
+     "date": "2026-12-02",
+     "detail": "The earlier 19 are the golden-model property tests."
+    },
+    {
+     "label": "Protocol test",
+     "value": "PASS",
+     "unit": "",
+     "source": "docs/results/host/run_tests_2026-11-16.txt",
+     "match": "PROTOCOL TEST: PASS",
+     "run": "run_tests.sh",
+     "date": "2026-11-16"
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "class": "hw",
+   "title": "Hardware measurements",
+   "target": "none",
+   "metrics": [],
+   "empty": "No hardware measurements are available. Nothing is shown rather than a placeholder."
+  },
+  {
+   "id": "F",
+   "class": "docs",
+   "title": "F. Engineering reports",
+   "metrics": [],
+   "reports": [
+    {
+     "label": "Vitis HLS C-synthesis report (top)",
+     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "detail": "Full csynth report for risk_kernel."
+    },
+    {
+     "label": "Pipelined loop report",
+     "source": "accelerator/reports/risk_kernel_Pipeline_risk_loop_csynth.rpt"
+    },
+    {
+     "label": "C/RTL co-simulation report",
+     "source": "accelerator/reports/risk_kernel_cosim.rpt"
+    },
+    {
+     "label": "Host test log",
+     "source": "docs/results/host/run_tests_2026-11-16.txt"
+    },
+    {
+     "label": "RACE kernel summary (earlier versions)",
+     "source": "docs/results/hls/risk_summary.md",
+     "detail": "Known inconsistency: its v2 row (II=2, 25,253 LUT, est. clock 4.583 ns) disagrees with the newer csynth report above. The csynth report is the one used for the metrics."
+    },
+    {
+     "label": "Workbench acceptance audit (host, scripted)",
+     "source": "docs/results/workbench/acceptance_audit.md",
+     "detail": "Interaction audit of the dashboard against the host stack. Not target evidence."
+    },
+    {
+     "label": "Fault coverage record (host, 14 faults)",
+     "source": "docs/results/workbench/fault_coverage.json",
+     "detail": "Per-fault observations from runtime telemetry. Host processes only."
+    }
+   ]
+  }
+ ]
+}
