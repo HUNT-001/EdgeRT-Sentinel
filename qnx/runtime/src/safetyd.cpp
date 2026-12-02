@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
 #include "edgert_rearm.h"
 #include "svc_common.h"
 #include "tele_tx.h"
@@ -53,6 +54,7 @@ int main(int argc, char** argv) {
     bool announced = false, acked = false;
     uint32_t seq = 0, last_cycle_seen = 0, sup_counter = 0;
     uint64_t last_sup_ns = 0;
+    LoopStats st_loop, st_hb, st_sup;   // timing statistics: loop iteration, heartbeat arrival, supervisor pulse send
     fprintf(stderr, "safetyd: watching heartbeat timeout=%u ms grace=%u ms\n", mc.heartbeat_timeout_ms, mc.startup_grace_ms);
 
     while (!g_stop) {
@@ -60,15 +62,17 @@ int main(int argc, char** argv) {
         size_t n = 0;
         int h = server_receive(s, buf, sizeof buf, &n, 10);
         uint64_t now = now_ns();
+        st_loop.begin(now);
         if (now - last_sup_ns >= 20ULL * 1000000ULL) {  // supervisor pulse: proves this loop is running
             client_pulse(act_raw, PULSE_SUPERVISOR, ++sup_counter);
             last_sup_ns = now;
+            st_sup.begin(now);
         }
         if (h == RX_PULSE) {
             int8_t code;
             uint32_t val;
             server_last_pulse(s, &code, &val);
-            if (code == PULSE_HEARTBEAT) { mon.heartbeat(now, val); last_hb_ns = now; last_cycle_seen = val; ++beats; }
+            if (code == PULSE_HEARTBEAT) { st_hb.begin(now); mon.heartbeat(now, val); last_hb_ns = now; last_cycle_seen = val; ++beats; }
         } else if (h >= 0) {
             OperatorCommand oc;
             memcpy(&oc, buf, sizeof oc);
@@ -127,7 +131,9 @@ int main(int argc, char** argv) {
             Ack a;
             if (act->call(&sc, sizeof sc, &a, sizeof a, 10) == static_cast<int>(sizeof a)) acked = true;
         }
+        st_loop.end(now_ns());
     }
+    st_loop.print("safetyd", "loop"); st_hb.print("safetyd", "heartbeat_rx"); st_sup.print("safetyd", "supervisor_tx");
     printf("safetyd: stopped beats=%llu tripped=%d acked=%d\n", (unsigned long long)beats, mon.tripped() ? 1 : 0, acked ? 1 : 0);
     server_close(s);
     return 0;  // the TimedCaller worker may be blocked in the kernel; process exit reaps it

@@ -23,7 +23,7 @@ Rules
 5. Close the QNX gaps: add a reset_refusal job (kill safetyd, operator reset via opctl, confirm refused); capture the MOTION summary with tele_dropped and tele_failed in the telemetryd fault cases; check /dev/kvm and whether QEMU uses KVM, enable it behind a flag if available and rerun two soaks, recording both.
    Done when: all three are in logs and evidence.json.
 
-## TIER B (in progress: items 6, 7, 8, 9 done 2026-12-03; item 10 open)
+## TIER B (done 2026-12-03: items 6-10; tier-end checks in docs/results/host/run_tests_2026-12-03_tierB.txt)
 6. Stress variants: 4 fault cases run with a low-priority CPU burner and with telemetry overload, 10 runs each.
 7. Concurrent faults: riskd killed while motiond is delayed, and safetyd plus actuatord together.
 8. Recovery timing: detection, latch, operator reset and time-to-re-arm, measured from captured timestamps.

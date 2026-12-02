@@ -9,6 +9,7 @@
 #include <unistd.h>
 
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
 #include "edgert_rearm.h"
 
 using namespace edgert;
@@ -340,6 +341,25 @@ static void test_rearm_pending() {
     }
 }
 
+// Timing statistics (item 10): period, jitter and execution time from known timestamps.
+static bool near(double a, double b, double tol) { return a > b - tol && a < b + tol; }
+static void test_loopstats() {
+    LoopStats s;
+    CHECK(s.activations() == 0 && s.exec_max_ns() == 0 && s.period_sd_ns() == 0);
+    s.begin(100 * MS); s.end(103 * MS);            // activation 1: 3 ms
+    s.begin(120 * MS); s.end(121 * MS);            // period 20 ms, exec 1 ms
+    s.begin(140 * MS); s.end(145 * MS);            // period 20 ms, exec 5 ms
+    s.begin(161 * MS); s.end(162 * MS);            // period 21 ms, exec 1 ms
+    CHECK(s.activations() == 4);
+    CHECK(near(s.period_min_ns(), 20e6, 1) && near(s.period_max_ns(), 21e6, 1));
+    CHECK(near(s.period_mean_ns(), 61e6 / 3.0, 1));
+    CHECK(near(s.period_sd_ns(), 0.5773502e6, 1e3));   // sample standard deviation of {20, 20, 21} ms
+    CHECK(near(s.jitter_max_ns(), 21e6 - 61e6 / 3.0, 1e3));
+    CHECK(near(s.exec_max_ns(), 5e6, 1) && near(s.exec_mean_ns(), 2.5e6, 1));
+    LoopStats one; one.begin(5 * MS); one.end(6 * MS);   // a single activation has no period
+    CHECK(one.activations() == 1 && one.period_mean_ns() == 0 && one.jitter_max_ns() == 0 && near(one.exec_max_ns(), 1e6, 1));
+}
+
 // ---- scenario replay with invariants ------------------------------------------------------------
 
 struct Fr { long t_ms, flags, age, level, vmax, status; };
@@ -413,6 +433,7 @@ int main(int argc, char** argv) {
     test_supervisor();
     test_drive_deadman();
     test_rearm_pending();
+    test_loopstats();
 
     if (argc > 1) {
         const char* d = argv[1];

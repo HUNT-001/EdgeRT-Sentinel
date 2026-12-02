@@ -6,7 +6,9 @@
 #include <string.h>
 
 #include "edgert_ipc.h"
+#include "edgert_loopstats.h"
 #include "edgert_risk_adapter.h"
+#include "svc_common.h"
 
 using namespace edgert;
 
@@ -27,8 +29,11 @@ int main(int argc, char** argv) {
     const RiskConfig cfg = default_risk_config();
     fprintf(stderr, "riskd: serving '%s' prio=%d protocol=v%u\n", name, prio, PROTOCOL_VERSION);
 
+    install_stop_handlers();   // SIGTERM ends the loop so the timing statistics are printed (no effect on decisions)
+    LoopStats st_req;
     uint64_t served = 0, rejected = 0;
     for (;;) {
+        if (g_stop) break;
         RiskRequest req;
         size_t n = 0;
         int h = server_receive(s, &req, sizeof req, &n);
@@ -36,6 +41,7 @@ int main(int argc, char** argv) {
         if (h == RX_TIMEOUT || h == RX_PULSE) continue;
         if (h < 0) { perror("riskd: receive"); server_close(s); return 1; }
 
+        st_req.begin(now_ns());
         RiskOutput out;
         uint32_t seq = 0;
         if (n == sizeof req && req.header.type == static_cast<uint16_t>(MsgType::RISK_REQUEST) &&
@@ -51,7 +57,9 @@ int main(int argc, char** argv) {
         RiskResponse rsp = make_risk_response(seq, now_ns(), out);
         if (server_reply(s, h, &rsp, sizeof rsp) != 0) perror("riskd: reply");
         ++served;
+        st_req.end(now_ns());
     }
+    st_req.print("riskd", "request");
     fprintf(stderr, "riskd: stopped served=%llu rejected=%llu\n", (unsigned long long)served,
             (unsigned long long)rejected);
     server_close(s);

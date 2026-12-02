@@ -2432,6 +2432,524 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, repeated runs, 2026-12-03"
      ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord command exec_max per run, distribution over 20 runs (min / median / max)",
+     "value": "1419 / 1817 / 3147",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.command.exec_max_us: n=20 min=1419 median=1817 max=3147",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord command exec_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "184 / 198 / 208",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.command.exec_mean_us: n=20 min=184 median=198 max=208",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord command jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "1652 / 3822 / 11604",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.command.jitter_max_us: n=20 min=1652 median=3822 max=11604",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord command period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "21223 / 21728.5 / 31625",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.command.period_max_us: n=20 min=21223 median=21728.5 max=31625",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord command period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "19986 / 19992 / 20021",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.command.period_mean_us: n=20 min=19986 median=19992 max=20021",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord drive_refresh jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "11624 / 17777 / 31147",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.drive_refresh.jitter_max_us: n=20 min=11624 median=17777 max=31147",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord drive_refresh period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "31505 / 31923 / 54580",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.drive_refresh.period_max_us: n=20 min=31505 median=31923 max=54580",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: actuatord drive_refresh period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "23301 / 23519 / 23821",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt actuatord.drive_refresh.period_mean_us: n=20 min=23301 median=23519 max=23821",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: motiond cycle exec_max per run, distribution over 20 runs (min / median / max)",
+     "value": "3521 / 9379 / 11560",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt motiond.cycle.exec_max_us: n=20 min=3521 median=9379 max=11560",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: motiond cycle exec_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "1220 / 1269.5 / 1481",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt motiond.cycle.exec_mean_us: n=20 min=1220 median=1269.5 max=1481",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: motiond cycle jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "839 / 1244.5 / 11796",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt motiond.cycle.jitter_max_us: n=20 min=839 median=1244.5 max=11796",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: motiond cycle period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "20736 / 21147 / 31819",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt motiond.cycle.period_max_us: n=20 min=20736 median=21147 max=31819",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: motiond cycle period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "20000 / 20000.5 / 20022",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt motiond.cycle.period_mean_us: n=20 min=20000 median=20000.5 max=20022",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: riskd request exec_max per run, distribution over 20 runs (min / median / max)",
+     "value": "433 / 997 / 1445",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt riskd.request.exec_max_us: n=20 min=433 median=997 max=1445",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: riskd request exec_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "78 / 82 / 89",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt riskd.request.exec_mean_us: n=20 min=78 median=82 max=89",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: riskd request jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "1091 / 1628 / 11765",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt riskd.request.jitter_max_us: n=20 min=1091 median=1628 max=11765",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: riskd request period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "20971 / 21288 / 31789",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt riskd.request.period_max_us: n=20 min=20971 median=21288 max=31789",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: riskd request period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "19990 / 19997.5 / 20024",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt riskd.request.period_mean_us: n=20 min=19990 median=19997.5 max=20024",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd heartbeat_rx jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "2368 / 9733.5 / 11617",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.heartbeat_rx.jitter_max_us: n=20 min=2368 median=9733.5 max=11617",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd heartbeat_rx period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "22370 / 29736 / 31641",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.heartbeat_rx.period_max_us: n=20 min=22370 median=29736 max=31641",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd heartbeat_rx period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "20001 / 20002 / 20024",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.heartbeat_rx.period_mean_us: n=20 min=20001 median=20002 max=20024",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd loop exec_max per run, distribution over 20 runs (min / median / max)",
+     "value": "394 / 717 / 1046",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.loop.exec_max_us: n=20 min=394 median=717 max=1046",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd loop exec_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "35 / 37.5 / 39",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.loop.exec_mean_us: n=20 min=35 median=37.5 max=39",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd loop jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "7804 / 9933.5 / 10921",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.loop.jitter_max_us: n=20 min=7804 median=9933.5 max=10921",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd loop period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "12177 / 12611.5 / 20977",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.loop.period_max_us: n=20 min=12177 median=12611.5 max=20977",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd loop period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "10036 / 10067 / 10085",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.loop.period_mean_us: n=20 min=10036 median=10067 max=10085",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd supervisor_tx jitter_max per run, distribution over 20 runs (min / median / max)",
+     "value": "6218 / 6688 / 14361",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.supervisor_tx.jitter_max_us: n=20 min=6218 median=6688 max=14361",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd supervisor_tx period_max per run, distribution over 20 runs (min / median / max)",
+     "value": "31387 / 31873 / 39617",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.supervisor_tx.period_max_us: n=20 min=31387 median=31873 max=39617",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX approach_rt: safetyd supervisor_tx period_mean per run, distribution over 20 runs (min / median / max)",
+     "value": "24951 / 25186 / 25459",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+     "match": "timing approach_rt safetyd.supervisor_tx.period_mean_us: n=20 min=24951 median=25186 max=25459",
+     "run": "qnx_autorun.py approach --repeat 20 (item 10); each process prints a STATS line at a graceful exit. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "per-process timing, 20 runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): actuatord command, 30076 activations: period mean / max, execution mean / max",
+     "value": "20000 / 28235; 73 / 2617",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=actuatord what=command n=30076 period_us min=12052 mean=20000 max=28235 sd=471 jitter_max=8235 exec_us mean=73 max=2617",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): actuatord drive_refresh, 24358 activations: period mean / max (jitter max)",
+     "value": "24836 / 35462 (11862)",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=actuatord what=drive_refresh n=24358 period_us min=12974 mean=24836 max=35462 sd=4617 jitter_max=11862 exec_us mean=0 max=0",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): safetyd loop, 60422 activations: period mean / max, execution mean / max",
+     "value": "9994 / 21180; 35 / 2271",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=safetyd what=loop n=60422 period_us min=53 mean=9994 max=21180 sd=1319 jitter_max=11186 exec_us mean=35 max=2271",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): safetyd heartbeat_rx, 30143 activations: period mean / max (jitter max)",
+     "value": "20000 / 28146 (8146)",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=safetyd what=heartbeat_rx n=30143 period_us min=12089 mean=20000 max=28146 sd=587 jitter_max=8146 exec_us mean=0 max=0",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): safetyd supervisor_tx, 23583 activations: period mean / max (jitter max)",
+     "value": "25606 / 41162 (15556)",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=safetyd what=supervisor_tx n=23583 period_us min=20000 mean=25606 max=41162 sd=4619 jitter_max=15556 exec_us mean=0 max=0",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): riskd request, 30076 activations: period mean / max, execution mean / max",
+     "value": "20000 / 28265; 79 / 770",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=riskd what=request n=30076 period_us min=12040 mean=20000 max=28265 sd=351 jitter_max=8265 exec_us mean=79 max=770",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak (10 min, RAM logs): motiond cycle, 30143 activations: period mean / max, execution mean / max",
+     "value": "20000 / 28312; 1087 / 7740",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "STATS proc=motiond what=cycle n=30143 period_us min=12029 mean=20000 max=28312 sd=298 jitter_max=8312 exec_us mean=1087 max=7740",
+     "run": "qnx_autorun.py soak (item 10, with per-process STATS lines). Single run, emulated (TCG, no KVM: qnx_accel_20261203-055054.txt).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX soak 2026-12-03 (with timing statistics): control cycles, deadline misses, late cycles, max lateness (us)",
+     "value": "30076 / 0 / 3 / 9243",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt",
+     "match": "MOTION summary cycles=30076 misses=0 late=3 max_late_us=9243 max_exec_us=7606",
+     "run": "qnx_autorun.py soak, single run, emulated. Third RAM soak (n=3).",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-03"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

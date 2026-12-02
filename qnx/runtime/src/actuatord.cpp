@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
 #include "edgert_protocol.h"
 #include "edgert_rearm.h"
 #include "svc_common.h"
@@ -49,6 +50,7 @@ int main(int argc, char** argv) {
     Client* drive = use_drive ? connect_retry(NAME_DRIVE, 3000) : nullptr;
     if (use_drive && !drive) { fprintf(stderr, "actuatord: --drive but drive_sim not found\n"); return 1; }
     uint64_t last_refresh_ns = 0;
+    LoopStats st_cmd, st_ref;   // timing statistics: ControlCommand handling, refresh pulses to drive_sim
     SupervisorWatch sup(now_ns(), sc);
     bool latched = false, timed_out = false, have_cmd = false;
     SafetyReason latch_reason = SafetyReason::NONE;
@@ -75,7 +77,7 @@ int main(int argc, char** argv) {
                       !strcmp(why, "motiond") ? 1 : !strcmp(why, "safetyd") ? 2 : !strcmp(why, "timeout") ? 3 : !strcmp(why, "reset") ? 4 : !strcmp(why, "supervisor") ? 5 : 0);
             printf("ACT t_ms=%llu applied=%d src=%s reason=%u\n", (unsigned long long)ms_of(now_ns()), v, why, reason);
             fflush(stdout);
-            if (drive) { client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied)); last_refresh_ns = now_ns(); }
+            if (drive) { client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied)); last_refresh_ns = now_ns(); st_ref.begin(last_refresh_ns); }
         }
     };
 
@@ -85,6 +87,7 @@ int main(int argc, char** argv) {
             if (last_refresh_ns == 0 || ms_of(t - last_refresh_ns) >= 20) {  // refresh even when idle: liveness for the deadman
                 client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied));
                 last_refresh_ns = t;
+                st_ref.begin(t);
             }
         }
         union { ControlCommand c; SafetyCommand sc; uint8_t raw[64]; } m;
@@ -105,6 +108,7 @@ int main(int argc, char** argv) {
                     uint64_t gap = ms_of(now - last_cmd_ns);
                     if (gap > max_gap_ms) max_gap_ms = gap;
                 }
+                st_cmd.begin(now);
                 have_cmd = true;
                 last_cmd_ns = now;
                 timed_out = false;
@@ -120,6 +124,7 @@ int main(int argc, char** argv) {
                 a.reason = static_cast<uint8_t>(latch_reason);
                 a.safety_override = latched ? 1 : 0;
                 server_reply(s, h, &a, sizeof a);
+                st_cmd.end(now_ns());
             } else if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::SAFETY_COMMAND) &&
                        n == sizeof(SafetyCommand)) {
                 if (m.sc.state == static_cast<uint8_t>(SafetyState::SAFE_STOP) && !latched) {
@@ -170,6 +175,8 @@ int main(int argc, char** argv) {
     printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu supervisor_losses=%llu\n",
            (unsigned long long)commands, (unsigned long long)safety_stops, (unsigned long long)timeouts,
            (unsigned long long)bad, (unsigned long long)max_gap_ms, (unsigned long long)sup_losses);
+    st_cmd.print("actuatord", "command");
+    if (drive) st_ref.print("actuatord", "drive_refresh");
     if (drive) client_close(drive);
     server_close(s);
     return 0;

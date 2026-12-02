@@ -199,3 +199,31 @@ operator reset re-arms. QNX rerun (QEMU, 10 runs each, `qnx_autorun.py rearm`):
 **Decision for the maintainer.** `--state-dir` is not on by default in `stack_run.sh` or the QNX scripts (set `REARM=1`); turning it on changes what a plain restart of the processes does
 (it then needs an operator reset). **Limitation:** the clients of a server connect once at start and have no reconnect logic, so restarting one server alone leaves its clients with a dead
 connection; REARM_PENDING covers the restart of all latch holders. Emulated (QEMU); a marker file in RAM is not a hardware-backed non-volatile latch.
+
+## Timing statistics (item 10, QNX under QEMU, 2026-12-03)
+Observability only; no decision uses it. `edgert_loopstats.h` (`LoopStats`, unit-tested with known timestamps) records, per process, the period between activations (min, mean, max, standard
+deviation, maximum deviation from the mean = jitter) and the execution time of an activation (mean, max); each process prints one `STATS proc=... what=...` line at a graceful exit
+(SIGTERM; riskd now handles SIGTERM for that, nothing else about its decisions changed). Activation means: motiond = one 20 ms cycle; riskd = one risk request; actuatord = one ControlCommand
+(and, as a period-only series, the refresh pulses to drive_sim); safetyd = one loop iteration (10 ms receive timeout), plus period-only series for heartbeat arrivals and supervisor pulses sent.
+Distribution across repeated runs: 20 `approach` runs in one boot (`qnx_autorun.py approach --repeat 20`, source `docs/results/repeats/faults_20261203-054532_summary.txt`; each cell is
+min / median / max of the per-run statistic over the 20 runs, in us). One 10-minute RAM soak (30076 control cycles) gives the long-run view (`qnx_soak_ram_20261202-185059_stack.txt`).
+
+| Process / activation | period mean | period max (per run) | jitter max (per run) | execution mean | execution max (per run) |
+|---|---|---|---|---|---|
+| motiond cycle (20 ms) | 20000 / 20000.5 / 20022 | 20736 / 21147 / 31819 | 839 / 1244.5 / 11796 | 1220 / 1269.5 / 1481 | 3521 / 9379 / 11560 |
+| riskd request | 19990 / 19997.5 / 20024 | 20971 / 21288 / 31789 | 1091 / 1628 / 11765 | 78 / 82 / 89 | 433 / 997 / 1445 |
+| actuatord command | 19986 / 19992 / 20021 | 21223 / 21728.5 / 31625 | 1652 / 3822 / 11604 | 184 / 198 / 208 | 1419 / 1817 / 3147 |
+| safetyd loop (10 ms timeout) | 10036 / 10067 / 10085 | 12177 / 12611.5 / 20977 | 7804 / 9933.5 / 10921 | 35 / 37.5 / 39 | 394 / 717 / 1046 |
+| safetyd heartbeat arrival | 20001 / 20002 / 20024 | 22370 / 29736 / 31641 | 2368 / 9733.5 / 11617 | period only | period only |
+| safetyd supervisor pulse sent | 24951 / 25186 / 25459 | 31387 / 31873 / 39617 | 6218 / 6688 / 14361 | period only | period only |
+| actuatord refresh to drive_sim | 23301 / 23519 / 23821 | 31505 / 31923 / 54580 | 11624 / 17777 / 31147 | period only | period only |
+
+Soak (30076 cycles, one run): motiond cycle period mean 20000, max 28312, execution mean 1087, max 7740; riskd request period max 28265, execution max 770; actuatord command period max 28235,
+execution max 2617; safetyd loop execution max 2271; heartbeat arrival period max 28146 (against the 60 ms watchdog timeout); supervisor pulse period max 41162 (against the 100 ms supervisor timeout);
+refresh to drive_sim period max 35462 (against the 100 ms deadman). MOTION summary of the same run: 0 deadline misses, 3 late cycles, 9.2 ms maximum lateness.
+
+What this says, and what it does not. The mean periods sit on the nominal values (20 ms; 10 ms; about 25 ms for the pulses, which are sent at the first loop iteration at least 20 ms after the previous one,
+so the 10 ms loop quantises them). The worst single period over 20 runs is 31.8 ms for the 20 ms tasks and 54.6 ms for the drive refresh, always inside the watchdog (60 ms), supervisor (100 ms) and deadman (100 ms)
+limits, with the weakest margin on the heartbeat (28-32 ms against 60 ms). The worst motiond execution time was 11.6 ms in the 20 runs and 7.7 ms in the soak, below the 20 ms cycle. The short periods (motiond
+minimum 8.8 ms) are catch-up activations after a late one. This is emulated timing (QEMU TCG, 2 virtual CPUs, guest clock not verified): it shows software behaviour and ordering, not real-hardware latency, and
+the 3 soaks so far (two with the current runtime) already differ in maximum lateness (3.4-9.2 ms), so a margin should not be read off one run.

@@ -29,6 +29,8 @@ state_of = lambda e: (e["v2"] >> 20) & 15
 RECOVERY = ("latch_ms", "restart_ms", "reset_request_ms", "reset_accepted_ms", "left_stop_ms", "moving_ms", "normal_ms", "rearm_ms", "normal_after_reset_ms", "reset_call_ms",
             "moved_before_reset", "max_applied_before_reset", "second_inject_ms")   # item 8/9: recovery timing (ms after the injection unless stated)
 METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms") + RECOVERY
+STAT = re.compile(r"^STATS proc=(\w+) what=(\w+) n=(\d+) period_us min=(\d+) mean=(\d+) max=(\d+) sd=(\d+) jitter_max=(\d+) exec_us mean=(\d+) max=(\d+)", re.M)
+STAT_FIELDS = ("n", "period_min_us", "period_mean_us", "period_max_us", "period_sd_us", "jitter_max_us", "exec_mean_us", "exec_max_us")  # item 10
 isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
 EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
 SENSOR = {"sensor_stale": "Stale sensor data", "dropout_recovery": "Sensor dropout", "invalid_frame": "Invalid sensor frame", "low_confidence": "Low-confidence reading"}
@@ -61,6 +63,11 @@ def one(cap):
     text = "\n".join(cap["stacklog"])
     row = {"case": name, "run": cap["run"], "problems": "; ".join(problems), "events": len(events), "unexpected_trip": " | ".join(unexpected(cap))}
     m = re.search(r"INJECT t_ms=(\d+) action=\w+ target=\w+ pid=\d+ rc=(\d+)", text)
+    for sm in STAT.finditer(text):   # per-process timing statistics (item 10), printed by each process at a graceful exit
+        vals = list(map(int, sm.groups()[2:]))
+        for fld, v in zip(STAT_FIELDS, vals):
+            if fld.startswith("exec") and sm.group(2) in ("drive_refresh", "heartbeat_rx", "supervisor_tx"): continue   # period-only series
+            row[f"stat:{sm.group(1)}.{sm.group(2)}.{fld}"] = v
     ms = re.search(r"MOTION summary cycles=(\d+) misses=(\d+) late=(\d+) max_late_us=(\d+) max_exec_us=(\d+) .*tele_dropped=(\d+) tele_failed=(\d+)", text)
     if ms: row.update(cycles=int(ms.group(1)), misses=int(ms.group(2)), late=int(ms.group(3)), max_late_us=int(ms.group(4)), max_exec_us=int(ms.group(5)), tele_dropped=int(ms.group(6)), tele_failed=int(ms.group(7)))
     li = re.findall(r"loadgen: stopped mode=\w+ iterations=(\d+)", text)
@@ -110,7 +117,7 @@ def one(cap):
 
 caps = [c for lg in logs for c in qnxcap.parse_console(lg.read_text(errors="replace"))]
 rows = [one(c) for c in caps]
-cols = ["case", "run", "inject_t_ms", *METRICS, "cycles", *EXTRA, "final_state", "state_sequence", "events", "problems", "unexpected_trip"]
+cols = ["case", "run", "inject_t_ms", *METRICS, "cycles", *EXTRA, "final_state", "state_sequence", "events", "problems", "unexpected_trip"] + sorted({k for r in rows for k in r if k.startswith("stat:")})
 with open(OUT / f"faults_{stamp}.csv", "w", newline="") as f:
     w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
 with gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst:
@@ -129,6 +136,8 @@ for case in dict.fromkeys(r["case"] for r in rows):
     for k in EXTRA:
         v = sorted(int(r[k]) for r in rs if r.get(k, "") != "")
         if v: d[k] = {"n": len(v), "min": v[0], "median": statistics.median(v), "max": v[-1]}
+    tk = sorted({k for r in rs for k in r if k.startswith("stat:")})
+    if tk: d["timing"] = {k[5:]: {"n": len(v), "min": v[0], "median": statistics.median(v), "max": v[-1]} for k in tk for v in [sorted(int(r[k]) for r in rs if r.get(k, "") != "")]}
     d["final_states"] = {s: sum(1 for r in rs if r.get("final_state") == s) for s in sorted({r.get("final_state", "") for r in rs})}
     if not isfault(case):
         d["distinct_state_sequences"] = len({r.get("state_sequence") for r in rs})
@@ -144,6 +153,7 @@ for case in dict.fromkeys(r["case"] for r in rows):
     if bad: parts.append(f"runs_with_import_problems={bad}")
     if failed.get(case): parts.append(f"guest_failures={failed[case]} (job hung or kernel shut down, no capture)")
     lines.append(" | ".join(parts))
+    for k, v in d.get("timing", {}).items(): lines.append(f"  timing {case} {k}: n={v['n']} min={v['min']} median={v['median']:g} max={v['max']}")
 for f in fails: shutil.copyfile(f, OUT / f"faults_{stamp}_failures.txt") if len(fails) == 1 else None
 ux = [r for r in rows if r.get("unexpected_trip")]
 lines.append(f"unexpected safety trips: {len(ux)} of {len(rows)} captures (fail-safe direction; the injected fault does not explain them)")
@@ -152,7 +162,7 @@ for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():
     j = json.loads(fc.read_text())
-    group = lambda c: ("qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith("_rearm") or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
+    group = lambda c: ("qnx_timing" if c in ("approach_rt", "soak_ram") else "qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith("_rearm") or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
                        else "qnx_concurrent" if c.startswith("fault_combo_") else "qnx_repeats")
     for g in dict.fromkeys(group(c) for c in stats):
         old = j.get(g, {}) if g == "qnx_rearm" else {}   # item 9 is run twice (without and with --rearm): the two batches share one key

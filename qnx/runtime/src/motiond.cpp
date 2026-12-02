@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
 #include "edgert_rearm.h"
 #include "edgert_risk_adapter.h"
 #include "svc_common.h"
@@ -179,12 +180,14 @@ int main(int argc, char** argv) {
     uint64_t misses = 0, late = 0, max_late_ns = 0, max_exec_ns = 0, riskd_err = 0, act_err = 0;
     constexpr uint32_t kActFailLimit = 5;  // consecutive failed actuator calls (5 x cycle) = actuator fault
     uint32_t act_fail_run = 0;
+    LoopStats st_cyc;
     fprintf(stderr, "motiond: running %u ms cycle, prio=%d recv_prio=%d\n", cc.cycle_ms, prio, g_recv_prio);
 
     while (!g_stop) {
         uint64_t sched = 0;
         if (!ticker_wait(tk, &sched)) continue;
         const uint64_t wake = now_ns();
+        st_cyc.begin(wake);
         ++tick;
         const uint64_t lateness = wake > sched ? wake - sched : 0;
         if (lateness > max_late_ns) max_late_ns = lateness;
@@ -314,6 +317,7 @@ int main(int argc, char** argv) {
         client_pulse(safe, PULSE_HEARTBEAT, tick);
 
         const uint64_t exec = now_ns() - wake;
+        st_cyc.end(now_ns());
         if (exec > max_exec_ns) max_exec_ns = exec;
         if (exec > static_cast<uint64_t>(cc.cycle_ms) * 1000000ULL) { ++misses; tele.emit(EventCode::DEADLINE_MISS, static_cast<uint32_t>(exec / 1000)); }  // finished after the next release
     }
@@ -324,6 +328,7 @@ int main(int argc, char** argv) {
            (unsigned long long)(max_exec_ns / 1000), (unsigned long long)riskd_err, (unsigned long long)act_err,
            (unsigned long long)g_sh.frames_rx, (unsigned long long)tele.dropped(), (unsigned long long)tele.send_failed());
     fflush(stdout);
+    st_cyc.print("motiond", "cycle");
     g_stop = 1;
     pthread_join(rt, nullptr);
     ticker_close(tk);
