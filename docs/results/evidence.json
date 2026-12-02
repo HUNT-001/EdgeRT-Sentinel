@@ -1480,6 +1480,216 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, repeated runs, 2026-12-03"
      ]
+    },
+    {
+     "label": "QNX fault_combo_riskd_motiond_delay: detect_ms over 10 runs (min / median / max)",
+     "value": "89 / 93 / 100",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "detect_ms n=10 min=89 median=93 max=100",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_riskd_motiond_delay: watchdog_trip_ms over 10 runs (min / median / max)",
+     "value": "46 / 53.5 / 65",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=46 median=53.5 max=65",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_riskd_motiond_delay: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "48 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "zero_speed_ms n=10 min=48 median=56 max=67",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_riskd_motiond_delay: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "48 / 57 / 68",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "drive_zero_ms n=10 min=48 median=57 max=68",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_riskd_motiond_delay: second_inject_ms over 10 runs (min / median / max)",
+     "value": "0 / 1 / 3",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "second_inject_ms n=10 min=0 median=1 max=3",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_kill: detect_ms over 10 runs (min / median / max)",
+     "value": "72 / 200 / 223",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "detect_ms n=10 min=72 median=200 max=223",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_kill: drive_zero_ms over 9 runs (min / median / max)",
+     "value": "142 / 155 / 159",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "drive_zero_ms n=9 min=142 median=155 max=159",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_kill: drive_deadman_ms over 9 runs (min / median / max)",
+     "value": "142 / 155 / 159",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "drive_deadman_ms n=9 min=142 median=155 max=159",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_kill: second_inject_ms over 10 runs (min / median / max)",
+     "value": "52 / 55.5 / 66",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "second_inject_ms n=10 min=52 median=55.5 max=66",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_freeze: detect_ms over 10 runs (min / median / max)",
+     "value": "179 / 208.5 / 360",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "detect_ms n=10 min=179 median=208.5 max=360",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_freeze: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "145 / 158 / 258",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "drive_zero_ms n=10 min=145 median=158 max=258",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_freeze: drive_deadman_ms over 10 runs (min / median / max)",
+     "value": "145 / 158 / 258",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "drive_deadman_ms n=10 min=145 median=158 max=258",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_combo_safetyd_actuatord_freeze: second_inject_ms over 10 runs (min / median / max)",
+     "value": "53 / 57 / 64",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "second_inject_ms n=10 min=53 median=57 max=64",
+     "run": "qnx_autorun.py concurrent --repeat 10 (item 7). Two faults injected back to back (the second injection follows the first by 0-66 ms, see second_inject_ms); t0 is the first. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX concurrent-fault and recovery runs: complete captures (3 concurrent cases + 4 recovery cases, 10 runs each), jobs lost to a guest failure = 0",
+     "value": "70",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "70 complete captures, 0 jobs lost to a guest hang or kernel shutdown",
+     "run": "qnx_autorun.py concurrent recovery --repeat 10 (items 7 and 8), one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX concurrent/recovery runs: captures with a fail-safe trip the injected fault does not explain",
+     "value": "2 of 70",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+     "match": "unexpected safety trips: 2 of 70 captures",
+     "run": "qnx_autorun.py concurrent recovery --repeat 10. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

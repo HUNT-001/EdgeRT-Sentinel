@@ -131,3 +131,20 @@ the injection with 715 late motiond cycles and 239 ms maximum lateness. Kill act
 75 ms maximum lateness, and one cycle whose execution took 90 ms (one deadline miss). Both are stalls of the whole emulated guest or of motiond itself; the
 cause is not proven. They are the same kind of event as the 4 of 430 in the unloaded run, so the load did not change the rate in a way 80 runs can show.
 Emulated timing only (QEMU TCG, guest clock not verified); this does not claim anything about real hardware.
+
+## Concurrent faults (item 7, QNX under QEMU, 2026-12-03)
+Three two-fault cases, 10 runs each, one boot (`qnx_autorun.py concurrent --repeat 10`, `scripts/qnx_combo.sh`). Times in ms after the first injection (min / median / max);
+the second injection follows the first by `second_inject_ms` (a second `faultinj` process has to start on the emulated guest). Source:
+`docs/results/repeats/faults_20261203-045716_summary.txt`.
+
+| Case | what was observed (10 of 10 runs end in SAFE STOP) |
+|---|---|
+| riskd killed while motiond is delayed 80 ms (SIGSTOP, SIGCONT; 0-3 ms apart) | safetyd watchdog trip 46 / 53.5 / 65; zero speed applied 48 / 56 / 67; controller left NORMAL 89 / 93 / 100 (the delay itself is 80 ms) |
+| safetyd and actuatord killed together (second kill 52 / 55.5 / 66 after the first) | no software left to apply a stop; drive_sim output 0 by its deadman lapse at 142 / 155 / 159 (n = 9, see below) = about 90-100 ms after the actuatord kill |
+| safetyd and actuatord frozen together (second 53 / 57 / 64 after the first) | drive_sim output 0 at 145 / 158 / 258, n = 10 |
+
+The second case is the one the software cannot handle alone: with safetyd (supervisor) and actuatord (applier) both gone, only the deadman at the drive brings
+the output to 0. That deadman is `drive_sim`, a software model; on real hardware it has to be a hardware deadman. In the kill case n = 9 for the drive time because
+one capture had a fail-safe trip 9.2 s before the injection (a SUPERVISOR_LOST with a 173 ms gap, the same guest-stall pattern as in the stress runs), so the output was
+already 0 when the faults arrived. The other unexplained trip of this batch (recover_riskd_freeze, a 65 ms heartbeat gap) is counted in the recovery table.
+Emulated timing; no real-hardware claim.

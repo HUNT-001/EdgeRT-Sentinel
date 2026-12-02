@@ -27,7 +27,7 @@ OUT = ROOT / "docs/results/repeats"; OUT.mkdir(parents=True, exist_ok=True)
 STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
 state_of = lambda e: (e["v2"] >> 20) & 15
 RECOVERY = ("latch_ms", "restart_ms", "reset_request_ms", "reset_accepted_ms", "left_stop_ms", "moving_ms", "normal_ms", "rearm_ms", "normal_after_reset_ms", "reset_call_ms",
-            "moved_before_reset", "max_applied_before_reset")   # item 8/9: recovery timing (ms after the injection unless stated)
+            "moved_before_reset", "max_applied_before_reset", "second_inject_ms")   # item 8/9: recovery timing (ms after the injection unless stated)
 METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms") + RECOVERY
 isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
 EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
@@ -48,10 +48,10 @@ def unexpected(cap):
     for t, g in sup:
         if t0 is None: bad = g > 150
         elif "safetyd" in targets: bad = t < t0
-        else: bad = "actuatord" not in targets or t < t0
+        else: bad = "actuatord" not in targets or t < t0   # a frozen-then-resumed actuatord/safetyd reports the whole freeze as a gap right after SIGCONT: that is the expected reaction, not a trip
         if bad: out.append(f"SUPERVISOR_LOST gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
     for t, g in trip:
-        if t0 is None or not ("motiond" in targets or ("safetyd" in targets and name.endswith("_rearm"))) or t < t0: out.append(f"SAFETYD trip gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
+        if t0 is None or not ("motiond" in targets or ("safetyd" in targets and (name.endswith("_rearm") or "freeze" in name))) or t < t0: out.append(f"SAFETYD trip gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
     if out and late: out.append(f"motiond late cycles {late.group(1)}, max lateness {int(late.group(2)) / 1000:.1f} ms")
     return out
 
@@ -82,6 +82,8 @@ def one(cap):
                    supervisor_lost_ms=sup["t_ms"] - t0 if sup else "", zero_speed_ms=zero["t_ms"] - t0 if zero else "",
                    drive_zero_ms=dz - t0 if dz is not None else "", drive_deadman_ms=dd - t0 if dd is not None else "",
                    final_state=STATE.get(sc[-1]["v0"]) if sc else (STATE.get(state_of(cyc[-1])) if cyc else ""))
+        inj_all = [int(x) for x in re.findall(r"INJECT t_ms=(\d+) action=\w+ target=\w+ pid=\d+ rc=0", text)]
+        if name.startswith("fault_combo_") and len(inj_all) >= 2: row["second_inject_ms"] = inj_all[1] - inj_all[0]   # two injections: t0 is the first one
         if name.startswith(("recover_", "rearm_")):
             mk = {l: int(t) for t, l in re.findall(r"^MARK t_ms=(\d+) label=(\w+)", text, re.M)}
             rr = mk.get("reset_request"); rs = next((k for k in mk if k.startswith("restart")), None); lat = next((e for e in sc if e["v0"] in (2, 3)), None)
@@ -90,7 +92,7 @@ def one(cap):
             row["restart_ms"] = mk[rs] - t0 if rs else ""
             if rr is not None:
                 app = [e for e in events if e["ev"] == "actuator_applied"]
-                lo = mk[rs] if rs else t0
+                lo = max(mk[rs] if rs else 0, lat["t_ms"] if lat else t0)   # after the latch (and after a restart): motion before this is the pre-stop ramp-down
                 pre = [e["v0"] for e in app if lo <= e["t_ms"] < rr]
                 row["max_applied_before_reset"] = max(pre) if pre else 0; row["moved_before_reset"] = 1 if pre and max(pre) > 0 else 0
                 mv = next((e for e in app if e["t_ms"] >= rr and e["v0"] > 0), None); ls = next((e for e in sc if e["t_ms"] >= rr and e["v0"] == 1), None)
@@ -149,6 +151,10 @@ for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}
 (OUT / f"faults_{stamp}_summary.txt").write_text("\n".join(lines) + "\n")
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():
-    j = json.loads(fc.read_text()); j[("qnx_stress" if any(c.endswith(("_burn", "_flood")) for c in stats) else "qnx_rearm" if any(c.endswith("_rearm") for c in stats) else "qnx_recovery" if any(c.startswith(("recover_", "rearm_")) for c in stats) else "qnx_concurrent" if any(c.startswith("fault_combo_") for c in stats) else "qnx_repeats")] = {"stamp": stamp, "source": f"docs/results/repeats/faults_{stamp}_summary.txt", "cases": stats}
+    j = json.loads(fc.read_text())
+    group = lambda c: ("qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith("_rearm") else "qnx_recovery" if c.startswith(("recover_", "rearm_"))
+                       else "qnx_concurrent" if c.startswith("fault_combo_") else "qnx_repeats")
+    for g in dict.fromkeys(group(c) for c in stats):
+        j[g] = {"stamp": stamp, "source": f"docs/results/repeats/faults_{stamp}_summary.txt", "cases": {c: v for c, v in stats.items() if group(c) == g}}
     fc.write_text(json.dumps(j, indent=1))
 print("\n".join(lines))

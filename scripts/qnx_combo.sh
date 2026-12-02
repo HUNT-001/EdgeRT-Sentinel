@@ -2,8 +2,8 @@
 # Concurrent-fault cases (item 7) and recovery cases (item 8). One stack run per case, evidence between capture markers (same format as qnx_faultcase.sh).
 #   sh ./qnx_combo.sh CASE      CASE = riskd_motiond_delay | safetyd_actuatord_kill | safetyd_actuatord_freeze
 #                                      recover_riskd_freeze | recover_motiond_freeze | recover_safetyd_freeze | recover_actuatord_freeze | rearm_double_restart
-#   rearm_double_restart    (item 9) motiond is killed (safetyd trips, actuatord latches), then actuatord, motiond and the sensor replay are
-#                           all restarted at T0+9 s. Without REARM the restarted actuatord has lost the latch and the restarted motiond starts
+#   rearm_double_restart    (item 9) motiond is killed (safetyd trips, actuatord latches), then actuatord, safetyd, motiond and the sensor replay are
+#                           all restarted at T0+9 s. Without REARM the restarted actuatord and safetyd have lost the latch and the restarted motiond starts
 #                           DEGRADED, so the stack drives again with no operator reset. With REARM=1 (--state-dir) both come up in REARM_PENDING
 #                           and stay at 0 until the operator reset at T0+14 s.
 # Timeline (hold_far.csv, 16 s replay): stack up ~3 s, sensor replay starts at T0, fault(s) at T0+8 s, observed until T0+14 s, then everything is stopped.
@@ -67,12 +67,13 @@ case "$CASE" in
     "$BIN/faultinj" kill $PM motiond
     sleep 1
     "$BIN/faultinj" mark restart_all
-    kill -9 $PX $PA 2>/dev/null
+    kill -9 $PX $PA $PS 2>/dev/null
     "$BIN/actuatord" --drive $SD $P_ACT > "$LOGDIR/actuatord2.log" 2>&1 & PA2=$!
+    "$BIN/safetyd" $SD $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd2.log" 2>&1 & PS2=$!
     "$BIN/motiond" $SD $P_MOT > "$LOGDIR/motiond2.log" 2>&1 & PM2=$!
     sleep 1
     "$BIN/sensor_replayd" $P_SENS --csv "$CSV" --tail-ms 1500 > "$LOGDIR/sensor2.log" 2>&1 & PX2=$!
-    EXTRA="actuatord2 motiond2 sensor2"
+    EXTRA="actuatord2 safetyd2 motiond2 sensor2"
     sleep 4 ;;
 esac
 case "$CASE" in recover_*|rearm_*)
