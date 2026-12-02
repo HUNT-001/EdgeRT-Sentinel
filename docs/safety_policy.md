@@ -64,6 +64,28 @@ actuatord again when refreshes resume. Logic: `DriveDeadman` in `edgert_control.
 It closes the software gap only in the model: a real drive still needs the real relay. The model's refresh is a
 pulse from the actuatord loop, so a loop that keeps pulsing while wedged would not be caught.
 
+## Fault repeats on QNX (30 passes, emulated)
+Each fault was injected 30 or more times on QNX 8.0 under QEMU (TCG emulation, no KVM), `qnx_autorun.py faults --repeat`:
+n = 30 to 32 complete runs per case, 430 captures in total. Times are ms from the injection to the captured event,
+min / median / max. Source: `docs/results/repeats/faults_20261202-repeat30_summary.txt` (per-run rows in the `.csv`).
+
+| Fault | Detected by | Detection | Zero output | drive_sim output 0 |
+|---|---|---|---|---|
+| kill / freeze motiond | safetyd heartbeat watchdog | 46 / 57 / 70 and 48 / 57 / 66 | 47 / 59 / 72 and 50 / 60 / 70 (actuatord) | 48 / 60 / 73 and 50 / 60 / 70 |
+| kill / freeze safetyd | actuatord supervision | 83 / 97 / 111 and 75 / 92 / 111 | 83 / 97 / 112 and 75 / 92 / 111 | 84 / 97 / 112 and 75 / 93 / 112 |
+| kill / freeze actuatord | motiond + drive_sim deadman | controller 102 / 161 / 201 and 102 / 165 / 211 | no command possible | 77 / 91 / 113 and 81 / 97 / 110 (deadman lapse) |
+| kill / freeze riskd | motiond itself | 3 / 38 / 97 and 13 / 60 / 100 | 181 / 189 / 199 and 181 / 194 / 200 | 181 / 190 / 200 and 181 / 194 / 201 |
+| kill / freeze telemetryd | nothing needed | none | none | none |
+
+Not clean runs: 4 of 430 captures had a safety trip that the injected fault does not explain (always in the fail-safe
+direction): `SUPERVISOR_LOST` with a 195 and a 199 ms gap, a watchdog trip with a 75 ms gap, and a 107 ms supervisor gap
+in a telemetryd-freeze run. Where `motiond` printed a summary the lateness was up to 196 ms (59 ms in the other).
+Several independent processes missed their period at the same time, which is consistent with a stall of the whole
+guest under QEMU/WSL; this was not proven. Two jobs produced no capture: one guest kernel shutdown (`nto_process`,
+after 281 captures, when motiond was stopped; `kernel_crash_20261202_console_excerpt.txt`) and one guest hang. Causes
+unknown. The first run stopped at the kernel shutdown and was resumed in later boots; `qnx_autorun.py` now reboots and
+continues after a hang and records the lost job. Real-time claims remain emulated: not target-hardware timing.
+
 ## Remaining hardware requirement
 Software cannot command a frozen or dead actuatord: if it stops, nothing applies a new speed and the drive keeps
 its last setpoint. motiond latches SAFE_STOP (ACTUATOR_TIMEOUT) and safetyd's watchdog still fires, but both

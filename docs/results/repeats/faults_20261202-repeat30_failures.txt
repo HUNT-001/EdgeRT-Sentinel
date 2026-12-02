@@ -1,0 +1,3 @@
+job 282/420 fault:freeze:motiond: batch 1 (qnx_autorun_20261202-040912.log), guest kernel shutdown after 281 completed captures (~84 min uptime): SIGSTOP of motiond (pid 75108375) at INJECT t_ms=5055893; the kernel printed 'Shutdown[0] ... kernel persona', 'instruction[ffff80000006c37e] (nto_process@1132)' and QEMU exited. Recorded by hand from the console log; the batch had no restart logic, the remaining jobs were run in later boots.
+
+job 10/140 fault:freeze:telemetryd: batch 2 (qnx_autorun_20261202-054319.log), guest hung ~3 min after boot: no output after @@STACKLOG-BEGIN for 120 s (no kernel message on the console); autorun timed out. Recorded by hand; the remaining jobs were run in a later boot.

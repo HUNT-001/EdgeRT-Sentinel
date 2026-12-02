@@ -4,13 +4,25 @@ Writes docs/results/repeats/faults_<stamp>.csv (one row per run), faults_<stamp>
 metric) and faults_<stamp>_console.log.gz (the raw console log the numbers come from). Times are ms after the injection
 (the INJECT line printed by faultinj; CLOCK_MONOTONIC on the target, QEMU, guest clock not verified).
 Also merges the per-case statistics into the "qnx_repeats" key of docs/results/workbench/fault_coverage.json.
-Usage: PYTHONPATH=host python3 scripts/qnx_repeat_report.py console.log [stamp]"""
+Usage: PYTHONPATH=host python3 scripts/qnx_repeat_report.py console.log [console2.log ...] [stamp]
+Several console logs (e.g. a run that was interrupted and resumed in a second boot) are merged into one report; a capture that
+has no END marker (interrupted run) is not counted."""
 import csv, gzip, json, re, shutil, statistics, sys
 from pathlib import Path
 from edgert import qnxcap
 
 ROOT = Path(__file__).resolve().parent.parent
-log = Path(sys.argv[1]); stamp = sys.argv[2] if len(sys.argv) > 2 else log.stem.replace("qnx_autorun_", "")
+args = sys.argv[1:]
+allf = [Path(a) for a in args if Path(a).is_file()]
+fails = [f for f in allf if f.name.endswith("_failures.txt")]
+logs = [f for f in allf if f not in fails]
+stamp = next((a for a in args if not Path(a).is_file()), logs[0].stem.replace("qnx_autorun_", ""))
+# jobs that never produced a capture because the guest hung or its kernel shut down (autorun reboots and goes on)
+failed = {}
+for f in fails:
+    for m in re.finditer(r"^job \d+/\d+ (\S+?): ", f.read_text(), re.M):
+        k = m.group(1); k = k.replace("fault:", "fault_").replace(":", "_") if k.startswith("fault:") else k[4:].rsplit(".", 1)[0] if k.startswith("csv:") else k
+        failed[k] = failed.get(k, 0) + 1
 OUT = ROOT / "docs/results/repeats"; OUT.mkdir(parents=True, exist_ok=True)
 STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
 state_of = lambda e: (e["v2"] >> 20) & 15
@@ -18,10 +30,31 @@ METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms
 SENSOR = {"sensor_stale": "Stale sensor data", "dropout_recovery": "Sensor dropout", "invalid_frame": "Invalid sensor frame", "low_confidence": "Low-confidence reading"}
 
 
+def unexpected(cap):
+    """Safety trips that the injected fault does not explain (fail-safe direction, but they cost a run). Rules: scenario captures
+    end by stopping safetyd before actuatord, which logs a SUPERVISOR_LOST with a gap of about 100-113 ms: only a gap > 150 ms counts there.
+    Fault captures: SUPERVISOR_LOST is expected only for safetyd faults (after the injection) and is not evaluated for kill actuatord;
+    a SAFETYD trip is expected only for motiond faults (after the injection)."""
+    name = cap["name"]; text = "\n".join(cap["stacklog"]); out = []
+    inj = re.search(r"INJECT t_ms=(\d+)", text); t0 = int(inj.group(1)) if inj else None
+    sup = [(int(a), int(b)) for a, b in re.findall(r"ACT SUPERVISOR_LOST t_ms=(\d+) gap_ms=(\d+)", text)]
+    trip = [(int(a), int(b)) for a, b in re.findall(r"SAFETYD trip t_ms=(\d+) gap_ms=(\d+)", text)]
+    late = re.search(r"MOTION summary .* late=(\d+) max_late_us=(\d+)", text)
+    for t, g in sup:
+        if t0 is None: bad = g > 150
+        elif name.endswith("_safetyd"): bad = t < t0
+        else: bad = not name.endswith("_actuatord") or t < t0
+        if bad: out.append(f"SUPERVISOR_LOST gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
+    for t, g in trip:
+        if t0 is None or (not name.endswith("_motiond") or t < t0): out.append(f"SAFETYD trip gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
+    if out and late: out.append(f"motiond late cycles {late.group(1)}, max lateness {int(late.group(2)) / 1000:.1f} ms")
+    return out
+
+
 def one(cap):
     name = cap["name"]; events, problems = qnxcap.verify_and_split(cap)
     text = "\n".join(cap["stacklog"])
-    row = {"case": name, "run": cap["run"], "problems": "; ".join(problems), "events": len(events)}
+    row = {"case": name, "run": cap["run"], "problems": "; ".join(problems), "events": len(events), "unexpected_trip": " | ".join(unexpected(cap))}
     m = re.search(r"INJECT t_ms=(\d+) action=\w+ target=\w+ pid=\d+ rc=(\d+)", text)
     if name.startswith("fault_"):
         if not m or m.group(2) != "0":
@@ -47,18 +80,20 @@ def one(cap):
     return row
 
 
-caps = qnxcap.parse_console(log.read_text(errors="replace"))
+caps = [c for lg in logs for c in qnxcap.parse_console(lg.read_text(errors="replace"))]
 rows = [one(c) for c in caps]
-cols = ["case", "run", "inject_t_ms", *METRICS, "final_state", "state_sequence", "events", "problems"]
+cols = ["case", "run", "inject_t_ms", *METRICS, "final_state", "state_sequence", "events", "problems", "unexpected_trip"]
 with open(OUT / f"faults_{stamp}.csv", "w", newline="") as f:
     w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
-with open(log, "rb") as src, gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst: shutil.copyfileobj(src, dst)
+with gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst:
+    for lg in logs:
+        with open(lg, "rb") as src: shutil.copyfileobj(src, dst)
 
-lines = [f"# QNX repeated fault run {stamp}: {len(rows)} captures. Times in ms after the injection; QEMU, guest clock. source: faults_{stamp}.csv"]
+lines = [f"# QNX repeated fault run {stamp}: {len(rows)} complete captures, {sum(failed.values())} jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU, guest clock. source: faults_{stamp}.csv"]
 stats = {}
 for case in dict.fromkeys(r["case"] for r in rows):
     rs = [r for r in rows if r["case"] == case]; bad = sum(1 for r in rs if r["problems"])
-    d = {"n": len(rs), "runs_with_problems": bad}
+    d = {"n": len(rs), "runs_with_problems": bad, "guest_failures": failed.get(case, 0), "unexpected_trips": sum(1 for r in rs if r.get("unexpected_trip"))}
     if case.startswith("fault_"):
         for k in METRICS:
             v = sorted(int(r[k]) for r in rs if r.get(k, "") != "")
@@ -72,8 +107,14 @@ for case in dict.fromkeys(r["case"] for r in rows):
         if k in d: parts.append(f"{k} n={d[k]['n']} min={d[k]['min']} median={d[k]['median']:g} max={d[k]['max']}")
     parts.append("final=" + ",".join(f"{s or 'none'}:{n}" for s, n in d["final_states"].items()))
     if "distinct_state_sequences" in d: parts.append(f"distinct_state_sequences={d['distinct_state_sequences']}")
+    if d["unexpected_trips"]: parts.append(f"unexpected_safety_trips={d['unexpected_trips']}")
     if bad: parts.append(f"runs_with_import_problems={bad}")
+    if failed.get(case): parts.append(f"guest_failures={failed[case]} (job hung or kernel shut down, no capture)")
     lines.append(" | ".join(parts))
+for f in fails: shutil.copyfile(f, OUT / f"faults_{stamp}_failures.txt") if len(fails) == 1 else None
+ux = [r for r in rows if r.get("unexpected_trip")]
+lines.append(f"unexpected safety trips: {len(ux)} of {len(rows)} captures (fail-safe direction; the injected fault does not explain them)")
+for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}")
 (OUT / f"faults_{stamp}_summary.txt").write_text("\n".join(lines) + "\n")
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():

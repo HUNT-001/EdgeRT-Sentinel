@@ -21,6 +21,7 @@ JOBS = {
     "approach": ("approach_rt", "sh ./qnx_capture.sh approach_rt approach_stop.csv", 120),
     "crash": ("crash_rt", "sh ./qnx_capture.sh crash_rt invalid_frame.csv --crash-after 40", 120),
     "wedge": ("wedge_rt", "sh ./qnx_capture.sh wedge_rt invalid_frame.csv --wedge-after 40", 120),
+    "reset_refusal": ("reset_refusal", "sh ./qnx_resetcase.sh", 120),  # kill safetyd, opctl reset must be refused
     "soak": ("soak_ram", "SOAK=1 sh ./qnx_capture.sh soak_ram soak_10min.csv", 1200),  # logs in RAM (default)
     # known-bad reproduction: every log on the QEMU disk. Tripped safetyd twice in 10-minute runs (2026-11-19, 2026-11-22).
     "soakdisk": ("soak1", "LOGDIR=/data/home/root/stack SOAK=1 sh ./qnx_capture.sh soak1 soak_10min.csv", 1200),
@@ -86,6 +87,7 @@ def main():
     ap.add_argument("jobs", nargs="+"); ap.add_argument("--build", action="store_true", help="build_qnx.sh + bake_runtime.sh first")
     ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
     ap.add_argument("--no-import", action="store_true")
+    ap.add_argument("--kvm", action="store_true", help="require KVM: abort unless /dev/kvm is writable (mkqnximage then passes --enable-kvm itself); the QEMU command line is recorded for soak runs")
     ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
     a = ap.parse_args()
     jobs = []
@@ -110,49 +112,86 @@ def main():
             print("running", s, flush=True)
             r = subprocess.run(["bash", str(ROOT / "scripts" / s)], cwd=ROOT)
             if r.returncode: sys.exit(f"{s} failed (exit {r.returncode}); nothing was booted")
+    if a.kvm and not os.access("/dev/kvm", os.W_OK):
+        sys.exit("--kvm: /dev/kvm is not writable for this user (ls -l /dev/kvm; id). Without it mkqnximage falls back to TCG emulation. "
+                 "Add the user to the kvm group (sudo adduser $USER kvm, then restart the WSL session) or grant access, then retry. Nothing was booted.")
     if not a.qemu_cmd:
         run = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
         if run:
             sys.exit("QEMU is already running:\n" + run + "\nquit it first (pkill -f qemu-system)")
     stamp = time.strftime("%Y%m%d-%H%M%S"); logf = Path.home() / f"qnx_autorun_{stamp}.log"
     cmd = a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
-    con = Console(cmd, logf); diag = []
-    try:
-        print("booting QNX ...", flush=True)
-        con.expect(r"Startup complete", 180, "'Startup complete' (is the image built? run with --build)")
-        time.sleep(1); con.send("\r"); con.sync(30, "the QNX shell")
-        con.send("cd /data/home/root\r"); con.sync(20, "prompt after cd")
-        con.send("ls\r"); out = con.sync(20, "ls output")
-        for need in ("qnx_capture.sh", "stack_run.sh"):
-            if need not in out: raise RuntimeError(f"{need} is not in the image. Re-run with --build (the image is stale).")
-        done_n = 0
-        for key, name, cmdline, tmo in jobs:
-            t0 = time.time(); print(f"[{key}] running ... ({done_n + 1}/{len(jobs)})", flush=True)
-            con.send(cmdline + "\r")
-            con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
-            con.sync(30, "prompt after the capture")
-            print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True); done_n += 1
-            if key in ("soak", "soakdisk"):
-                ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
-                for c in DIAG:
-                    c = c.replace("$LD", ld)
-                    con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
-        print("shutting QEMU down ...", flush=True)
-    finally:
+    diag = []; logs = [logf]; failures = []; MAX_RESTARTS = 6
+
+    def stop(con):
         try:
             con.send(b"\x01x"); con.proc.wait(timeout=15)
         except Exception:
             try: con.proc.kill()
             except Exception: pass
         con.log.close()
+
+    def boot(k):
+        lf = logf if k == 0 else logf.with_name(f"{logf.stem}_boot{k}.log")
+        if k: logs.append(lf)
+        con = Console(cmd, lf)
+        try:
+            print("booting QNX ..." if k == 0 else f"booting QNX again (restart {k}) ...", flush=True)
+            con.expect(r"Startup complete", 180, "'Startup complete' (is the image built? run with --build)")
+            time.sleep(1); con.send("\r"); con.sync(30, "the QNX shell")
+            con.send("cd /data/home/root\r"); con.sync(20, "prompt after cd")
+            con.send("ls\r"); out = con.sync(20, "ls output")
+            for need in ("qnx_capture.sh", "stack_run.sh"):
+                if need not in out: raise RuntimeError(f"{need} is not in the image. Re-run with --build (the image is stale).")
+        except BaseException:
+            stop(con); raise
+        return con
+
+    con = boot(0); restarts = 0; idx = 0
+    try:
+        while idx < len(jobs):
+            key, name, cmdline, tmo = jobs[idx]
+            t0 = time.time(); print(f"[{key}] running ... ({idx + 1}/{len(jobs)})", flush=True)
+            try:
+                con.send(cmdline + "\r")
+                con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
+                con.sync(30, "prompt after the capture")
+            except (TimeoutError, OSError) as e:
+                # the guest hung or its kernel shut down: record it, reboot, go on with the next job (the failed one is NOT retried or hidden)
+                failures.append(f"job {idx + 1}/{len(jobs)} {key}: {type(e).__name__}: {str(e)[-700:]}")
+                print(f"[{key}] FAILED ({type(e).__name__}); restart {restarts + 1}/{MAX_RESTARTS}", flush=True)
+                stop(con); idx += 1
+                if restarts >= MAX_RESTARTS: raise RuntimeError("too many guest failures; giving up")
+                restarts += 1
+                if idx < len(jobs): con = boot(restarts)
+                continue
+            print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True); idx += 1
+            if key in ("soak", "soakdisk"):
+                ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
+                for c in DIAG:
+                    c = c.replace("$LD", ld)
+                    con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
+        qline = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
+        accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
+        print("QEMU acceleration:", accel, flush=True)
+        if any(j[0].startswith("soak") for j in jobs):
+            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the soak run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
+        print("shutting QEMU down ...", flush=True)
+    finally:
+        stop(con)
+    if failures:
+        ff = Path.home() / f"qnx_autorun_{stamp}_failures.txt"; ff.write_text("\n\n".join(failures) + "\n"); logs.append(ff)
+        print(f"{len(failures)} job(s) failed (guest hang or kernel shutdown); details in {ff}", flush=True)
     if diag:
         p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
     print("console log:", logf)
     if not a.no_import and a.repeat > 1:
-        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), str(logf), stamp], cwd=ROOT).returncode)
+        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
     if not a.no_import:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "import_qnx_capture.py"), str(logf)], cwd=ROOT)
+        for extra in logs[1:]:
+            if extra.suffix == ".log": subprocess.run([sys.executable, str(ROOT / "scripts" / "import_qnx_capture.py"), str(extra)], cwd=ROOT)
         if any(j[0].startswith("fault:") or j[0].startswith("csv:") for j in jobs):
             subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_fault_report.py")], cwd=ROOT)
         sys.exit(r.returncode)

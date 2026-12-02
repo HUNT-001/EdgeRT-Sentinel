@@ -458,6 +458,342 @@
       "SCHED_FIFO (RT=1)",
       "console capture, 2026-12-01"
      ]
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, detection (safetyd watchdog trip), min / median / max over 32 runs",
+     "value": "46 / 57 / 70",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_motiond: n=32 | watchdog_trip_ms n=32 min=46 median=57 max=70",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, zero speed applied by actuatord, min / median / max over 32 runs",
+     "value": "47 / 59 / 72",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_motiond: n=32 | watchdog_trip_ms n=32 min=46 median=57 max=70 | zero_speed_ms n=32 min=47 median=59 max=72",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, drive_sim output 0, min / median / max over 32 runs",
+     "value": "48 / 60 / 73",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_motiond: n=32 | watchdog_trip_ms n=32 min=46 median=57 max=70 | zero_speed_ms n=32 min=47 median=59 max=72 | drive_zero_ms n=32 min=48 median=60 max=73",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, detection (safetyd watchdog trip), min / median / max over 31 runs",
+     "value": "48 / 57 / 66",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_motiond: n=31 | watchdog_trip_ms n=31 min=48 median=57 max=66",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, zero speed applied by actuatord, min / median / max over 31 runs",
+     "value": "50 / 60 / 70",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_motiond: n=31 | watchdog_trip_ms n=31 min=48 median=57 max=66 | zero_speed_ms n=31 min=50 median=60 max=70",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, drive_sim output 0, min / median / max over 31 runs",
+     "value": "50 / 60 / 70",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_motiond: n=31 | watchdog_trip_ms n=31 min=48 median=57 max=66 | zero_speed_ms n=31 min=50 median=60 max=70 | drive_zero_ms n=31 min=50 median=60 max=70",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, detection (actuatord SUPERVISOR_LOST), min / median / max over 31 runs",
+     "value": "83 / 97 / 111",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_safetyd: n=31 | detect_ms n=31 min=115 median=191 max=220 | supervisor_lost_ms n=31 min=83 median=97 max=111",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, zero speed applied by actuatord, min / median / max over 31 runs",
+     "value": "83 / 97 / 112",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_safetyd: n=31 | detect_ms n=31 min=115 median=191 max=220 | supervisor_lost_ms n=31 min=83 median=97 max=111 | zero_speed_ms n=31 min=83 median=97 max=112",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, drive_sim output 0, min / median / max over 31 runs",
+     "value": "84 / 97 / 112",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_safetyd: n=31 | detect_ms n=31 min=115 median=191 max=220 | supervisor_lost_ms n=31 min=83 median=97 max=111 | zero_speed_ms n=31 min=83 median=97 max=112 | drive_zero_ms n=31 min=84 median=97 max=112",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, detection (actuatord SUPERVISOR_LOST), min / median / max over 31 runs",
+     "value": "75 / 92 / 111",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_safetyd: n=31 | detect_ms n=31 min=101 median=179 max=230 | supervisor_lost_ms n=31 min=75 median=92 max=111",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, zero speed applied by actuatord, min / median / max over 31 runs",
+     "value": "75 / 92 / 111",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_safetyd: n=31 | detect_ms n=31 min=101 median=179 max=230 | supervisor_lost_ms n=31 min=75 median=92 max=111 | zero_speed_ms n=31 min=75 median=92 max=111",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, drive_sim output 0, min / median / max over 31 runs",
+     "value": "75 / 93 / 112",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_safetyd: n=31 | detect_ms n=31 min=101 median=179 max=230 | supervisor_lost_ms n=31 min=75 median=92 max=111 | zero_speed_ms n=31 min=75 median=92 max=111 | drive_zero_ms n=31 min=75 median=93 max=112",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill actuatord, detection (controller left NORMAL), min / median / max over 31 runs",
+     "value": "102 / 161 / 201",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_actuatord: n=31 | detect_ms n=31 min=102 median=161 max=201",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill actuatord, drive_sim output 0 by deadman lapse, no actuatord command, min / median / max over 31 runs",
+     "value": "77 / 91 / 113",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_actuatord: n=31 | detect_ms n=31 min=102 median=161 max=201 | drive_zero_ms n=31 min=77 median=91 max=113 | drive_deadman_ms n=31 min=77 median=91 max=113",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze actuatord, detection (controller left NORMAL), min / median / max over 31 runs",
+     "value": "102 / 165 / 211",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_actuatord: n=31 | detect_ms n=31 min=102 median=165 max=211",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze actuatord, drive_sim output 0 by deadman lapse, no actuatord command, min / median / max over 31 runs",
+     "value": "81 / 97 / 110",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_actuatord: n=31 | detect_ms n=31 min=102 median=165 max=211 | drive_zero_ms n=31 min=81 median=97 max=110 | drive_deadman_ms n=31 min=81 median=97 max=110",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill riskd, detection (controller left NORMAL), min / median / max over 31 runs",
+     "value": "3 / 38 / 97",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_riskd: n=31 | detect_ms n=31 min=3 median=38 max=97",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill riskd, zero speed applied by actuatord, min / median / max over 30 runs",
+     "value": "181 / 189 / 199",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_riskd: n=31 | detect_ms n=31 min=3 median=38 max=97 | zero_speed_ms n=30 min=181 median=189 max=199",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze riskd, detection (controller left NORMAL), min / median / max over 31 runs",
+     "value": "13 / 60 / 100",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_riskd: n=31 | detect_ms n=31 min=13 median=60 max=100",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze riskd, zero speed applied by actuatord, min / median / max over 31 runs",
+     "value": "181 / 194 / 200",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_riskd: n=31 | detect_ms n=31 min=13 median=60 max=100 | zero_speed_ms n=31 min=181 median=194 max=200",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill telemetryd: control and safety unaffected (no detection expected, none seen)",
+     "value": "none:31",
+     "unit": "final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_kill_telemetryd: n=31 | final=",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze telemetryd: control and safety unaffected (no detection expected, none seen)",
+     "value": "none:30",
+     "unit": "final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "fault_freeze_telemetryd: n=30 | drive_zero_ms n=1 min=134 median=134 max=134 | final=",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: captures with a safety trip the injected fault does not explain (fail-safe direction)",
+     "value": "4 of 430",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "unexpected safety trips: 4 of 430 captures (fail-safe direction; the injected fault does not explain them)",
+     "run": "qnx_autorun.py faults --repeat (3 boots: 20 passes, then 1+9 jobs, then 10 passes; one kernel shutdown and one guest hang, see faults_20261202-repeat30_failures.txt). Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Emulated under QEMU; guest clock; raw console in faults_20261202-repeat30_console.log.gz, per-run rows in faults_20261202-repeat30.csv. Causes not proven: the simultaneous gaps in independent processes are consistent with a stall of the whole guest under QEMU/WSL.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
+    },
+    {
+     "label": "QNX repeated fault run: jobs lost to a guest hang or kernel shutdown",
+     "value": "2 of 432 jobs",
+     "unit": "jobs",
+     "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+     "match": "2 jobs lost to a guest hang or kernel shutdown",
+     "run": "Kernel shutdown (nto_process) when SIGSTOP was sent to motiond after 281 captures; one guest hang in freeze telemetryd ~3 min after boot. Excerpt: docs/results/repeats/kernel_crash_20261202_console_excerpt.txt. Cause unknown.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation, no KVM)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 30 repeats, 2026-12-01/02"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

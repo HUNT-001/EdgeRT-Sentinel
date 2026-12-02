@@ -667,5 +667,303 @@
     "max_state_seen": 2
    }
   }
+ },
+ "qnx_repeats": {
+  "stamp": "20261202-repeat30",
+  "source": "docs/results/repeats/faults_20261202-repeat30_summary.txt",
+  "cases": {
+   "fault_kill_motiond": {
+    "n": 32,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 32,
+     "min": 46,
+     "median": 57.0,
+     "max": 70
+    },
+    "zero_speed_ms": {
+     "n": 32,
+     "min": 47,
+     "median": 59.0,
+     "max": 72
+    },
+    "drive_zero_ms": {
+     "n": 32,
+     "min": 48,
+     "median": 60.0,
+     "max": 73
+    },
+    "final_states": {
+     "": 32
+    }
+   },
+   "fault_freeze_motiond": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 1,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 31,
+     "min": 48,
+     "median": 57,
+     "max": 66
+    },
+    "zero_speed_ms": {
+     "n": 31,
+     "min": 50,
+     "median": 60,
+     "max": 70
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 50,
+     "median": 60,
+     "max": 70
+    },
+    "final_states": {
+     "": 31
+    }
+   },
+   "fault_kill_safetyd": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 31,
+     "min": 115,
+     "median": 191,
+     "max": 220
+    },
+    "supervisor_lost_ms": {
+     "n": 31,
+     "min": 83,
+     "median": 97,
+     "max": 111
+    },
+    "zero_speed_ms": {
+     "n": 31,
+     "min": 83,
+     "median": 97,
+     "max": 112
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 84,
+     "median": 97,
+     "max": 112
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_freeze_safetyd": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 31,
+     "min": 101,
+     "median": 179,
+     "max": 230
+    },
+    "supervisor_lost_ms": {
+     "n": 31,
+     "min": 75,
+     "median": 92,
+     "max": 111
+    },
+    "zero_speed_ms": {
+     "n": 31,
+     "min": 75,
+     "median": 92,
+     "max": 111
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 75,
+     "median": 93,
+     "max": 112
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_kill_actuatord": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 31,
+     "min": 102,
+     "median": 161,
+     "max": 201
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 77,
+     "median": 91,
+     "max": 113
+    },
+    "drive_deadman_ms": {
+     "n": 31,
+     "min": 77,
+     "median": 91,
+     "max": 113
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_freeze_actuatord": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 31,
+     "min": 102,
+     "median": 165,
+     "max": 211
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 81,
+     "median": 97,
+     "max": 110
+    },
+    "drive_deadman_ms": {
+     "n": 31,
+     "min": 81,
+     "median": 97,
+     "max": 110
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_kill_riskd": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 31,
+     "min": 3,
+     "median": 38,
+     "max": 97
+    },
+    "zero_speed_ms": {
+     "n": 30,
+     "min": 181,
+     "median": 189.0,
+     "max": 199
+    },
+    "drive_zero_ms": {
+     "n": 30,
+     "min": 181,
+     "median": 190.0,
+     "max": 200
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_freeze_riskd": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 31,
+     "min": 13,
+     "median": 60,
+     "max": 100
+    },
+    "zero_speed_ms": {
+     "n": 31,
+     "min": 181,
+     "median": 194,
+     "max": 200
+    },
+    "drive_zero_ms": {
+     "n": 31,
+     "min": 181,
+     "median": 194,
+     "max": 201
+    },
+    "final_states": {
+     "SAFE STOP": 31
+    }
+   },
+   "fault_kill_telemetryd": {
+    "n": 31,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "final_states": {
+     "": 31
+    }
+   },
+   "fault_freeze_telemetryd": {
+    "n": 30,
+    "runs_with_problems": 0,
+    "guest_failures": 1,
+    "unexpected_trips": 1,
+    "drive_zero_ms": {
+     "n": 1,
+     "min": 134,
+     "median": 134,
+     "max": 134
+    },
+    "final_states": {
+     "": 30
+    }
+   },
+   "sensor_stale": {
+    "n": 30,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 2,
+    "final_states": {
+     "SAFE STOP": 30
+    },
+    "distinct_state_sequences": 2
+   },
+   "dropout_recovery": {
+    "n": 30,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "final_states": {
+     "SAFE STOP": 30
+    },
+    "distinct_state_sequences": 1
+   },
+   "invalid_frame": {
+    "n": 30,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "final_states": {
+     "SAFE STOP": 30
+    },
+    "distinct_state_sequences": 1
+   },
+   "low_confidence": {
+    "n": 30,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "final_states": {
+     "SAFE STOP": 30
+    },
+    "distinct_state_sequences": 1
+   }
+  }
  }
 }
