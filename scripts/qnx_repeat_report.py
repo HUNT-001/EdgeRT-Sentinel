@@ -39,7 +39,7 @@ def unexpected(cap):
     end by stopping safetyd before actuatord, which logs a SUPERVISOR_LOST with a gap of about 100-113 ms: only a gap > 150 ms counts there.
     Fault captures: SUPERVISOR_LOST is expected only for safetyd faults (after the injection) and is not evaluated for kill actuatord;
     a SAFETYD trip is expected only for motiond faults (after the injection)."""
-    name = re.sub(r"_(burn|flood)$", "", cap["name"]); targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)); text = "\n".join(cap["stacklog"]); out = []
+    name = re.sub(r"_(burn|flood)$", "", cap["name"]); targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)) | ({"motiond", "safetyd", "actuatord"} if name.startswith("rearm_") else set()); text = "\n".join(cap["stacklog"]); out = []
     inj = re.search(r"INJECT t_ms=(\d+)", text); t0 = int(inj.group(1)) if inj else None
     sup = [(int(a), int(b)) for a, b in re.findall(r"ACT SUPERVISOR_LOST t_ms=(\d+) gap_ms=(\d+)", text)]
     trip = [(int(a), int(b)) for a, b in re.findall(r"SAFETYD trip t_ms=(\d+) gap_ms=(\d+)", text)]
@@ -152,9 +152,13 @@ for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():
     j = json.loads(fc.read_text())
-    group = lambda c: ("qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith("_rearm") else "qnx_recovery" if c.startswith(("recover_", "rearm_"))
+    group = lambda c: ("qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith("_rearm") or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
                        else "qnx_concurrent" if c.startswith("fault_combo_") else "qnx_repeats")
     for g in dict.fromkeys(group(c) for c in stats):
-        j[g] = {"stamp": stamp, "source": f"docs/results/repeats/faults_{stamp}_summary.txt", "cases": {c: v for c, v in stats.items() if group(c) == g}}
+        old = j.get(g, {}) if g == "qnx_rearm" else {}   # item 9 is run twice (without and with --rearm): the two batches share one key
+        srcs = old.get("sources", []) if old.get("stamp") != stamp else old.get("sources", [])
+        src = f"docs/results/repeats/faults_{stamp}_summary.txt"
+        j[g] = {"stamp": stamp, "source": src, "sources": srcs + ([src] if src not in srcs else []) if g == "qnx_rearm" else [src],
+                "cases": {**old.get("cases", {}), **{c: v for c, v in stats.items() if group(c) == g}}}
     fc.write_text(json.dumps(j, indent=1))
 print("\n".join(lines))

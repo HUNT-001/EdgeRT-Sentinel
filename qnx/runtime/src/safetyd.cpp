@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_rearm.h"
 #include "svc_common.h"
 #include "tele_tx.h"
 
@@ -19,11 +20,13 @@ using namespace edgert;
 int main(int argc, char** argv) {
     int prio = 0;
     MonitorConfig mc;
+    const char* state_dir = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--state-dir") && i + 1 < argc) state_dir = argv[++i];
         else if (!strcmp(argv[i], "--grace-ms") && i + 1 < argc) mc.startup_grace_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--timeout-ms") && i + 1 < argc) mc.heartbeat_timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
-        else { fprintf(stderr, "usage: safetyd [--prio P] [--grace-ms N] [--timeout-ms N]\n"); return 2; }
+        else { fprintf(stderr, "usage: safetyd [--state-dir D] [--prio P] [--grace-ms N] [--timeout-ms N]\n"); return 2; }
     }
     install_stop_handlers();
     TeleTx tele(ServiceId::SAFETY, prio > 0 ? 20 : 0);
@@ -38,6 +41,14 @@ int main(int argc, char** argv) {
     TimedCaller* act = new TimedCaller(act_raw, prio);
 
     SafetyMonitor mon(now_ns(), mc);
+    // REARM_PENDING: a restarted safetyd does not know what the previous one had latched. It trips at once (SAFE_STOP with
+    // reason REARM_PENDING to actuatord) and is cleared only by an operator reset, which needs fresh heartbeats.
+    SafetyReason trip_reason = SafetyReason::HEARTBEAT_LOST;
+    if (state_dir) {
+        bool mok = true;
+        if (detect_restart(state_dir, "safetyd", &mok)) { mon.trip_now(); trip_reason = SafetyReason::REARM_PENDING; }
+        if (!mok) fprintf(stderr, "safetyd: state dir %s not writable, restart detection is off\n", state_dir);
+    }
     uint64_t last_hb_ns = now_ns(), beats = 0;
     bool announced = false, acked = false;
     uint32_t seq = 0, last_cycle_seen = 0, sup_counter = 0;
@@ -78,6 +89,7 @@ int main(int argc, char** argv) {
                         mon.reset(now);
                         mon.heartbeat(now, last_cycle_seen);  // keep the monitor armed from the live heartbeat
                         announced = acked = false;
+                        trip_reason = SafetyReason::HEARTBEAT_LOST;
                         res = OperatorResult::OK;
                     }
                 }
@@ -102,7 +114,7 @@ int main(int argc, char** argv) {
                 announced = true;
                 tele.emit(EventCode::WATCHDOG_TRIP, static_cast<uint32_t>(ms_of(now - last_hb_ns)));
                 printf("SAFETYD trip t_ms=%llu gap_ms=%llu reason=%u\n", (unsigned long long)ms_of(now),
-                       (unsigned long long)ms_of(now - last_hb_ns), (unsigned)SafetyReason::HEARTBEAT_LOST);
+                       (unsigned long long)ms_of(now - last_hb_ns), (unsigned)trip_reason);
                 fflush(stdout);
             }
             SafetyCommand sc;
@@ -111,7 +123,7 @@ int main(int argc, char** argv) {
             sc.sequence = ++seq;
             sc.monotonic_timestamp_ns = now;
             sc.state = static_cast<uint8_t>(SafetyState::SAFE_STOP);
-            sc.reason = static_cast<uint8_t>(SafetyReason::HEARTBEAT_LOST);
+            sc.reason = static_cast<uint8_t>(trip_reason);
             Ack a;
             if (act->call(&sc, sizeof sc, &a, sizeof a, 10) == static_cast<int>(sizeof a)) acked = true;
         }

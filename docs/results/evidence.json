@@ -2138,6 +2138,300 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, repeated runs, 2026-12-03"
      ]
+    },
+    {
+     "label": "QNX restart of actuatord+safetyd+motiond after a safetyd trip, WITHOUT REARM_PENDING: runs in which the restarted stack drove (non-zero output) before any operator reset, of 10 (min / median / max of a 0/1 flag)",
+     "value": "1 / 1 / 1",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+     "match": "moved_before_reset n=10 min=1 median=1 max=1",
+     "run": "qnx_autorun.py combo:rearm_double_restart --repeat 10 WITHOUT --rearm (item 9 baseline): motiond killed, then actuatord, safetyd, motiond and the sensor replay restarted 1.1 s later, operator reset about 6.4 s after t0. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX restart of actuatord+safetyd+motiond after a safetyd trip, WITHOUT REARM_PENDING: highest applied speed before any operator reset (min / median / max over 10 runs)",
+     "value": "1000 / 1000 / 1000",
+     "unit": "mm/s",
+     "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+     "match": "max_applied_before_reset n=10 min=1000 median=1000 max=1000",
+     "run": "qnx_autorun.py combo:rearm_double_restart --repeat 10 WITHOUT --rearm (item 9 baseline): motiond killed, then actuatord, safetyd, motiond and the sensor replay restarted 1.1 s later, operator reset about 6.4 s after t0. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart: restart_ms over 10 runs (min / median / max)",
+     "value": "1114 / 1121 / 1135",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+     "match": "restart_ms n=10 min=1114 median=1121 max=1135",
+     "run": "qnx_autorun.py combo:rearm_double_restart --repeat 10 WITHOUT --rearm (item 9 baseline): motiond killed, then actuatord, safetyd, motiond and the sensor replay restarted 1.1 s later, operator reset about 6.4 s after t0. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart: reset_request_ms over 10 runs (min / median / max)",
+     "value": "6376 / 6401 / 6506",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+     "match": "reset_request_ms n=10 min=6376 median=6401 max=6506",
+     "run": "qnx_autorun.py combo:rearm_double_restart --repeat 10 WITHOUT --rearm (item 9 baseline): motiond killed, then actuatord, safetyd, motiond and the sensor replay restarted 1.1 s later, operator reset about 6.4 s after t0. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX restart of actuatord+safetyd+motiond after a safetyd trip, WITH REARM_PENDING: runs in which the restarted stack drove before the operator reset, of 10 (min / median / max of a 0/1 flag)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "moved_before_reset n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX restart of actuatord+safetyd+motiond after a safetyd trip, WITH REARM_PENDING: highest applied speed before the operator reset (min / median / max over 10 runs)",
+     "value": "0 / 0 / 0",
+     "unit": "mm/s",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "max_applied_before_reset n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: restart_ms over 10 runs (min / median / max)",
+     "value": "1093 / 1116 / 1131",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "restart_ms n=10 min=1093 median=1116 max=1131",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: reset_request_ms over 10 runs (min / median / max)",
+     "value": "6357 / 6384.5 / 6406",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_request_ms n=10 min=6357 median=6384.5 max=6406",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: reset_accepted_ms over 10 runs (min / median / max)",
+     "value": "6418 / 6447 / 6484",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_accepted_ms n=10 min=6418 median=6447 max=6484",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: rearm_ms over 10 runs (min / median / max)",
+     "value": "64 / 74 / 98",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "rearm_ms n=10 min=64 median=74 max=98",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: normal_after_reset_ms over 10 runs (min / median / max)",
+     "value": "566 / 576 / 601",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "normal_after_reset_ms n=10 min=566 median=576 max=601",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: reset_call_ms over 10 runs (min / median / max)",
+     "value": "109 / 117 / 147",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_call_ms n=10 min=109 median=117 max=147",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX rearm_double_restart_rearm: watchdog_trip_ms over 10 runs (min / median / max)",
+     "value": "47 / 58 / 69",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=47 median=58 max=69",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: moved_before_reset over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "moved_before_reset n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: max_applied_before_reset over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "max_applied_before_reset n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: reset_request_ms over 10 runs (min / median / max)",
+     "value": "2226 / 2238.5 / 2249",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_request_ms n=10 min=2226 median=2238.5 max=2249",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: reset_accepted_ms over 10 runs (min / median / max)",
+     "value": "2285 / 2296.5 / 2311",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_accepted_ms n=10 min=2285 median=2296.5 max=2311",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: rearm_ms over 10 runs (min / median / max)",
+     "value": "64 / 72.5 / 80",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "rearm_ms n=10 min=64 median=72.5 max=80",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: normal_after_reset_ms over 10 runs (min / median / max)",
+     "value": "565 / 574 / 582",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "normal_after_reset_ms n=10 min=565 median=574 max=582",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: reset_call_ms over 10 runs (min / median / max)",
+     "value": "107 / 116 / 126",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "reset_call_ms n=10 min=107 median=116 max=126",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX recover_motiond_freeze_rearm: watchdog_trip_ms over 10 runs (min / median / max)",
+     "value": "52 / 60.5 / 66",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-052446_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=52 median=60.5 max=66",
+     "run": "qnx_autorun.py --rearm rearm --repeat 10 (item 9, WITH --state-dir / REARM_PENDING): same restart sequence; every restarted process starts in REARM_PENDING. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

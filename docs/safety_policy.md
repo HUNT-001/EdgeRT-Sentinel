@@ -170,3 +170,32 @@ One capture of the riskd case shows a 65 ms heartbeat gap 1.2 s after t0 (a fail
 "2 of 70 unexplained trips" of the same boot.
 Restarting a killed server is deliberately not measured here: the running clients (name_open once at start) have no reconnect logic, so a lone restarted server is never used again
 (an actuatord restart leaves motiond with a dead connection and an ACTUATOR_TIMEOUT stop). That limitation is what item 9 works around for the restart of all latch holders.
+
+## REARM_PENDING: a restarted process cannot clear SAFE_STOP by itself (item 9, safety-logic change)
+**The hole (measured).** The latch lives in the memory of the processes. If actuatord (the latch holder) and safetyd (the tripped watchdog) are restarted and motiond is restarted too,
+the new processes know nothing: actuatord starts unlatched, safetyd untripped, motiond DEGRADED, and after 25 healthy cycles the stack drives again with no operator reset.
+On QNX under QEMU, 10 of 10 runs did exactly that: motiond killed (safetyd latches), actuatord + safetyd + motiond + sensor replay restarted 1.1 s later, no operator
+action: applied speed reached 1000 mm/s before the reset (`rearm_double_restart`, summary `faults_20261203-053319_summary.txt`).
+
+**The change** (opt-in with `--state-dir DIR`, `REARM=1` in the scripts; without it nothing changes). Each of actuatord, safetyd and motiond leaves `DIR/<name>.started`; finding it at
+start means "restart". The restarted process comes up in REARM_PENDING: actuatord latched with reason REARM_PENDING (10), safetyd tripped and sending SAFE_STOP with that reason,
+motiond's Controller in the new state REARM_PENDING (3). It is left only through the operator reset path with all guards: operator request, fresh safetyd heartbeat, fresh actuatord
+supervisor pulses, inputs healthy now and for 25 consecutive cycles, risk not CRITICAL, no external stop (details and code locations: `docs/contracts.md`).
+An external stop in REARM_PENDING escalates to SAFE_STOP with the real reason.
+
+**Tests.** Unit (`tests/unit/test_control.cpp`, `test_rearm_pending`): the restarted Controller stays stopped through 500 healthy cycles; the reset is refused with fewer than 25 healthy cycles, with unhealthy input,
+with CRITICAL risk and with an external stop; it is accepted at 25 healthy cycles; `SafetyMonitor::trip_now` is cleared only by `reset()`; marker detection (first start, restart, per-process markers, unwritable directory).
+Host stack (`test_restart_pair_after_safetyd_trip`): without `--state-dir` the restarted pair drives again with no reset; with it, 3 s of healthy input keep every output at 0, safetyd2 starts tripped, and the
+operator reset re-arms. QNX rerun (QEMU, 10 runs each, `qnx_autorun.py rearm`):
+
+| | without REARM_PENDING | with REARM_PENDING |
+|---|---|---|
+| runs in which the restarted stack drove before any operator reset | 10 of 10 (highest applied speed 1000 mm/s) | 0 of 10 (highest applied speed 0) |
+| operator reset accepted by safetyd (ms after t0, min / median / max) | no latch to release | 6418 / 6447 / 6484 |
+| first non-zero output after the reset request (ms) | no reset needed | 64 / 74 / 98 |
+| NORMAL after the reset request (ms) | no reset needed | 566 / 576 / 601 |
+| `recover_motiond_freeze` (no restart; the existing recovery) with `--state-dir` | | unchanged: re-arm 64 / 72.5 / 80 ms, NORMAL 565 / 574 / 582 ms, 10 of 10 |
+
+**Decision for the maintainer.** `--state-dir` is not on by default in `stack_run.sh` or the QNX scripts (set `REARM=1`); turning it on changes what a plain restart of the processes does
+(it then needs an operator reset). **Limitation:** the clients of a server connect once at start and have no reconnect logic, so restarting one server alone leaves its clients with a dead
+connection; REARM_PENDING covers the restart of all latch holders. Emulated (QEMU); a marker file in RAM is not a hardware-backed non-volatile latch.

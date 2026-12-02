@@ -136,9 +136,9 @@ def read_recording(root: Path, name: str) -> bytes | None:
 # ---- causal timeline of a recorded fault run -------------------------------------------------------------------------
 # Built only from captured timestamps: the INJECT line printed by faultinj, the telemetry events of the recording and the
 # DRIVE/MOTION lines of the stack log. Nothing here is a constant: shift all captured times and every dt shifts with them.
-_STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
+_STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
 _REASON = {0: "none", 1: "sensor stale", 2: "risk stale", 3: "risk invalid", 4: "deadline miss", 5: "critical risk",
-           6: "heartbeat lost", 7: "actuator timeout", 8: "command invalid", 9: "supervisor lost"}
+           6: "heartbeat lost", 7: "actuator timeout", 8: "command invalid", 9: "supervisor lost", 10: "rearm pending"}
 
 
 def timeline(root: Path, name: str) -> dict:

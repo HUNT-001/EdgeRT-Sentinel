@@ -34,7 +34,7 @@ STRESS_JOBS = [f"stress:{a}:{s}:{v}" for a, s in STRESS_CASES for v in ("burn", 
 # item 7 (concurrent faults) and item 8 (recovery timing); qnx_combo.sh
 COMBO_JOBS = ["combo:riskd_motiond_delay", "combo:safetyd_actuatord_kill", "combo:safetyd_actuatord_freeze"]
 RECOVERY_JOBS = [f"combo:recover_{x}_freeze" for x in ("riskd", "motiond", "safetyd", "actuatord")]
-REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # item 9: run with and without --rearm
+REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # with --rearm both run; the baseline (no --rearm) runs only the first, see docs  # item 9: run with and without --rearm
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]

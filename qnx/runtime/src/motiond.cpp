@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_rearm.h"
 #include "edgert_risk_adapter.h"
 #include "svc_common.h"
 #include "tele_tx.h"
@@ -67,7 +68,7 @@ static void* receiver(void*) {
             pthread_mutex_unlock(&g_sh.mu);
             if (u.oc.command != static_cast<uint8_t>(OperatorCmd::RESET)) {
                 ak.result = static_cast<uint8_t>(OperatorResult::UNSUPPORTED);
-            } else if (st != static_cast<uint8_t>(SafetyState::SAFE_STOP)) {
+            } else if (st != static_cast<uint8_t>(SafetyState::SAFE_STOP) && st != static_cast<uint8_t>(SafetyState::REARM_PENDING)) {
                 ak.result = static_cast<uint8_t>(OperatorResult::NOT_LATCHED);
             } else {  // safetyd decides first; only then is the controller asked to leave SAFE_STOP
                 OperatorCommand fwd = u.oc;
@@ -115,13 +116,24 @@ int main(int argc, char** argv) {
     int prio = 0;
     long crash_after = -1, wedge_after = -1;
     ControllerConfig cc;
+    const char* state_dir = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--recv-prio") && i + 1 < argc) g_recv_prio = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "--state-dir") && i + 1 < argc) state_dir = argv[++i];
         else if (!strcmp(argv[i], "--crash-after") && i + 1 < argc) crash_after = atol(argv[++i]);
         else if (!strcmp(argv[i], "--wedge-after") && i + 1 < argc) wedge_after = atol(argv[++i]);
         else if (!strcmp(argv[i], "--reset-hold") && i + 1 < argc) g_reset_hold_cycles = static_cast<uint32_t>(atoi(argv[++i]));
-        else { fprintf(stderr, "usage: motiond [--prio P] [--recv-prio P] [--crash-after N] [--wedge-after N] [--reset-hold CYCLES]\n"); return 2; }
+        else { fprintf(stderr, "usage: motiond [--prio P] [--recv-prio P] [--crash-after N] [--wedge-after N] [--reset-hold CYCLES] [--state-dir D]\n"); return 2; }
+    }
+    if (state_dir) {  // REARM_PENDING: a restarted motiond does not clear a stop by itself
+        bool mok = true;
+        if (detect_restart(state_dir, "motiond", &mok)) {
+            cc.start_rearm_pending = true;
+            printf("MOTION REARM_PENDING t_ms=%llu (restart detected: stopped until an operator reset)\n", (unsigned long long)ms_of(now_ns()));
+            fflush(stdout);
+        }
+        if (!mok) fprintf(stderr, "motiond: state dir %s not writable, restart detection is off\n", state_dir);
     }
     if (g_recv_prio == 0 && prio > 5) g_recv_prio = prio - 5;  // receiver must never preempt the control loop
     install_stop_handlers();
@@ -225,7 +237,7 @@ int main(int argc, char** argv) {
         in.input_age_ms = static_cast<uint32_t>(frame.sensor_age_ms + (wake > rx_ns ? ms_of(wake - rx_ns) : 0));
         in.sensor_stale = rn == static_cast<int>(sizeof rp) && rp.status == RISK_STALE_SENSOR;
         in.external_stop = override_stop;
-        in.reset_request = hold_req > 0 && ctl.state() == SafetyState::SAFE_STOP;
+        in.reset_request = hold_req > 0 && (ctl.state() == SafetyState::SAFE_STOP || ctl.state() == SafetyState::REARM_PENDING);
         if (in.reset_request) in.external_stop = false;  // safetyd already released the actuator latch
         in.external_reason = override_reason;
         const CycleOutput out = ctl.step(in);
@@ -233,7 +245,7 @@ int main(int argc, char** argv) {
         g_sh.state = static_cast<uint8_t>(out.state);
         g_sh.reason = static_cast<uint8_t>(out.reason);
         if (g_sh.reset_hold > 0) {
-            const bool done = out.state != SafetyState::SAFE_STOP;
+            const bool done = out.state != SafetyState::SAFE_STOP && out.state != SafetyState::REARM_PENDING;
             if (done || --g_sh.reset_hold == 0) {
                 g_sh.reset_hold = 0;
                 printf("MOTION RESET %s t_ms=%llu cycle=%u\n", done ? "done" : "rejected", (unsigned long long)ms_of(wake), tick);

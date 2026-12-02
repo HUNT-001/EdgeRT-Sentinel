@@ -22,7 +22,7 @@ Not in the "five", listed for completeness: `sensor_replayd` (harness source: re
 
 ## 2. Safety state machine (Controller, `control.h:42-90`)
 
-States: NORMAL (0), DEGRADED (1), SAFE_STOP (2). Power-up state is DEGRADED (`control.h:103`). SAFE_STOP is a latch.
+States: NORMAL (0), DEGRADED (1), SAFE_STOP (2), REARM_PENDING (3, item 9, only with `--state-dir`). Power-up state is DEGRADED (`control.h`, `Controller::state_`), or REARM_PENDING for a restarted motiond. SAFE_STOP and REARM_PENDING are latches.
 Per cycle the order of evaluation is: (1) external stop, (2) latched handling or health check, (3) speed target.
 
 | From | To | Guard (all must hold) | Code |
@@ -33,6 +33,9 @@ Per cycle the order of evaluation is: (1) external stop, (2) latched handling or
 | NORMAL/DEGRADED | SAFE_STOP | healthy input and risk level CRITICAL for 5 consecutive cycles (100 ms); reason CRITICAL_RISK | `control.h:72` |
 | DEGRADED | NORMAL | healthy for 25 consecutive cycles (500 ms) | `control.h:74` |
 | SAFE_STOP | DEGRADED | `reset_request` and no `external_stop` and healthy and risk level not CRITICAL | `control.h:54-58` |
+| (start) | REARM_PENDING | motiond started with `--state-dir` and found the marker of an earlier incarnation (`edgert_rearm.h: detect_restart`); speed 0, reason REARM_PENDING (10) | `control.h` (`start_rearm_pending`), `motiond.cpp` |
+| REARM_PENDING | SAFE_STOP | `external_stop` (the escalation keeps the real reason) | `control.h` (same rule as for every non-SAFE_STOP state) |
+| REARM_PENDING | DEGRADED | `reset_request` and no `external_stop` and healthy and not CRITICAL **and** at least 25 consecutive healthy cycles seen since the start (`rearm_healthy_cycles`) | `control.h` |
 
 Speed target (`control.h:80-88`): NORMAL = min(1000, max_safe_speed); DEGRADED = min(250, max_safe_speed if valid);
 SAFE_STOP = 0. Reductions apply immediately, increases are limited to +10 mm/s per cycle.
@@ -50,9 +53,19 @@ SAFE_STOP = 0. Reductions apply immediately, increases are limited to +10 mm/s p
 
 Priorities 1-3 are external stops (they arrive as `external_stop` and win over the Controller's own checks because
 they are evaluated first, `control.h:49`). Priorities 4-6 are decided inside the Controller; 4 and 5 share the
-unhealthy counter, 6 is only evaluated while the input is healthy. Reasons `RISK_STALE` (2), `DEADLINE_MISS` (4) and
+unhealthy counter, 6 is only evaluated while the input is healthy. Reason `REARM_PENDING` (10) is emitted only with `--state-dir`. Reasons `RISK_STALE` (2), `DEADLINE_MISS` (4) and
 `COMMAND_INVALID` (8) exist in the enum (`edgert_protocol.h:43-54`) but nothing in the runtime emits them. A control-loop
 deadline miss is counted and logged (`motiond.cpp:306`), it does not stop the vehicle.
+
+### REARM_PENDING (item 9)
+A process that restarts does not know what its previous incarnation had latched. With `--state-dir DIR` (off by default; `REARM=1` in the scripts) each of actuatord, safetyd and
+motiond writes `DIR/<name>.started` at start; finding the file means "restart". The restarted process then comes up stopped and cannot leave by itself:
+- actuatord: latched at once, reason REARM_PENDING (10), output 0, `ACT REARM_PENDING`; released only by the existing guarded path (SafetyCommand DEGRADED from safetyd, which needs an operator reset, and only while safetyd's supervisor pulses are fresh, `actuatord.cpp:119`).
+- safetyd: its monitor starts tripped (`SafetyMonitor::trip_now`), sends SAFE_STOP with reason REARM_PENDING to actuatord, and is cleared only by an operator reset that arrives while motiond's heartbeats are fresh (`safetyd.cpp`).
+- motiond: Controller starts in REARM_PENDING (table above); the operator reset path accepts a reset in SAFE_STOP and in REARM_PENDING.
+Guards on the way out, all required: operator reset request, safetyd heartbeat fresh, actuatord supervisor fresh, inputs healthy for 25 cycles and now, risk not CRITICAL, no external stop.
+Limitation: the running clients connect once at start and have no reconnect logic (`connect_retry` at startup only), so restarting one server alone leaves its clients with a dead connection;
+REARM_PENDING covers the case that matters, a restart of all latch holders (actuatord, safetyd, motiond), where a restarted pair would otherwise drive again without an operator reset.
 
 ### Reset rules
 

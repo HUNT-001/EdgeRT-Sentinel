@@ -2006,5 +2006,282 @@
     }
    }
   }
+ },
+ "qnx_rearm": {
+  "stamp": "20261203-053319",
+  "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261203-052446_summary.txt",
+   "docs/results/repeats/faults_20261203-053319_summary.txt"
+  ],
+  "cases": {
+   "rearm_double_restart_rearm": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 2436,
+     "median": 2466.0,
+     "max": 2500
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 58.0,
+     "max": 69
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 72
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 2436,
+     "median": 2464.0,
+     "max": 2486
+    },
+    "restart_ms": {
+     "n": 10,
+     "min": 1093,
+     "median": 1116.0,
+     "max": 1131
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 6357,
+     "median": 6384.5,
+     "max": 6406
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 6418,
+     "median": 6447.0,
+     "max": 6484
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 6433,
+     "median": 6456.5,
+     "max": 6502
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 6432,
+     "median": 6455.5,
+     "max": 6500
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 6933,
+     "median": 6957.0,
+     "max": 7000
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 64,
+     "median": 74.0,
+     "max": 98
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 566,
+     "median": 576.0,
+     "max": 601
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 109,
+     "median": 117.0,
+     "max": 147
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "recover_motiond_freeze_rearm": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 1110,
+     "median": 1124.0,
+     "max": 1135
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 52,
+     "median": 60.5,
+     "max": 66
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 53,
+     "median": 62.5,
+     "max": 68
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 54,
+     "median": 62.5,
+     "max": 68
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 1108,
+     "median": 1122.0,
+     "max": 1133
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2226,
+     "median": 2238.5,
+     "max": 2249
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2285,
+     "median": 2296.5,
+     "max": 2311
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2295,
+     "median": 2313.5,
+     "max": 2321
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2294,
+     "median": 2312.5,
+     "max": 2320
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2795,
+     "median": 2814.0,
+     "max": 2822
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 64,
+     "median": 72.5,
+     "max": 80
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 565,
+     "median": 574.0,
+     "max": 582
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 107,
+     "median": 116.0,
+     "max": 126
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "rearm_double_restart": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 2461,
+     "median": 2473.5,
+     "max": 2600
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 57.5,
+     "max": 69
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 60.0,
+     "max": 71
+    },
+    "restart_ms": {
+     "n": 10,
+     "min": 1114,
+     "median": 1121.0,
+     "max": 1135
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 6376,
+     "median": 6401.0,
+     "max": 6506
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 114,
+     "median": 116.5,
+     "max": 174
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 1,
+     "median": 1.0,
+     "max": 1
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 1000,
+     "median": 1000.0,
+     "max": 1000
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   }
+  }
  }
 }

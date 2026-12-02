@@ -19,6 +19,8 @@ struct ControllerConfig {
     uint32_t healthy_cycles_to_recover = 25;// 500 ms of good input before leaving DEGRADED
     uint32_t critical_cycles_to_stop = 5;   // 100 ms sustained CRITICAL risk -> SAFE_STOP
     uint32_t ramp_up_mm_s_per_cycle = 10;   // 500 mm/s^2; slowing down is never rate-limited
+    bool start_rearm_pending = false;       // this motiond is a restart: start in REARM_PENDING instead of DEGRADED
+    uint32_t rearm_healthy_cycles = 25;     // REARM_PENDING: healthy cycles required (with the operator reset) before it may be left
 };
 
 struct CycleInput {
@@ -41,7 +43,9 @@ struct CycleOutput {
 
 class Controller {
 public:
-    explicit Controller(const ControllerConfig& c = ControllerConfig()) : c_(c) {}
+    explicit Controller(const ControllerConfig& c = ControllerConfig()) : c_(c) {
+        if (c.start_rearm_pending) { state_ = SafetyState::REARM_PENDING; reason_ = SafetyReason::REARM_PENDING; }
+    }
 
     CycleOutput step(const CycleInput& in) {
         const SafetyState before = state_;
@@ -51,9 +55,14 @@ public:
         const bool fresh = in.input_age_ms <= c_.max_input_age_ms;
         const bool healthy = in.risk_valid && fresh;
 
-        if (state_ == SafetyState::SAFE_STOP) {
+        if (state_ == SafetyState::SAFE_STOP || state_ == SafetyState::REARM_PENDING) {
             // Latched. Leaves only by explicit reset while inputs are healthy and not critical.
-            if (in.reset_request && !in.external_stop && healthy && in.risk_level != RISK_LEVEL_CRITICAL) {
+            // REARM_PENDING (a restarted motiond) has one more guard: it must have seen rearm_healthy_cycles healthy cycles
+            // since it started, so a restart cannot be re-armed on inputs it has not yet watched.
+            const bool rearm = state_ == SafetyState::REARM_PENDING;
+            if (rearm) healthy_ = healthy ? healthy_ + 1 : 0;
+            if (in.reset_request && !in.external_stop && healthy && in.risk_level != RISK_LEVEL_CRITICAL &&
+                (!rearm || healthy_ >= c_.rearm_healthy_cycles)) {
                 state_ = SafetyState::DEGRADED;
                 reason_ = SafetyReason::NONE;
                 unhealthy_ = critical_ = healthy_ = 0;
@@ -142,6 +151,7 @@ public:
     }
 
     bool tripped() const { return trip_; }
+    void trip_now() { trip_ = true; }  // REARM_PENDING after a restart: start tripped, cleared only by reset()
 
 private:
     MonitorConfig c_;

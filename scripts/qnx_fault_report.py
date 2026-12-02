@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 REC, RUN = ROOT / "docs/results/recordings", ROOT / "docs/results/runtime"
 OUT = ROOT / "docs/results/workbench/fault_coverage.json"
-STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
-REASON = {0: "none", 1: "sensor silent/stale", 2: "invalid", 3: "low confidence", 5: "collision risk", 6: "heartbeat/watchdog", 7: "actuator timeout", 8: "command invalid", 9: "safetyd supervisor lost"}
+STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
+REASON = {0: "none", 1: "sensor silent/stale", 2: "invalid", 3: "low confidence", 5: "collision risk", 6: "heartbeat/watchdog", 7: "actuator timeout", 8: "command invalid", 9: "safetyd supervisor lost", 10: "restart, rearm pending"}
 state_of = lambda e: (e["v2"] >> 20) & 15
 
 

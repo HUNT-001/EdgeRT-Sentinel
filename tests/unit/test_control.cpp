@@ -6,7 +6,10 @@
 #include <string>
 #include <vector>
 
+#include <unistd.h>
+
 #include "edgert_control.h"
+#include "edgert_rearm.h"
 
 using namespace edgert;
 
@@ -266,6 +269,77 @@ static void test_drive_deadman() {
     }
 }
 
+
+// REARM_PENDING (item 9): a restarted process comes up stopped and cannot clear it by itself.
+static void test_rearm_pending() {
+    ControllerConfig rc; rc.start_rearm_pending = true;
+    {   // a restarted motiond: stopped, speed 0, with healthy inputs for as long as you like and no reset it never leaves
+        Controller c(rc);
+        CycleOutput o;
+        CHECK(c.state() == SafetyState::REARM_PENDING);
+        run(c, good(), 500, &o);
+        CHECK(o.state == SafetyState::REARM_PENDING && o.speed_mm_s == 0 && o.reason == SafetyReason::REARM_PENDING);
+    }
+    {   // the guarded release: operator reset AND 25 healthy cycles AND healthy now AND not critical AND no external stop
+        Controller c(rc);
+        CycleOutput o;
+        run(c, good(), 23, &o);
+        CycleInput r = good(); r.reset_request = true;
+        o = c.step(r);                                   // 24th healthy cycle: reset refused (has not watched the inputs long enough)
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        r = stale(); r.reset_request = true;
+        o = c.step(r);                                   // unhealthy input: refused, and the healthy count restarts
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        run(c, good(), 24, &o);
+        r = good(200, RISK_LEVEL_CRITICAL); r.reset_request = true;
+        o = c.step(r);                                   // critical: refused
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        run(c, good(), 25, &o);
+        r = good(); r.reset_request = true; r.external_stop = true; r.external_reason = SafetyReason::HEARTBEAT_LOST;
+        o = c.step(r);                                   // safetyd still demands a stop: the external stop wins, state becomes SAFE_STOP
+        CHECK(o.state == SafetyState::SAFE_STOP && o.reason == SafetyReason::HEARTBEAT_LOST);
+    }
+    {
+        Controller c(rc);
+        CycleOutput o;
+        run(c, good(), 24, &o);
+        CycleInput r = good(); r.reset_request = true;
+        o = c.step(r);                                   // 25 healthy cycles seen, reset requested: accepted -> DEGRADED, speed ramps from 0
+        CHECK(o.state == SafetyState::DEGRADED && o.reason == SafetyReason::NONE && o.speed_mm_s <= 10);
+    }
+    {   // an external stop in REARM_PENDING escalates to SAFE_STOP with the real reason
+        Controller c(rc);
+        CycleInput x = good(); x.external_stop = true; x.external_reason = SafetyReason::ACTUATOR_TIMEOUT;
+        CycleOutput o = c.step(x);
+        CHECK(o.state == SafetyState::SAFE_STOP && o.reason == SafetyReason::ACTUATOR_TIMEOUT);
+    }
+    {   // default behaviour is unchanged: a normal power-up is DEGRADED and needs no reset
+        Controller c;
+        CHECK(c.state() == SafetyState::DEGRADED);
+    }
+    {   // safetyd side: a restarted monitor starts tripped and is cleared only by reset()
+        SafetyMonitor m(0);
+        m.trip_now();
+        CHECK(m.tripped() && m.evaluate(1 * MS));
+        m.heartbeat(2 * MS, 1); m.heartbeat(22 * MS, 2);
+        CHECK(m.evaluate(25 * MS));                      // fresh heartbeats alone do not clear it
+        m.reset(30 * MS);
+        CHECK(!m.tripped());
+    }
+    {   // restart detection by marker file
+        char dir[] = "/tmp/edgert_rearm_XXXXXX";
+        CHECK(mkdtemp(dir) != nullptr);
+        bool ok = false;
+        CHECK(!detect_restart(dir, "actuatord", &ok) && ok);     // first start
+        CHECK(detect_restart(dir, "actuatord", &ok) && ok);      // second start: a restart
+        CHECK(!detect_restart(dir, "safetyd", &ok));             // another process has its own marker
+        ok = true;
+        CHECK(!detect_restart("/nonexistent_edgert_dir", "x", &ok) && !ok);  // unwritable: unknown, reported
+        char cmd[96]; snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+        if (system(cmd) != 0) printf("note: could not remove %s\n", dir);
+    }
+}
+
 // ---- scenario replay with invariants ------------------------------------------------------------
 
 struct Fr { long t_ms, flags, age, level, vmax, status; };
@@ -338,6 +412,7 @@ int main(int argc, char** argv) {
     test_monitor();
     test_supervisor();
     test_drive_deadman();
+    test_rearm_pending();
 
     if (argc > 1) {
         const char* d = argv[1];

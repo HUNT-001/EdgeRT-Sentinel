@@ -299,3 +299,66 @@ def test_drive_sim_follows_actuatord_in_a_healthy_run(tmp_path):
     assert drv and max(o for _, o, _ in drv) > 0
     assert {o for _, o, _ in drv} <= applied | {0}   # every drive output was an applied speed (or 0)
     assert "src=deadman" not in text                 # the deadman never lapsed while actuatord was alive
+
+
+# ---- REARM_PENDING (item 9): a restarted process cannot clear SAFE_STOP by itself --------------------------------------
+def _spawn(logs, name, *args, log=None, out=None):
+    f = open(out or (logs / f"{log or name}.log"), "w")
+    return subprocess.Popen([str(BIN / name), *args], stdout=f, stderr=subprocess.STDOUT)
+
+
+@pytest.mark.parametrize("rearm", [False, True])
+def test_restart_pair_after_safetyd_trip(tmp_path, rearm):
+    """motiond dies (safetyd trips and latches actuatord), then actuatord, safetyd AND motiond are restarted and the sensor replay starts again
+    (all three latch holders: the running clients have no reconnect logic, so a lone restarted server would not be used at all).
+    Without --state-dir (the old behaviour) the restarted pair has lost every latch and drives again with no operator reset: that is the hole.
+    With --state-dir both come up in REARM_PENDING, stay at 0 however long healthy inputs flow, and only the operator reset re-arms them."""
+    logs = tmp_path / "logs"; logs.mkdir()
+    csv = tmp_path / "hold_far.csv"
+    csv.write_text("\n".join(sc.to_csv_lines(sc.expand(sc.load(ROOT / "scenarios" / "hold_far.yaml")))) + "\n")
+    sd = ["--state-dir", str(logs / "state")] if rearm else []
+    if rearm:
+        (logs / "state").mkdir()
+    procs = []
+
+    def start(name, *args, **kw):
+        p = _spawn(logs, name, *args, **kw); procs.append(p); return p
+    try:
+        start("telemetryd", out=logs / "telemetry.jsonl"); time.sleep(0.3)
+        start("drive_sim"); time.sleep(0.3)
+        act = start("actuatord", "--drive", *sd)
+        saf = start("safetyd", *sd, "--grace-ms", "4000")
+        start("riskd", "--persist"); time.sleep(0.8)
+        mot = start("motiond", *sd); time.sleep(0.8)
+        sens = start("sensor_replayd", "--csv", str(csv), "--tail-ms", "600")
+        assert _wait_log(logs / "motiond.log", r"state=0 reason=0", timeout=30), "stack never reached NORMAL"
+        mot.kill(); mot.wait()
+        assert _wait_log(logs / "safetyd.log", r"SAFETYD trip", timeout=5)
+        sens.kill(); act.kill(); saf.kill(); act.wait(); saf.wait()
+        time.sleep(0.2)
+        start("actuatord", "--drive", *sd, log="actuatord2")
+        start("safetyd", *sd, "--grace-ms", "4000", log="safetyd2")
+        start("motiond", *sd, log="motiond2"); time.sleep(0.8)
+        start("sensor_replayd", "--csv", str(csv), "--tail-ms", "600", log="sensor2")
+        time.sleep(3.0)                                           # far more than the 25 healthy cycles + ramp the old behaviour needs
+        applied = [int(a) for _, a, _, _ in ACT.findall((logs / "actuatord2.log").read_text())]
+        m2 = (logs / "motiond2.log").read_text()
+        if not rearm:
+            assert max(applied) > 0, (applied, m2)               # the hole: the restarted pair drives with no operator reset
+            return
+        a2 = (logs / "actuatord2.log").read_text()
+        assert "ACT REARM_PENDING" in a2 and "MOTION REARM_PENDING" in m2, (a2, m2)
+        assert "state=3 reason=10" in m2
+        assert "SAFETYD trip" in (logs / "safetyd2.log").read_text()   # the restarted safetyd starts tripped (reason REARM_PENDING)
+        assert max(applied) == 0, applied                          # stayed stopped through 3 s of healthy inputs
+        r = _opctl()                                               # the guarded path: operator -> motiond -> safetyd (fresh heartbeat) -> actuatord
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert _wait_log(logs / "motiond2.log", r"MOTION RESET done", timeout=5), (logs / "motiond2.log").read_text()
+        time.sleep(1.0)
+        applied = [int(a) for _, a, _, _ in ACT.findall((logs / "actuatord2.log").read_text())]
+        assert max(applied) > 0                                    # re-armed: ramps up under its own policy
+    finally:
+        for p in procs:
+            p.kill()
+        for p in procs:
+            p.wait()
