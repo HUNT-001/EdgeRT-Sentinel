@@ -794,6 +794,62 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, 30 repeats, 2026-12-01/02"
      ]
+    },
+    {
+     "label": "QNX reset_refusal: operator reset after kill safetyd is refused by motiond/safetyd",
+     "value": "refused",
+     "unit": "result",
+     "source": "docs/results/runtime/qnx_reset_refusal_20261202-015144_stack.txt",
+     "match": "MOTION RESET rejected t_ms=20174 by=safetyd",
+     "run": "qnx_autorun.py reset_refusal. Single run, emulated. Kill safetyd at INJECT t_ms=19048, actuatord latched SUPERVISOR_LOST at 19159, opctl reset 1.1 s later; the actuator stays at applied=0 (last ACT line).",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-02"
+     ]
+    },
+    {
+     "label": "QNX reset_refusal: opctl exit code of the refused reset",
+     "value": "3",
+     "unit": "exit code (3 = rejected)",
+     "source": "docs/results/runtime/qnx_reset_refusal_20261202-015144_stack.txt",
+     "match": "OPCTL rc=3",
+     "run": "Same run; opctl prints 'opctl reset: rejected (state=2 reason=0)'.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-02"
+     ]
+    },
+    {
+     "label": "QNX kill telemetryd: events motiond could not deliver (tele_failed) while 699 control cycles ran with 0 deadline misses",
+     "value": "122",
+     "unit": "events",
+     "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt",
+     "match": "MOTION summary cycles=699 misses=0 late=0 max_late_us=3966 max_exec_us=9041 riskd_err=0 act_err=0 frames_rx=700 tele_dropped=0 tele_failed=122",
+     "run": "qnx_autorun.py fault:kill:telemetryd, motiond stopped gracefully so it prints its summary. Single run, emulated.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-02"
+     ]
+    },
+    {
+     "label": "QNX freeze telemetryd: events motiond could not deliver (tele_failed) while 700 control cycles ran with 0 deadline misses",
+     "value": "120",
+     "unit": "events",
+     "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt",
+     "match": "MOTION summary cycles=700 misses=0 late=0 max_late_us=2715 max_exec_us=9361 riskd_err=0 act_err=0 frames_rx=700 tele_dropped=0 tele_failed=120",
+     "run": "qnx_autorun.py fault:freeze:telemetryd. Single run, emulated.",
+     "date": "2026-12-02",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, 2026-12-02"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

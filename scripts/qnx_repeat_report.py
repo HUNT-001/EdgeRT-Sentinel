@@ -67,8 +67,8 @@ def one(cap):
         sup = next((e for e in post if e["ev"] == "supervisor_lost"), None)
         sc = [e for e in post if e["ev"] == "state_change"]
         drv = [(int(a), int(b), c) for a, b, c in re.findall(r"^DRIVE t_ms=(\d+) output=(-?\d+) src=(\w+)", text, re.M)]
-        dz = next((t for t, o, _ in drv if t >= t0 and o == 0), None)
-        dd = next((t for t, o, src in drv if t >= t0 and o == 0 and src == "deadman"), None)
+        dz = next((t for t, o, _ in drv if t0 <= t <= t0 + 3000 and o == 0), None)
+        dd = next((t for t, o, src in drv if t0 <= t <= t0 + 3000 and o == 0 and src == "deadman"), None)
         row.update(inject_t_ms=t0, detect_ms=det["t_ms"] - t0 if det else "", watchdog_trip_ms=wd["t_ms"] - t0 if wd else "",
                    supervisor_lost_ms=sup["t_ms"] - t0 if sup else "", zero_speed_ms=zero["t_ms"] - t0 if zero else "",
                    drive_zero_ms=dz - t0 if dz is not None else "", drive_deadman_ms=dd - t0 if dd is not None else "",

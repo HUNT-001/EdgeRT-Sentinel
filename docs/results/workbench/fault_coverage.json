@@ -437,8 +437,8 @@
   },
   "Kill telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261201-124938_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261201-124938.jsonl",
+   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261202-015202.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,
@@ -522,8 +522,8 @@
   },
   "Freeze telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261201-124958_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261201-124958.jsonl",
+   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261202-015224.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,

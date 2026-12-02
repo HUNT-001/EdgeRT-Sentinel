@@ -42,7 +42,9 @@ own start. Logic: `SupervisorWatch` in `edgert_control.h`, unit-tested in `tests
   the reset is refused (`MOTION RESET rejected by=safetyd`).
 - QNX (2026-12-01, QEMU, single runs): kill and freeze of safetyd both end with `ACT SUPERVISOR_LOST` after
   gap 109 / 111 ms and `applied=0 src=safetyd reason=9` (`qnx_fault_kill_safetyd_20261201-124736`,
-  `qnx_fault_freeze_safetyd_20261201-124757`). The refused reset was tested on the host only, not on QNX.
+  `qnx_fault_freeze_safetyd_20261201-124757`). The operator reset after a safetyd kill is also
+  refused on QNX (`qnx_reset_refusal_20261202-015144_stack.txt`: `MOTION RESET rejected ... by=safetyd`, `opctl` exit code 3,
+  actuator stays at 0).
 - Normal shutdown: stop safetyd and motiond together; stopping safetyd alone latches the actuator after 100 ms.
 
 ## Frozen or dead server processes
@@ -99,8 +101,9 @@ through a 256-entry ring and a low-priority sender with a 5 ms timed call. Loss 
 sequence gaps, and the MOTION summary line prints `tele_dropped` (ring full or contended) and `tele_failed`
 (taken from the ring but not delivered). Control behaviour is unchanged.
 QNX (2026-12-01, single runs): kill and freeze of telemetryd cause no trip, no state change and no zero-speed
-command within 6 s. The counters were not captured in those runs (the fault script kills every process, so no
-MOTION summary line is printed); the normal QNX runs print `tele_dropped=0 tele_failed=0`.
+command within 6 s, and the 700 control cycles show 0 deadline misses. The loss is counted: `tele_failed=122` (kill) and
+`tele_failed=120` (freeze), `tele_dropped=0` (`qnx_fault_kill_telemetryd_20261202-015202`,
+`qnx_fault_freeze_telemetryd_20261202-015224`); the normal QNX runs print `tele_dropped=0 tele_failed=0`.
 
 ## Known limits
 - 100 ms CRITICAL confirmation trades reaction time for nuisance-stop resistance; the risk engine already

@@ -1,0 +1,10 @@
+{
+ "source": "QNX console capture: telemetryd JSONL printed by scripts/qnx_capture.sh and saved from the serial console",
+ "target": "QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64",
+ "recorded_at": "2026-12-02T01:52:24Z (guest clock, not verified)",
+ "captured_with": "scripts/qnx_capture.sh hold_far.csv rt=1 fault=freeze telemetryd fault_at_s=8 observe_s=6",
+ "run_id": "20261202-015224",
+ "sha256": "b086cc0b303e6b7a52eecd7ec3b628fe104d8a0b392c4bb596ef1bd3f9eb2a61",
+ "events": 264,
+ "notes": "Guest clock is not verified. Line and byte counts matched the target's own count."
+}

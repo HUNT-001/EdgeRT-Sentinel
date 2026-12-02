@@ -33,6 +33,7 @@ sleep 8
 case "$SVC" in motiond) TP=$PM;; safetyd) TP=$PS;; actuatord) TP=$PA;; riskd) TP=$PR;; telemetryd) TP=$PT;; esac
 "$BIN/faultinj" $FA $TP $SVC
 sleep 6
+if [ "$SVC" = telemetryd ]; then kill $PM $PS 2>/dev/null; sleep 1; fi   # graceful stop so the live motiond prints its MOTION summary (tele_dropped / tele_failed); only here, to keep the other cases unchanged
 for p in $PX $PM $PR $PS $PA $PD $PT; do kill -9 $p 2>/dev/null; done
 sleep 1
 for f in actuatord drive_sim safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log"; done
