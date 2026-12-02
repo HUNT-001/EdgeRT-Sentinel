@@ -109,3 +109,25 @@ command within 6 s, and the 700 control cycles show 0 deadline misses. The loss 
 - 100 ms CRITICAL confirmation trades reaction time for nuisance-stop resistance; the risk engine already
   commands a crawl speed at CRITICAL, so the vehicle is slowing during that window.
 - Not a certified safety function. Thresholds are unvalidated against a real plant.
+
+## Stress variants (item 6, QNX under QEMU, 2026-12-03)
+Four fault cases were rerun 10 times each with background load: a CPU burner (2 x `loadgen burn`, SCHED_FIFO prio 5, below every stack process and
+below the shell) and telemetry overload (2 x `loadgen flood`, prio 19, sends events to telemetryd as fast as it replies; the flood's own events are
+removed from the captured stream and counted). 80 captures in one boot, 0 lost to a guest failure. Times are ms after the injection (min / median / max);
+"base" is the 30-pass unloaded run (`qnx_repeats`, n = 31-32). Source: `docs/results/repeats/faults_20261203-041521_summary.txt`.
+
+| Case (metric) | base | CPU burner | telemetry flood |
+|---|---|---|---|
+| kill motiond (safetyd watchdog trip) | 46 / 57 / 70 | 48 / 59 / 70 | 46 / 60 / 70 |
+| freeze safetyd (actuatord SUPERVISOR_LOST) | 75 / 92 / 111 | 87 / 96 / 110 | 90 / 97 / 106 |
+| kill actuatord (drive_sim output 0, deadman) | 77 / 91 / 113 | 83 / 98.5 / 108 | 76 / 93 / 105 |
+| freeze riskd (zero speed applied) | 181 / 194 / 200 | 181 / 192.5 / 197 | 179 / 185 / 193 |
+
+What this shows: the reaction times under both loads fall inside the unloaded range. That is expected for the burner, because strict SCHED_FIFO priorities keep a
+prio-5 task from running ahead of any stack process; it tests isolation, not a competing real-time load. The flood does reach the stack (telemetryd shares the
+CPU and the file system with it), yet `tele_dropped` stayed 0 and no deadline was missed in 79 of 80 runs.
+What did not stay clean: 2 of 80 captures contain a fail-safe trip that the injected fault does not explain. Freeze safetyd + burner: a SAFETYD trip 8.2 s *before*
+the injection with 715 late motiond cycles and 239 ms maximum lateness. Kill actuatord + flood: a SAFETYD trip with a 103 ms heartbeat gap, 10 late cycles,
+75 ms maximum lateness, and one cycle whose execution took 90 ms (one deadline miss). Both are stalls of the whole emulated guest or of motiond itself; the
+cause is not proven. They are the same kind of event as the 4 of 430 in the unloaded run, so the load did not change the rate in a way 80 runs can show.
+Emulated timing only (QEMU TCG, guest clock not verified); this does not claim anything about real hardware.

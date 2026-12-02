@@ -7,7 +7,7 @@ IMG="${IMG:-$HOME/edgert-qnxvm}"
 BIN="$ROOT/qnx/build/qnx-x86_64"
 QNX_SDP="${QNX_SDP:-$HOME/qnx800}"
 
-BINS="rt_probe link_probe riskd ipc_test actuatord safetyd motiond sensor_replayd telemetryd opctl latch_test faultinj drive_sim"
+BINS="rt_probe link_probe riskd ipc_test actuatord safetyd motiond sensor_replayd telemetryd opctl latch_test faultinj drive_sim loadgen"
 for b in $BINS; do [[ -f "$BIN/$b" ]] || { echo "error: $BIN/$b missing; run scripts/build_qnx.sh"; exit 2; }; done
 [[ -d "$IMG" ]] || { echo "error: image dir $IMG not found (set IMG)"; exit 2; }
 [[ -n "${QNX_TARGET:-}" ]] || source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
@@ -24,6 +24,7 @@ SNIP="$IMG/local/snippets/data_files.custom"; mkdir -p "$(dirname "$SNIP")"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_capture.sh=$ROOT/scripts/qnx_capture.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_faultcase.sh=$ROOT/scripts/qnx_faultcase.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_resetcase.sh=$ROOT/scripts/qnx_resetcase.sh"
+  echo "[uid=0 gid=0 perms=755] home/root/qnx_combo.sh=$ROOT/scripts/qnx_combo.sh"
   for c in "$STAGE"/*.csv; do echo "[uid=0 gid=0 perms=644] home/root/$(basename "$c")=$c"; done
 } > "$SNIP"
 echo "snippet:"; cat "$SNIP"

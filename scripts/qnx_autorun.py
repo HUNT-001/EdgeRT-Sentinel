@@ -28,6 +28,13 @@ JOBS = {
 }
 FAULT_JOBS = [f"fault:{a}:{s}" for s in ("motiond", "safetyd", "actuatord", "riskd", "telemetryd") for a in ("kill", "freeze")] + \
              ["csv:sensor_stale.csv", "csv:dropout_recovery.csv", "csv:invalid_frame.csv", "csv:low_confidence.csv"]
+# item 6: four fault cases, each with a low-priority CPU burner and with telemetry overload (use with --repeat 10)
+STRESS_CASES = [("kill", "motiond"), ("freeze", "safetyd"), ("kill", "actuatord"), ("freeze", "riskd")]
+STRESS_JOBS = [f"stress:{a}:{s}:{v}" for a, s in STRESS_CASES for v in ("burn", "flood")]
+# item 7 (concurrent faults) and item 8 (recovery timing); qnx_combo.sh
+COMBO_JOBS = ["combo:riskd_motiond_delay", "combo:safetyd_actuatord_kill", "combo:safetyd_actuatord_freeze"]
+RECOVERY_JOBS = [f"combo:recover_{x}_freeze" for x in ("riskd", "motiond", "safetyd", "actuatord")]
+REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # item 9: run with and without --rearm
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
@@ -88,19 +95,24 @@ def main():
     ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
     ap.add_argument("--no-import", action="store_true")
     ap.add_argument("--kvm", action="store_true", help="require KVM: abort unless /dev/kvm is writable (mkqnximage then passes --enable-kvm itself); the QEMU command line is recorded for soak runs")
+    ap.add_argument("--rearm", action="store_true", help="combo/recovery jobs: start every process with --state-dir (REARM_PENDING after a restart, item 9)")
     ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
     a = ap.parse_args()
     jobs = []
     names = []
     for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
-        names += (FAULT_JOBS if j == "faults" else [j])
+        names += (FAULT_JOBS if j == "faults" else STRESS_JOBS if j == "stress" else COMBO_JOBS if j == "concurrent" else RECOVERY_JOBS if j == "recovery" else REARM_JOBS if j == "rearm" else [j])
     for j in names:
         if j.startswith("fault:"):
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
+        elif j.startswith("combo:"):
+            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("_rearm" if a.rearm else ""), f"{'REARM=1 ' if a.rearm else ''}sh ./qnx_combo.sh {c}", 120))
+        elif j.startswith("stress:"):
+            _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
-        else: sys.exit(f"unknown job {j!r}; use faults, approach, crash, wedge, soak, soakdisk or csv:<file>")
+        else: sys.exit(f"unknown job {j!r}; use faults, stress, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
     jobs = jobs * max(1, a.repeat)
     sdp = os.environ.get("QNX_SDP", str(Path.home() / "qnx800")); vm = os.environ.get("EDGERT_VM_DIR", str(Path.home() / "edgert-qnxvm"))
     if subprocess.run([sys.executable, "-c", "import edgert"], cwd=ROOT / "host", capture_output=True).returncode != 0 and not os.environ.get("PYTHONPATH"):

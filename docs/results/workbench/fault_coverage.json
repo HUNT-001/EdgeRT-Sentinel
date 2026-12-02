@@ -965,5 +965,521 @@
     "distinct_state_sequences": 1
    }
   }
+ },
+ "qnx_stress": {
+  "stamp": "20261203-041521",
+  "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+  "cases": {
+   "fault_kill_motiond_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 59.0,
+     "max": 70
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 50,
+     "median": 61.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 51,
+     "median": 61.0,
+     "max": 71
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 76363,
+     "median": 108291.0,
+     "max": 144565
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_kill_motiond_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 60.0,
+     "max": 70
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 62.0,
+     "max": 74
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 62.0,
+     "max": 75
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 44839,
+     "median": 71931.0,
+     "max": 105093
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_freeze_safetyd_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 37,
+     "median": 187.0,
+     "max": 216
+    },
+    "supervisor_lost_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 96,
+     "max": 110
+    },
+    "zero_speed_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 97,
+     "max": 110
+    },
+    "drive_zero_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 97,
+     "max": 110
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 2.5,
+     "max": 715
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 4562,
+     "median": 7063.0,
+     "max": 239351
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 2843,
+     "median": 5405.5,
+     "max": 10029
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 77029,
+     "median": 106076.5,
+     "max": 143980
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_safetyd_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 174,
+     "median": 186.5,
+     "max": 194
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 90,
+     "median": 97.0,
+     "max": 106
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 90,
+     "median": 97.0,
+     "max": 106
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 91,
+     "median": 97.0,
+     "max": 107
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 3.0,
+     "max": 8
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 2606,
+     "median": 7507.0,
+     "max": 13062
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3012,
+     "median": 5563.0,
+     "max": 7167
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 46544,
+     "median": 49555.5,
+     "max": 103997
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 108,
+     "median": 128.5,
+     "max": 183
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 83,
+     "median": 98.5,
+     "max": 108
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 83,
+     "median": 98.5,
+     "max": 108
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 2.0,
+     "max": 303
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 5614,
+     "median": 9935.5,
+     "max": 29369
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3177,
+     "median": 5370.0,
+     "max": 9293
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 75230,
+     "median": 77866.5,
+     "max": 145045
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 101,
+     "median": 186.5,
+     "max": 192
+    },
+    "watchdog_trip_ms": {
+     "n": 1,
+     "min": 90,
+     "median": 90,
+     "max": 90
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 76,
+     "median": 93.0,
+     "max": 105
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 76,
+     "median": 93.0,
+     "max": 105
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 3.0,
+     "max": 10
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 2203,
+     "median": 10523.0,
+     "max": 75051
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3252,
+     "median": 5879.5,
+     "max": 89951
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 44808,
+     "median": 49893.0,
+     "max": 103372
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 14,
+     "median": 31.5,
+     "max": 94
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 6127,
+     "median": 6138.5,
+     "max": 6328
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 181,
+     "median": 192.5,
+     "max": 197
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 181,
+     "median": 192.5,
+     "max": 197
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 3.0,
+     "max": 5
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 6279,
+     "median": 7586.0,
+     "max": 21542
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 11763,
+     "median": 12482.0,
+     "max": 14544
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 76250,
+     "median": 78283.0,
+     "max": 142076
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 17,
+     "median": 84.5,
+     "max": 93
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 6133,
+     "median": 6168.5,
+     "max": 6174
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 179,
+     "median": 185.0,
+     "max": 193
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 179,
+     "median": 185.0,
+     "max": 194
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 3.0,
+     "max": 7
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 5547,
+     "median": 9652.0,
+     "max": 19698
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 11844,
+     "median": 13574.0,
+     "max": 17115
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 46610,
+     "median": 51455.5,
+     "max": 102144
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   }
+  }
  }
 }

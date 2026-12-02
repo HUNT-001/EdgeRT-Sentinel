@@ -24,9 +24,13 @@ for f in fails:
         k = m.group(1); k = k.replace("fault:", "fault_").replace(":", "_") if k.startswith("fault:") else k[4:].rsplit(".", 1)[0] if k.startswith("csv:") else k
         failed[k] = failed.get(k, 0) + 1
 OUT = ROOT / "docs/results/repeats"; OUT.mkdir(parents=True, exist_ok=True)
-STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
+STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
 state_of = lambda e: (e["v2"] >> 20) & 15
-METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms")
+RECOVERY = ("latch_ms", "restart_ms", "reset_request_ms", "reset_accepted_ms", "left_stop_ms", "moving_ms", "normal_ms", "rearm_ms", "normal_after_reset_ms", "reset_call_ms",
+            "moved_before_reset", "max_applied_before_reset")   # item 8/9: recovery timing (ms after the injection unless stated)
+METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms") + RECOVERY
+isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
+EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
 SENSOR = {"sensor_stale": "Stale sensor data", "dropout_recovery": "Sensor dropout", "invalid_frame": "Invalid sensor frame", "low_confidence": "Low-confidence reading"}
 
 
@@ -35,18 +39,19 @@ def unexpected(cap):
     end by stopping safetyd before actuatord, which logs a SUPERVISOR_LOST with a gap of about 100-113 ms: only a gap > 150 ms counts there.
     Fault captures: SUPERVISOR_LOST is expected only for safetyd faults (after the injection) and is not evaluated for kill actuatord;
     a SAFETYD trip is expected only for motiond faults (after the injection)."""
-    name = cap["name"]; text = "\n".join(cap["stacklog"]); out = []
+    name = re.sub(r"_(burn|flood)$", "", cap["name"]); targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)); text = "\n".join(cap["stacklog"]); out = []
     inj = re.search(r"INJECT t_ms=(\d+)", text); t0 = int(inj.group(1)) if inj else None
     sup = [(int(a), int(b)) for a, b in re.findall(r"ACT SUPERVISOR_LOST t_ms=(\d+) gap_ms=(\d+)", text)]
     trip = [(int(a), int(b)) for a, b in re.findall(r"SAFETYD trip t_ms=(\d+) gap_ms=(\d+)", text)]
     late = re.search(r"MOTION summary .* late=(\d+) max_late_us=(\d+)", text)
+    sup = [(t, g) for t, g in sup if t0 is None or t - t0 < 5800]   # the script stops safetyd before actuatord at t0+6 s (graceful stop for the MOTION summary): shutdown noise, not a trip
     for t, g in sup:
         if t0 is None: bad = g > 150
-        elif name.endswith("_safetyd"): bad = t < t0
-        else: bad = not name.endswith("_actuatord") or t < t0
+        elif "safetyd" in targets: bad = t < t0
+        else: bad = "actuatord" not in targets or t < t0
         if bad: out.append(f"SUPERVISOR_LOST gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
     for t, g in trip:
-        if t0 is None or (not name.endswith("_motiond") or t < t0): out.append(f"SAFETYD trip gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
+        if t0 is None or not ("motiond" in targets or ("safetyd" in targets and name.endswith("_rearm"))) or t < t0: out.append(f"SAFETYD trip gap {g} ms at t_ms={t}" + (f" ({t - t0:+d} ms vs injection)" if t0 else ""))
     if out and late: out.append(f"motiond late cycles {late.group(1)}, max lateness {int(late.group(2)) / 1000:.1f} ms")
     return out
 
@@ -56,7 +61,11 @@ def one(cap):
     text = "\n".join(cap["stacklog"])
     row = {"case": name, "run": cap["run"], "problems": "; ".join(problems), "events": len(events), "unexpected_trip": " | ".join(unexpected(cap))}
     m = re.search(r"INJECT t_ms=(\d+) action=\w+ target=\w+ pid=\d+ rc=(\d+)", text)
-    if name.startswith("fault_"):
+    ms = re.search(r"MOTION summary cycles=(\d+) misses=(\d+) late=(\d+) max_late_us=(\d+) max_exec_us=(\d+) .*tele_dropped=(\d+) tele_failed=(\d+)", text)
+    if ms: row.update(cycles=int(ms.group(1)), misses=int(ms.group(2)), late=int(ms.group(3)), max_late_us=int(ms.group(4)), max_exec_us=int(ms.group(5)), tele_dropped=int(ms.group(6)), tele_failed=int(ms.group(7)))
+    li = re.findall(r"loadgen: stopped mode=\w+ iterations=(\d+)", text)
+    if li: row["load_iterations"] = sum(map(int, li))
+    if isfault(name):
         if not m or m.group(2) != "0":
             row["problems"] = (row["problems"] + "; no successful INJECT line").strip("; "); return row
         t0 = int(m.group(1)); post = [e for e in events if e["t_ms"] >= t0]
@@ -73,6 +82,23 @@ def one(cap):
                    supervisor_lost_ms=sup["t_ms"] - t0 if sup else "", zero_speed_ms=zero["t_ms"] - t0 if zero else "",
                    drive_zero_ms=dz - t0 if dz is not None else "", drive_deadman_ms=dd - t0 if dd is not None else "",
                    final_state=STATE.get(sc[-1]["v0"]) if sc else (STATE.get(state_of(cyc[-1])) if cyc else ""))
+        if name.startswith(("recover_", "rearm_")):
+            mk = {l: int(t) for t, l in re.findall(r"^MARK t_ms=(\d+) label=(\w+)", text, re.M)}
+            rr = mk.get("reset_request"); rs = next((k for k in mk if k.startswith("restart")), None); lat = next((e for e in sc if e["v0"] in (2, 3)), None)
+            acc = next((int(t) for t, r in re.findall(r"^SAFETYD reset t_ms=(\d+) result=(\d+)", text, re.M) if rr and int(t) >= rr and r == "0"), None)
+            row["latch_ms"] = lat["t_ms"] - t0 if lat else ""
+            row["restart_ms"] = mk[rs] - t0 if rs else ""
+            if rr is not None:
+                app = [e for e in events if e["ev"] == "actuator_applied"]
+                lo = mk[rs] if rs else t0
+                pre = [e["v0"] for e in app if lo <= e["t_ms"] < rr]
+                row["max_applied_before_reset"] = max(pre) if pre else 0; row["moved_before_reset"] = 1 if pre and max(pre) > 0 else 0
+                mv = next((e for e in app if e["t_ms"] >= rr and e["v0"] > 0), None); ls = next((e for e in sc if e["t_ms"] >= rr and e["v0"] == 1), None)
+                nm = next((e for e in sc if e["t_ms"] >= rr and e["v0"] == 0), None)
+                row.update(reset_request_ms=rr - t0, reset_accepted_ms=acc - t0 if acc is not None else "", left_stop_ms=ls["t_ms"] - t0 if ls else "",
+                           moving_ms=mv["t_ms"] - t0 if mv else "", normal_ms=nm["t_ms"] - t0 if nm else "",
+                           rearm_ms=mv["t_ms"] - rr if mv else "", normal_after_reset_ms=nm["t_ms"] - rr if nm else "",
+                           reset_call_ms=mk["reset_returned"] - rr if "reset_returned" in mk else "")
     else:
         sc = [e for e in events if e["ev"] == "state_change"]
         row["state_sequence"] = ">".join(f"{STATE.get(e['v0'])}({e['v1']})" for e in sc)
@@ -82,7 +108,7 @@ def one(cap):
 
 caps = [c for lg in logs for c in qnxcap.parse_console(lg.read_text(errors="replace"))]
 rows = [one(c) for c in caps]
-cols = ["case", "run", "inject_t_ms", *METRICS, "final_state", "state_sequence", "events", "problems", "unexpected_trip"]
+cols = ["case", "run", "inject_t_ms", *METRICS, "cycles", *EXTRA, "final_state", "state_sequence", "events", "problems", "unexpected_trip"]
 with open(OUT / f"faults_{stamp}.csv", "w", newline="") as f:
     w = csv.DictWriter(f, cols, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
 with gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst:
@@ -94,16 +120,21 @@ stats = {}
 for case in dict.fromkeys(r["case"] for r in rows):
     rs = [r for r in rows if r["case"] == case]; bad = sum(1 for r in rs if r["problems"])
     d = {"n": len(rs), "runs_with_problems": bad, "guest_failures": failed.get(case, 0), "unexpected_trips": sum(1 for r in rs if r.get("unexpected_trip"))}
-    if case.startswith("fault_"):
+    if isfault(case):
         for k in METRICS:
             v = sorted(int(r[k]) for r in rs if r.get(k, "") != "")
             if v: d[k] = {"n": len(v), "min": v[0], "median": statistics.median(v), "max": v[-1]}
+    for k in EXTRA:
+        v = sorted(int(r[k]) for r in rs if r.get(k, "") != "")
+        if v: d[k] = {"n": len(v), "min": v[0], "median": statistics.median(v), "max": v[-1]}
     d["final_states"] = {s: sum(1 for r in rs if r.get("final_state") == s) for s in sorted({r.get("final_state", "") for r in rs})}
-    if not case.startswith("fault_"):
+    if not isfault(case):
         d["distinct_state_sequences"] = len({r.get("state_sequence") for r in rs})
     stats[case] = d
     parts = [f"{case}: n={d['n']}"]
     for k in METRICS:
+        if k in d: parts.append(f"{k} n={d[k]['n']} min={d[k]['min']} median={d[k]['median']:g} max={d[k]['max']}")
+    for k in EXTRA:
         if k in d: parts.append(f"{k} n={d[k]['n']} min={d[k]['min']} median={d[k]['median']:g} max={d[k]['max']}")
     parts.append("final=" + ",".join(f"{s or 'none'}:{n}" for s, n in d["final_states"].items()))
     if "distinct_state_sequences" in d: parts.append(f"distinct_state_sequences={d['distinct_state_sequences']}")
@@ -118,6 +149,6 @@ for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}
 (OUT / f"faults_{stamp}_summary.txt").write_text("\n".join(lines) + "\n")
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():
-    j = json.loads(fc.read_text()); j["qnx_repeats"] = {"stamp": stamp, "source": f"docs/results/repeats/faults_{stamp}_summary.txt", "cases": stats}
+    j = json.loads(fc.read_text()); j[("qnx_stress" if any(c.endswith(("_burn", "_flood")) for c in stats) else "qnx_rearm" if any(c.endswith("_rearm") for c in stats) else "qnx_recovery" if any(c.startswith(("recover_", "rearm_")) for c in stats) else "qnx_concurrent" if any(c.startswith("fault_combo_") for c in stats) else "qnx_repeats")] = {"stamp": stamp, "source": f"docs/results/repeats/faults_{stamp}_summary.txt", "cases": stats}
     fc.write_text(json.dumps(j, indent=1))
 print("\n".join(lines))

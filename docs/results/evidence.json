@@ -13,7 +13,7 @@
     {
      "label": "IPC round trip riskd, approach_stop, p50",
      "value": "82.4",
-     "unit": "µs",
+     "unit": "\u00b5s",
      "source": "docs/results/runtime/ipc_test_qemu.txt",
      "match": "approach_stop.csv      frames=401 mismatches=0 io_errors=0 negative_fail=0  rtt_us p50=82.4",
      "run": "ipc_test, riskd --prio 50",
@@ -25,7 +25,7 @@
     {
      "label": "IPC round trip, approach_stop, p99 / max",
      "value": "193.2 / 882.2",
-     "unit": "µs",
+     "unit": "\u00b5s",
      "source": "docs/results/runtime/ipc_test_qemu.txt",
      "match": "p99=193.2 max=882.2",
      "run": "ipc_test",
@@ -50,7 +50,7 @@
      "label": "Control loop deadline misses",
      "value": "0 of 529 cycles",
      "unit": "",
-     "detail": "late=0; max lateness 2794 µs; max execution 4320 µs (QEMU).",
+     "detail": "late=0; max lateness 2794 \u00b5s; max execution 4320 \u00b5s (QEMU).",
      "source": "docs/results/runtime/stack_qemu.txt",
      "match": "MOTION summary cycles=529 misses=0 late=0 max_late_us=2794 max_exec_us=4320",
      "run": "stack_run.sh RT=1 (safetyd 60, actuatord 55, riskd 50, motiond 50)",
@@ -89,8 +89,8 @@
     {
      "label": "50 Hz RT jitter probe, |jitter| p99",
      "value": "1469",
-     "unit": "µs",
-     "detail": "p50 256 µs, max 1968 µs, 0 overruns, 3000 cycles, SCHED_FIFO.",
+     "unit": "\u00b5s",
+     "detail": "p50 256 \u00b5s, max 1968 \u00b5s, 0 overruns, 3000 cycles, SCHED_FIFO.",
      "source": "docs/results/gate1/qemu/rt_probe.txt",
      "match": "p99=1469us max=1968us overruns=0",
      "prov": [
@@ -112,7 +112,7 @@
     {
      "label": "Full stack, approach_stop: cycles / deadline misses / max release lateness",
      "value": "526 / 0 / 1942",
-     "unit": "count / count / µs",
+     "unit": "count / count / \u00b5s",
      "source": "docs/results/runtime/qnx_approach_rt_20261119-173428_stack.txt",
      "match": "MOTION summary cycles=526 misses=0 late=0 max_late_us=1942 max_exec_us=4710",
      "run": "qnx_capture.sh approach_stop.csv, RT=1",
@@ -182,7 +182,7 @@
     {
      "label": "10-minute soak, logs in RAM: cycles / deadline misses / max release lateness",
      "value": "30127 / 0 / 3382",
-     "unit": "count / count / µs",
+     "unit": "count / count / \u00b5s",
      "source": "docs/results/runtime/qnx_soak_ram_20261122-110210_stack.txt",
      "match": "MOTION summary cycles=30127 misses=0 late=0 max_late_us=3382 max_exec_us=3572",
      "run": "qnx_autorun.py soak (LOGDIR=/dev/shmem/edgert). Single run. The safe stop at the end is the expected sensor-silent stop.",
@@ -224,10 +224,10 @@
     {
      "label": "10-minute soak, logs on the QEMU disk: late cycles / max release lateness",
      "value": "4099 / 149504",
-     "unit": "count / µs",
+     "unit": "count / \u00b5s",
      "source": "docs/results/runtime/qnx_soak1_20261122-104444_stack.txt",
      "match": "MOTION summary cycles=30120 misses=0 late=4099 max_late_us=149504",
-     "run": "same run; execution time was only 3388 µs, so the process was not scheduled, not slow",
+     "run": "same run; execution time was only 3388 \u00b5s, so the process was not scheduled, not slow",
      "date": "2026-11-22",
      "prov": [
       "QNX 8.0.0 (QEMU x86_64)",
@@ -350,10 +350,10 @@
     {
      "label": "10-minute soak #2, logs in RAM, new binaries (TimedCaller + supervisor): cycles / deadline misses / late cycles / max release lateness",
      "value": "30076 / 0 / 3 / 8793",
-     "unit": "count / count / count / µs",
+     "unit": "count / count / count / \u00b5s",
      "source": "docs/results/runtime/qnx_soak_ram_20261201-125158_stack.txt",
      "match": "MOTION summary cycles=30076 misses=0 late=3 max_late_us=8793 max_exec_us=7894",
-     "run": "qnx_autorun.py soak (LOGDIR=/dev/shmem/edgert). Second RAM soak, run 2026-12-01 with the supervisor/TimedCaller runtime; the first (2026-11-22) had late=0 and max 3382 µs on the older runtime, so max lateness varies run to run. The safe stop at the end is the expected sensor-silent stop; the SUPERVISOR_LOST after it comes from the end-of-run shutdown.",
+     "run": "qnx_autorun.py soak (LOGDIR=/dev/shmem/edgert). Second RAM soak, run 2026-12-01 with the supervisor/TimedCaller runtime; the first (2026-11-22) had late=0 and max 3382 \u00b5s on the older runtime, so max lateness varies run to run. The safe stop at the end is the expected sensor-silent stop; the SUPERVISOR_LOST after it comes from the end-of-run shutdown.",
      "date": "2026-12-01",
      "prov": [
       "QNX 8.0.0 (QEMU x86_64)",
@@ -434,7 +434,7 @@
     {
      "label": "Control loop max execution time, approach run with drive_sim (cited in docs/contracts.md)",
      "value": "12080",
-     "unit": "µs",
+     "unit": "\u00b5s",
      "source": "docs/results/runtime/qnx_approach_rt_20261201-170455_stack.txt",
      "match": "MOTION summary cycles=476 misses=0 late=0 max_late_us=2348 max_exec_us=12080",
      "run": "qnx_autorun.py approach. Single run, QEMU. The 20 ms cycle budget was not exceeded (misses=0).",
@@ -448,7 +448,7 @@
     {
      "label": "Control loop max execution time, 10-minute RAM soak #2 (cited in docs/contracts.md)",
      "value": "7894",
-     "unit": "µs",
+     "unit": "\u00b5s",
      "source": "docs/results/runtime/qnx_soak_ram_20261201-125158_stack.txt",
      "match": "MOTION summary cycles=30076 misses=0 late=3 max_late_us=8793 max_exec_us=7894",
      "run": "qnx_autorun.py soak. Single run, QEMU.",
@@ -850,6 +850,636 @@
       "SCHED_FIFO (RT=1)",
       "fault injection, 2026-12-02"
      ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_burn: watchdog_trip_ms over 10 runs (min / median / max)",
+     "value": "48 / 59 / 70",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=48 median=59 max=70",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_burn: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "50 / 61 / 71",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=10 min=50 median=61 max=71",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_burn: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "51 / 61 / 71",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=51 median=61 max=71",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_flood: watchdog_trip_ms over 10 runs (min / median / max)",
+     "value": "46 / 60 / 70",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=46 median=60 max=70",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_flood: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "49 / 62 / 74",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=10 min=49 median=62 max=74",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_flood: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "49 / 62 / 75",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=49 median=62 max=75",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: supervisor_lost_ms over 9 runs (min / median / max)",
+     "value": "87 / 96 / 110",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "supervisor_lost_ms n=9 min=87 median=96 max=110",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: zero_speed_ms over 9 runs (min / median / max)",
+     "value": "87 / 97 / 110",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=9 min=87 median=97 max=110",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: drive_zero_ms over 9 runs (min / median / max)",
+     "value": "87 / 97 / 110",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=9 min=87 median=97 max=110",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: max_late_us over 10 runs (min / median / max)",
+     "value": "4562 / 7063 / 239351",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=4562 median=7063 max=239351",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_burn: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: supervisor_lost_ms over 10 runs (min / median / max)",
+     "value": "90 / 97 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "supervisor_lost_ms n=10 min=90 median=97 max=106",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "90 / 97 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=10 min=90 median=97 max=106",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "91 / 97 / 107",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=91 median=97 max=107",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: max_late_us over 10 runs (min / median / max)",
+     "value": "2606 / 7507 / 13062",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=2606 median=7507 max=13062",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_safetyd_flood: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_burn: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "83 / 98.5 / 108",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=83 median=98.5 max=108",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_burn: max_late_us over 10 runs (min / median / max)",
+     "value": "5614 / 9935.5 / 29369",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=5614 median=9935.5 max=29369",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_burn: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_burn: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_flood: watchdog_trip_ms over 1 runs (min / median / max)",
+     "value": "90 / 90 / 90",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "watchdog_trip_ms n=1 min=90 median=90 max=90",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_flood: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "76 / 93 / 105",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=76 median=93 max=105",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_flood: max_late_us over 10 runs (min / median / max)",
+     "value": "2203 / 10523 / 75051",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=2203 median=10523 max=75051",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_flood: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 1",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=1",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_actuatord_flood: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: supervisor_lost_ms over 10 runs (min / median / max)",
+     "value": "6127 / 6138.5 / 6328",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "supervisor_lost_ms n=10 min=6127 median=6138.5 max=6328",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "181 / 192.5 / 197",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=10 min=181 median=192.5 max=197",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "181 / 192.5 / 197",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=181 median=192.5 max=197",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: max_late_us over 10 runs (min / median / max)",
+     "value": "6279 / 7586 / 21542",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=6279 median=7586 max=21542",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_burn: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: supervisor_lost_ms over 10 runs (min / median / max)",
+     "value": "6133 / 6168.5 / 6174",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "supervisor_lost_ms n=10 min=6133 median=6168.5 max=6174",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: zero_speed_ms over 10 runs (min / median / max)",
+     "value": "179 / 185 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "zero_speed_ms n=10 min=179 median=185 max=193",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: drive_zero_ms over 10 runs (min / median / max)",
+     "value": "179 / 185 / 194",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "drive_zero_ms n=10 min=179 median=185 max=194",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: max_late_us over 10 runs (min / median / max)",
+     "value": "5547 / 9652 / 19698",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "max_late_us n=10 min=5547 median=9652 max=19698",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: misses over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "misses n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_freeze_riskd_flood: tele_dropped over 10 runs (min / median / max)",
+     "value": "0 / 0 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "tele_dropped n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6): 4 fault cases x {CPU burner at prio 5, telemetry flood at prio 19}, one boot. Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_burn: load_iterations over 10 runs (min / median / max)",
+     "value": "76363 / 108291 / 144565",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "load_iterations n=10 min=76363 median=108291 max=144565",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). The load generators ran for the whole observed window (iteration counts printed by loadgen on exit). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX fault_kill_motiond_flood: load_iterations over 10 runs (min / median / max)",
+     "value": "44839 / 71931 / 105093",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "load_iterations n=10 min=44839 median=71931 max=105093",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). The load generators ran for the whole observed window (iteration counts printed by loadgen on exit). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX stress variants: complete captures (4 fault cases x 2 load variants x 10 runs), jobs lost to a guest hang or kernel shutdown = 0",
+     "value": "80",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "80 complete captures, 0 jobs lost to a guest hang or kernel shutdown",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX stress variants: captures with a fail-safe trip the injected fault does not explain (kill actuatord + flood, freeze safetyd + burner)",
+     "value": "2 of 80",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "unexpected safety trips: 2 of 80 captures",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX freeze safetyd + CPU burner: worst motiond lateness in the run with the unexplained trip (715 late cycles)",
+     "value": "239.4",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "motiond late cycles 715, max lateness 239.4 ms",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX kill actuatord + telemetry flood: worst motiond lateness in the run with the unexplained trip",
+     "value": "75.1",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+     "match": "motiond late cycles 10, max lateness 75.1 ms",
+     "run": "qnx_autorun.py stress --repeat 10 (item 6). Emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "fault injection, repeated runs, 2026-12-03"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
@@ -957,7 +1587,7 @@
     {
      "label": "Kernel latency (csynth)",
      "value": "113 to 368",
-     "unit": "cycles (0.904 to 2.944 µs at the estimated clock)",
+     "unit": "cycles (0.904 to 2.944 \u00b5s at the estimated clock)",
      "source": "accelerator/reports/risk_kernel_csynth.rpt",
      "match": "|      113|      368|  0.904 us|  2.944 us|",
      "run": "csynth",
@@ -965,7 +1595,7 @@
     },
     {
      "label": "Co-simulation latency / interval (min/avg/max)",
-     "value": "117/118/158 · 139/154/188",
+     "value": "117/118/158 \u00b7 139/154/188",
      "unit": "cycles",
      "detail": "xsim, Verilog, status Pass.",
      "source": "accelerator/reports/risk_kernel_cosim.rpt",
