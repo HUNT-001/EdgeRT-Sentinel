@@ -148,3 +148,25 @@ the output to 0. That deadman is `drive_sim`, a software model; on real hardware
 one capture had a fail-safe trip 9.2 s before the injection (a SUPERVISOR_LOST with a 173 ms gap, the same guest-stall pattern as in the stress runs), so the output was
 already 0 when the faults arrived. The other unexplained trip of this batch (recover_riskd_freeze, a 65 ms heartbeat gap) is counted in the recovery table.
 Emulated timing; no real-hardware claim.
+
+## Recovery timing (item 8, QNX under QEMU, 2026-12-03)
+Four transient faults, 10 runs each (`qnx_autorun.py recovery --repeat 10`, `scripts/qnx_combo.sh recover_<svc>_freeze`): the process is SIGSTOPped at t0 and resumed
+(SIGCONT) 1 s later; the operator reset (`opctl reset`, stamped with `faultinj mark`) is requested at about t0 + 2.2 s. Every run ended in NORMAL (40 of 40), and in no run did the
+output become non-zero between the latch and the reset request (`moved_before_reset` = 0 in all four cases). Times in ms after t0, min / median / max, from the target's
+CLOCK_MONOTONIC (QEMU guest). Source: `docs/results/repeats/faults_20261203-045716_summary.txt`.
+
+| Frozen process | output 0 at the drive | latch (first SAFE STOP state change seen) | reset accepted by safetyd | first non-zero output after the reset request | NORMAL after the reset request |
+|---|---|---|---|---|---|
+| riskd | 181 / 193.5 / 199 | 182 / 195 / 199 | 2257 / 2275.5 / 2426 | 66 / 77 / 87 | 567 / 577.5 / 589 |
+| motiond | 49 / 60 / 70 | 1104 / 1117.5 / 1130 (*) | 2258 / 2277 / 2320 | 60 / 76.5 / 84 | 561 / 578 / 585 |
+| safetyd | 86 / 99.5 / 117 | 115 / 136.5 / 140 | 2250 / 2278 / 2298 | 64 / 69.5 / 86 | 564 / 571 / 587 |
+| actuatord | 84 / 101 / 110 (drive_sim deadman) | 103 / 124 / 132 | 2251 / 2282.5 / 2309 | 72 / 78 / 81 | 572 / 579 / 583 |
+
+(*) a frozen motiond cannot report its own state: the stop at the drive is by the safetyd watchdog at 49-70 ms; motiond's state change is only seen after it resumes.
+The `opctl reset` call itself returned after 112-127 ms. Time-to-re-arm is therefore about 0.07-0.09 s from the operator's request to the first non-zero output (DEGRADED, ramping
+10 mm/s per cycle) and about 0.57-0.59 s to NORMAL (25 reset-hold cycles, then 25 healthy cycles; `docs/contracts.md`). The dominant term is the operator: the reset is
+refused while the cause persists, and nothing resumes by itself.
+One capture of the riskd case shows a 65 ms heartbeat gap 1.2 s after t0 (a fail-safe watchdog trip while riskd was being resumed); with the run it is counted in the
+"2 of 70 unexplained trips" of the same boot.
+Restarting a killed server is deliberately not measured here: the running clients (name_open once at start) have no reconnect logic, so a lone restarted server is never used again
+(an actuatord restart leaves motiond with a dead connection and an ACTUATOR_TIMEOUT stop). That limitation is what item 9 works around for the restart of all latch holders.
