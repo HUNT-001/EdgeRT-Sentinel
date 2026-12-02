@@ -368,68 +368,68 @@
  ],
  "qnx": {
   "Kill motiond": {
-   "text": "watchdog trip 60 ms after the fault; zero speed applied after 63 ms; drive_sim (software model of a deadman) output 0 after 63 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_motiond_20261202-015802_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_motiond_20261202-015802.jsonl",
+   "text": "watchdog trip 58 ms after the fault; zero speed applied after 61 ms; drive_sim (software model of a deadman) output 0 after 62 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_motiond_20261202-190700_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_motiond_20261202-190700.jsonl",
    "observed": {
     "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
     "detect_ms": null,
-    "watchdog_trip_ms": 60,
+    "watchdog_trip_ms": 58,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 63,
+    "zero_speed_applied_ms": 61,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 63,
+    "drive_zero_ms": 62,
     "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 2
    }
   },
   "Kill safetyd": {
-   "text": "actuatord latched on supervisor loss 93 ms after the fault; controller left NORMAL after 142 ms; zero speed applied after 93 ms; drive_sim (software model of a deadman) output 0 after 94 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261202-015842_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_safetyd_20261202-015842.jsonl",
+   "text": "actuatord latched on supervisor loss 110 ms after the fault; controller left NORMAL after 159 ms; zero speed applied after 110 ms; drive_sim (software model of a deadman) output 0 after 110 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261202-190740_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_safetyd_20261202-190740.jsonl",
    "observed": {
     "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
-    "detect_ms": 142,
+    "detect_ms": 159,
     "watchdog_trip_ms": null,
-    "supervisor_lost_ms": 93,
-    "zero_speed_applied_ms": 93,
+    "supervisor_lost_ms": 110,
+    "zero_speed_applied_ms": 110,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 94,
+    "drive_zero_ms": 110,
     "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Kill actuatord": {
-   "text": "controller left NORMAL after 144 ms; drive_sim (software model of a deadman) output 0 after 89 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261202-015922_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261202-015922.jsonl",
+   "text": "controller left NORMAL after 142 ms; drive_sim (software model of a deadman) output 0 after 78 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261202-190820_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261202-190820.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 144,
+    "detect_ms": 142,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 89,
-    "drive_deadman_ms": 89,
+    "drive_zero_ms": 78,
+    "drive_deadman_ms": 78,
     "events_after_5s": 20,
     "events_after_fault": 121
    }
   },
   "Kill riskd": {
-   "text": "controller left NORMAL after 25 ms; zero speed applied after 185 ms; drive_sim (software model of a deadman) output 0 after 186 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_riskd_20261202-020002_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_riskd_20261202-020002.jsonl",
+   "text": "controller left NORMAL after 25 ms; zero speed applied after 186 ms; drive_sim (software model of a deadman) output 0 after 187 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_riskd_20261202-190900_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_riskd_20261202-190900.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
     "detect_ms": 25,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 185,
+    "zero_speed_applied_ms": 186,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 186,
+    "drive_zero_ms": 187,
     "drive_deadman_ms": null,
     "events_after_5s": 63,
     "events_after_fault": 367
@@ -437,8 +437,8 @@
   },
   "Kill telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261202-020043_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261202-020043.jsonl",
+   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261202-190941_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261202-190941.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,
@@ -453,77 +453,77 @@
    }
   },
   "Freeze motiond": {
-   "text": "watchdog trip 64 ms after the fault; zero speed applied after 66 ms; drive_sim (software model of a deadman) output 0 after 66 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261202-015822_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_motiond_20261202-015822.jsonl",
+   "text": "watchdog trip 67 ms after the fault; zero speed applied after 68 ms; drive_sim (software model of a deadman) output 0 after 68 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261202-190720_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_motiond_20261202-190720.jsonl",
    "observed": {
     "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
     "detect_ms": null,
-    "watchdog_trip_ms": 64,
+    "watchdog_trip_ms": 67,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 66,
+    "zero_speed_applied_ms": 68,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 66,
+    "drive_zero_ms": 68,
     "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 2
    }
   },
   "Freeze safetyd": {
-   "text": "actuatord latched on supervisor loss 85 ms after the fault; controller left NORMAL after 134 ms; zero speed applied after 85 ms; drive_sim (software model of a deadman) output 0 after 85 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261202-015902_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_safetyd_20261202-015902.jsonl",
+   "text": "actuatord latched on supervisor loss 96 ms after the fault; controller left NORMAL after 165 ms; zero speed applied after 96 ms; drive_sim (software model of a deadman) output 0 after 96 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261202-190800_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_safetyd_20261202-190800.jsonl",
    "observed": {
     "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
-    "detect_ms": 134,
+    "detect_ms": 165,
     "watchdog_trip_ms": null,
-    "supervisor_lost_ms": 85,
-    "zero_speed_applied_ms": 85,
+    "supervisor_lost_ms": 96,
+    "zero_speed_applied_ms": 96,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 85,
+    "drive_zero_ms": 96,
     "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Freeze actuatord": {
-   "text": "controller left NORMAL after 131 ms; drive_sim (software model of a deadman) output 0 after 108 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261202-015942_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261202-015942.jsonl",
+   "text": "controller left NORMAL after 146 ms; drive_sim (software model of a deadman) output 0 after 106 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261202-190840_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261202-190840.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 131,
+    "detect_ms": 146,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 108,
-    "drive_deadman_ms": 108,
-    "events_after_5s": 22,
-    "events_after_fault": 123
+    "drive_zero_ms": 106,
+    "drive_deadman_ms": 106,
+    "events_after_5s": 20,
+    "events_after_fault": 121
    }
   },
   "Freeze riskd": {
-   "text": "controller left NORMAL after 32 ms; zero speed applied after 192 ms; drive_sim (software model of a deadman) output 0 after 193 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261202-020023_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_riskd_20261202-020023.jsonl",
+   "text": "controller left NORMAL after 29 ms; zero speed applied after 189 ms; drive_sim (software model of a deadman) output 0 after 190 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261202-190921_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_riskd_20261202-190921.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 32,
+    "detect_ms": 29,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 192,
+    "zero_speed_applied_ms": 189,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 193,
+    "drive_zero_ms": 190,
     "drive_deadman_ms": null,
-    "events_after_5s": 61,
-    "events_after_fault": 365
+    "events_after_5s": 63,
+    "events_after_fault": 367
    }
   },
   "Freeze telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261202-020104_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261202-020104.jsonl",
+   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261202-191002_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261202-191002.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,
@@ -539,27 +539,27 @@
   },
   "Stale sensor data": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_sensor_stale_20261202-020125.jsonl",
-   "recording": "docs/results/recordings/qnx_sensor_stale_20261202-020125.jsonl",
+   "source": "docs/results/recordings/qnx_sensor_stale_20261202-191023.jsonl",
+   "recording": "docs/results/recordings/qnx_sensor_stale_20261202-191023.jsonl",
    "observed": {
     "state_changes": [
      [
-      209924,
+      210847,
       "DEGRADED",
       "none"
      ],
      [
-      210398,
+      211321,
       "NORMAL",
       "none"
      ],
      [
-      211418,
+      212340,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      211598,
+      212523,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -569,27 +569,27 @@
   },
   "Sensor dropout": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_dropout_recovery_20261202-020136.jsonl",
-   "recording": "docs/results/recordings/qnx_dropout_recovery_20261202-020136.jsonl",
+   "source": "docs/results/recordings/qnx_dropout_recovery_20261202-191034.jsonl",
+   "recording": "docs/results/recordings/qnx_dropout_recovery_20261202-191034.jsonl",
    "observed": {
     "state_changes": [
      [
-      221149,
+      222172,
       "DEGRADED",
       "none"
      ],
      [
-      221624,
+      222645,
       "NORMAL",
       "none"
      ],
      [
-      222226,
+      223246,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      222406,
+      223426,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -599,37 +599,37 @@
   },
   "Invalid sensor frame": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_invalid_frame_20261202-020147.jsonl",
-   "recording": "docs/results/recordings/qnx_invalid_frame_20261202-020147.jsonl",
+   "source": "docs/results/recordings/qnx_invalid_frame_20261202-191046.jsonl",
+   "recording": "docs/results/recordings/qnx_invalid_frame_20261202-191046.jsonl",
    "observed": {
     "state_changes": [
      [
-      232337,
+      233401,
       "DEGRADED",
       "none"
      ],
      [
-      232812,
+      233877,
       "NORMAL",
       "none"
      ],
      [
-      233129,
+      234197,
       "DEGRADED",
       "low confidence"
      ],
      [
-      233711,
+      234777,
       "NORMAL",
       "none"
      ],
      [
-      234431,
+      235498,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      234612,
+      235677,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -639,27 +639,27 @@
   },
   "Low-confidence reading": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > SAFE STOP(low confidence); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_low_confidence_20261202-020157.jsonl",
-   "recording": "docs/results/recordings/qnx_low_confidence_20261202-020157.jsonl",
+   "source": "docs/results/recordings/qnx_low_confidence_20261202-191055.jsonl",
+   "recording": "docs/results/recordings/qnx_low_confidence_20261202-191055.jsonl",
    "observed": {
     "state_changes": [
      [
-      241544,
+      242614,
       "DEGRADED",
       "none"
      ],
      [
-      242020,
+      243087,
       "NORMAL",
       "none"
      ],
      [
-      243039,
+      244105,
       "DEGRADED",
       "low confidence"
      ],
      [
-      243218,
+      244286,
       "SAFE STOP",
       "low confidence"
      ]

@@ -3103,21 +3103,21 @@
     },
     {
      "label": "Control checks",
-     "value": "267",
+     "value": "292",
      "unit": "checks passed",
-     "source": "docs/results/host/run_tests_2026-12-02_tierA.txt",
-     "match": "CONTROL TEST: PASS (267 checks)",
+     "source": "docs/results/host/run_tests_2026-12-03_tierB.txt",
+     "match": "CONTROL TEST: PASS (292 checks)",
      "run": "run_tests.sh",
-     "date": "2026-12-02"
+     "date": "2026-12-03"
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "72",
+     "value": "74",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_2026-12-02_tierA.txt",
-     "match": "72 passed in",
+     "source": "docs/results/host/run_tests_2026-12-03_tierB.txt",
+     "match": "74 passed in",
      "run": "run_tests.sh (pytest)",
-     "date": "2026-12-02",
+     "date": "2026-12-03",
      "detail": "The earlier 19 are the golden-model property tests."
     },
     {
