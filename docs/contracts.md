@@ -16,6 +16,9 @@ Paths: `qnx/runtime/src/<name>.cpp` unless noted; `control.h` = `qnx/common/incl
 | **safetyd** (independent watchdog) | PULSE_HEARTBEAT (cycle counter) from motiond; OperatorCommand RESET forwarded by motiond | Heartbeat gap <= 60 ms, counter must advance, first beat within 500 ms (`control.h:111-112`, `SafetyMonitor::heartbeat/evaluate`) | Not separately measured | PULSE_SUPERVISOR to actuatord every >= 20 ms (`safetyd.cpp:52`); SAFE_STOP SafetyCommand on trip (`safetyd.cpp:100`) | Trip: latch SAFE_STOP, reason HEARTBEAT_LOST (6), `SAFETYD trip` (`safetyd.cpp:104`). Reset accepted only while the heartbeat is fresh (`safetyd.cpp:68`) |
 | **telemetryd** (not safety-related) | TelemetryEvent per sender via 256-entry rings and a 5 ms timed call (`tele_tx.h:50`, `:65`) | none | Not measured | JSON line per event; gap events from per-source sequence numbers (`telemetryd.cpp:63`) | Dead/frozen: senders never block; events counted as `tele_dropped` / `tele_failed` (`motiond.cpp:310`). No control effect: `qnx_fault_kill_telemetryd_20261201-124938_stack.txt` shows no trip. Counted: `tele_failed=122` in `qnx_fault_kill_telemetryd_20261202-015202_stack.txt` |
 
+Before the first sensor frame motiond only sends heartbeats, no risk call and no actuator command (`motiond.cpp:188-191`).
+The actuatord command timeout is not a latch: the next ControlCommand is applied again (`actuatord.cpp:98-101`).
+
 Not in the "five", listed for completeness: `sensor_replayd` (harness source: replays a scenario CSV into motiond) and
 `drive_sim` (software model of a hardware deadman: output 0 unless refreshed within 100 ms, `control.h:190`,
 `drive_sim.cpp`; QNX: `qnx_fault_kill_actuatord_20261201-170511_stack.txt`, `qnx_fault_freeze_actuatord_20261201-170533_stack.txt`).
@@ -32,27 +35,60 @@ Per cycle the order of evaluation is: (1) external stop, (2) latched handling or
 | DEGRADED/NORMAL | SAFE_STOP | 10 consecutive unhealthy cycles (200 ms); reason SENSOR_STALE if age too high or risk core reported stale, else RISK_INVALID | `control.h:62-66` |
 | NORMAL/DEGRADED | SAFE_STOP | healthy input and risk level CRITICAL for 5 consecutive cycles (100 ms); reason CRITICAL_RISK | `control.h:72` |
 | DEGRADED | NORMAL | healthy for 25 consecutive cycles (500 ms) | `control.h:74` |
-| SAFE_STOP | DEGRADED | `reset_request` and no `external_stop` and healthy and risk level not CRITICAL | `control.h:54-58` |
+| SAFE_STOP | DEGRADED | `reset_request` and no `external_stop` and healthy and risk level not CRITICAL (this cycle only) | `control.h:54-58` |
+
+While `reset_request` is set motiond forces `external_stop` to false (`motiond.cpp:228-229`), so in the running system the
+"no `external_stop`" guard does not block a reset that safetyd has already accepted. The next actuator reply or call
+failure sets the override again.
 
 Speed target (`control.h:80-88`): NORMAL = min(1000, max_safe_speed); DEGRADED = min(250, max_safe_speed if valid);
 SAFE_STOP = 0. Reductions apply immediately, increases are limited to +10 mm/s per cycle.
 
-### Fault priority (highest first)
+### Fault precedence
 
-| Priority | Source | Reason | Who latches | Path |
+There is no numeric priority between causes. Two rules decide which reason is reported:
+- External stops are applied before the Controller's own checks in a cycle (`control.h:49` precedes `:54`).
+- The first latch keeps its reason: neither the Controller (`control.h:49`) nor actuatord (`actuatord.cpp:113`, `:141`)
+  overwrites a latched reason.
+
+| Class | Source | Reason | Who latches | Path |
 |---|---|---|---|---|
-| 1 | safetyd supervisor lost (safetyd dead/frozen) | SUPERVISOR_LOST (9) | actuatord itself, then motiond follows via the ack override | `actuatord.cpp:141`; `qnx_fault_kill_safetyd_20261201-124736_stack.txt` (`ACT SUPERVISOR_LOST t_ms=93062 gap_ms=109`) |
-| 2 | motiond heartbeat lost / frozen counter | HEARTBEAT_LOST (6) | safetyd -> actuatord | `safetyd.cpp:100`; `qnx_fault_kill_motiond_20261201-124657_stack.txt` |
-| 3 | actuatord not answering 5 cycles | ACTUATOR_TIMEOUT (7) | motiond (`override_stop`) | `motiond.cpp:273`; `qnx_fault_kill_actuatord_20261201-124817_stack.txt` |
-| 4 | stale/missing sensor input | SENSOR_STALE (1) | motiond Controller | `control.h:64` |
-| 5 | invalid risk response | RISK_INVALID (3) | motiond Controller | `control.h:64` |
-| 6 | sustained CRITICAL risk | CRITICAL_RISK (5) | motiond Controller | `control.h:72` |
+| external | safetyd supervisor lost (safetyd dead/frozen) | SUPERVISOR_LOST (9) | actuatord itself, then motiond follows via the ack override | `actuatord.cpp:141`; `qnx_fault_kill_safetyd_20261201-124736_stack.txt` (`ACT SUPERVISOR_LOST t_ms=93062 gap_ms=109`) |
+| external | motiond heartbeat lost / frozen counter | HEARTBEAT_LOST (6) | safetyd -> actuatord | `safetyd.cpp:100`; `qnx_fault_kill_motiond_20261201-124657_stack.txt` |
+| external | actuatord not answering 5 cycles | ACTUATOR_TIMEOUT (7) | motiond (`override_stop`) | `motiond.cpp:273`; `qnx_fault_kill_actuatord_20261201-124817_stack.txt` |
+| controller | stale/missing sensor input | SENSOR_STALE (1) | motiond Controller | `control.h:64` |
+| controller | invalid or low-confidence risk response, or riskd not answering | RISK_INVALID (3) | motiond Controller | `control.h:64` |
+| controller | sustained CRITICAL risk | CRITICAL_RISK (5) | motiond Controller | `control.h:72` |
 
-Priorities 1-3 are external stops (they arrive as `external_stop` and win over the Controller's own checks because
-they are evaluated first, `control.h:49`). Priorities 4-6 are decided inside the Controller; 4 and 5 share the
-unhealthy counter, 6 is only evaluated while the input is healthy. Reasons `RISK_STALE` (2), `DEADLINE_MISS` (4) and
-`COMMAND_INVALID` (8) exist in the enum (`edgert_protocol.h:43-54`) but nothing in the runtime emits them. A control-loop
-deadline miss is counted and logged (`motiond.cpp:306`), it does not stop the vehicle.
+SENSOR_STALE and RISK_INVALID share the unhealthy counter; the reason latched is that of the 10th cycle. CRITICAL_RISK is
+only evaluated while the input is healthy. Reasons `RISK_STALE` (2), `DEADLINE_MISS` (4) and `COMMAND_INVALID` (8) exist
+in the enum (`edgert_protocol.h:44-55`) but nothing in the runtime emits them. A control-loop deadline miss is counted and
+logged (`motiond.cpp:306`), it does not stop the vehicle.
+
+### Actuator latch (actuatord)
+
+Independent of the Controller state. Starts unlatched with applied speed 0.
+
+| From | To | Guard | Code |
+|---|---|---|---|
+| unlatched | latched | SafetyCommand with state SAFE_STOP; reason copied from the command | `actuatord.cpp:113-117` |
+| unlatched | latched | no advancing supervisor pulse for > 100 ms, or none within 2000 ms of start; reason SUPERVISOR_LOST | `actuatord.cpp:141-150`, `control.h:157-176` |
+| latched | latched | SafetyCommand DEGRADED while supervisor pulses are not fresh: release refused | `actuatord.cpp:119-121` |
+| latched | unlatched | SafetyCommand DEGRADED while supervisor pulses are fresh; applied stays 0 | `actuatord.cpp:122-127` |
+
+While latched every ControlCommand applies 0 (`actuatord.cpp:100`). actuatord does not authenticate the sender of a
+SafetyCommand: "only safetyd releases" holds by convention, not by enforcement.
+
+### Watchdog trip (safetyd)
+
+| From | To | Guard | Code |
+|---|---|---|---|
+| armed | tripped | heartbeat gap > 60 ms | `control.h:130-135` |
+| armed | tripped | a beat repeats the previous cycle counter | `control.h:121-123` |
+| armed | tripped | no first beat within 500 ms of start | `control.h:132-134` |
+| tripped | armed | operator reset accepted (heartbeat fresh and actuatord answered the release within 10 ms) | `safetyd.cpp:68-80` |
+
+On a trip safetyd repeats the SAFE_STOP command until actuatord acknowledges it (`safetyd.cpp:100-117`).
 
 ### Reset rules
 
