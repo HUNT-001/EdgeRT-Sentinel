@@ -97,6 +97,25 @@ def evidence_doc(root: Path, path: Path) -> dict:
     return doc
 
 
+# Sources that are cited but deliberately not in git (see .gitignore): they cannot be checked in a clean checkout.
+UNVERSIONED = ("accelerator/reports/",)
+
+
+def failures(doc: dict) -> tuple[list[str], list[str]]:
+    """(failed, not_checkable) citations of an evidence_doc() result. A missing UNVERSIONED source is not checkable;
+    every other missing, unmatched or refused source is a failure."""
+    if "error" in doc:
+        return [doc["error"]], []
+    failed, skipped = [], []
+    for sec in doc.get("sections", []):
+        for m in sec.get("metrics", []) + sec.get("reports", []):
+            status = m.get("check", {}).get("status")
+            if status in ("missing", "unmatched", "refused"):
+                text = f"{status}: {m.get('label') or m.get('title') or '?'} ({m.get('source')})"
+                (skipped if status == "missing" and m.get("source", "").startswith(UNVERSIONED) else failed).append(text)
+    return failed, skipped
+
+
 def read_source(root: Path, rel: str) -> dict:
     p = _resolve(root, rel)
     if p is None or not p.is_file():

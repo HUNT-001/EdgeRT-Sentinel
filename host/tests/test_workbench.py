@@ -94,7 +94,9 @@ def test_ui_and_static_endpoints(server):
     st, sc = call(server, "GET", "/api/scenarios")
     assert st == 200 and {s["name"] for s in sc} >= {"approach_stop", "sensor_stale"}
     st, ev = call(server, "GET", "/api/evidence")
-    assert st == 200 and ev["sections"] and ev["tally"]["verified"] > 0 and ev["tally"]["missing"] == 0
+    assert st == 200 and ev["sections"] and ev["tally"]["verified"] > 0
+    from edgert import evidence
+    assert evidence.failures(ev)[0] == []  # only git-ignored sources may be absent
 
 
 def test_topology_and_trace_ui_present(server):
@@ -223,6 +225,18 @@ def test_evidence_missing_file_is_reported(tmp_path):
     d = ev.evidence_doc(tmp_path, tmp_path / "e.json")
     assert d["sections"][0]["metrics"][0]["check"]["status"] == "missing" and d["tally"]["missing"] == 1
     assert "error" in ev.evidence_doc(tmp_path, tmp_path / "absent.json")
+
+
+def test_evidence_verification_fails_on_bad_citations(tmp_path):
+    from edgert import evidence as ev
+    (tmp_path / "log.txt").write_text("value=5\n")
+    rows = [("ok", "log.txt", "value=5"), ("wrong", "log.txt", "value=6"), ("gone", "nope.txt", "x"),
+            ("ignored", "accelerator/reports/a.rpt", "x"), ("outside", "../x.txt", "x")]
+    (tmp_path / "e.json").write_text(json.dumps({"sections": [{"metrics": [
+        {"label": a, "source": b, "match": c} for a, b, c in rows]}]}))
+    failed, skipped = ev.failures(ev.evidence_doc(tmp_path, tmp_path / "e.json"))
+    assert [f.split()[1] for f in failed] == ["wrong", "gone", "outside"] and [s.split()[1] for s in skipped] == ["ignored"]
+    assert ev.failures(ev.evidence_doc(tmp_path, tmp_path / "absent.json"))[0]
 
 
 def test_demo_inspector_compare_ui_present(server):
