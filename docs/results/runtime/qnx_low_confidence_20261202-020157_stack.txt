@@ -1,0 +1,357 @@
+# QNX console capture (scripts/qnx_capture.sh). Target: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+# low_confidence.csv rt=1 soak=0 motiond_args=
+--- actuatord
+
+ACT t_ms=239307 applied=0 src=init reason=0
+
+ACT t_ms=241539 applied=10 src=motiond reason=0
+
+ACT t_ms=241557 applied=20 src=motiond reason=0
+
+ACT t_ms=241577 applied=30 src=motiond reason=0
+
+ACT t_ms=241597 applied=40 src=motiond reason=0
+
+ACT t_ms=241617 applied=50 src=motiond reason=0
+
+ACT t_ms=241637 applied=60 src=motiond reason=0
+
+ACT t_ms=241657 applied=70 src=motiond reason=0
+
+ACT t_ms=241677 applied=80 src=motiond reason=0
+
+ACT t_ms=241697 applied=90 src=motiond reason=0
+
+ACT t_ms=241718 applied=100 src=motiond reason=0
+
+ACT t_ms=241737 applied=110 src=motiond reason=0
+
+ACT t_ms=241757 applied=120 src=motiond reason=0
+
+ACT t_ms=241777 applied=130 src=motiond reason=0
+
+ACT t_ms=241797 applied=140 src=motiond reason=0
+
+ACT t_ms=241817 applied=150 src=motiond reason=0
+
+ACT t_ms=241837 applied=160 src=motiond reason=0
+
+ACT t_ms=241857 applied=170 src=motiond reason=0
+
+ACT t_ms=241877 applied=180 src=motiond reason=0
+
+ACT t_ms=241896 applied=190 src=motiond reason=0
+
+ACT t_ms=241917 applied=200 src=motiond reason=0
+
+ACT t_ms=241937 applied=210 src=motiond reason=0
+
+ACT t_ms=241957 applied=220 src=motiond reason=0
+
+ACT t_ms=241977 applied=230 src=motiond reason=0
+
+ACT t_ms=241997 applied=240 src=motiond reason=0
+
+ACT t_ms=242018 applied=250 src=motiond reason=0
+
+ACT t_ms=242037 applied=260 src=motiond reason=0
+
+ACT t_ms=242057 applied=270 src=motiond reason=0
+
+ACT t_ms=242077 applied=280 src=motiond reason=0
+
+ACT t_ms=242097 applied=290 src=motiond reason=0
+
+ACT t_ms=242117 applied=300 src=motiond reason=0
+
+ACT t_ms=242136 applied=310 src=motiond reason=0
+
+ACT t_ms=242156 applied=320 src=motiond reason=0
+
+ACT t_ms=242177 applied=330 src=motiond reason=0
+
+ACT t_ms=242198 applied=340 src=motiond reason=0
+
+ACT t_ms=242218 applied=350 src=motiond reason=0
+
+ACT t_ms=242236 applied=360 src=motiond reason=0
+
+ACT t_ms=242256 applied=370 src=motiond reason=0
+
+ACT t_ms=242276 applied=380 src=motiond reason=0
+
+ACT t_ms=242297 applied=390 src=motiond reason=0
+
+ACT t_ms=242317 applied=400 src=motiond reason=0
+
+ACT t_ms=242337 applied=410 src=motiond reason=0
+
+ACT t_ms=242357 applied=420 src=motiond reason=0
+
+ACT t_ms=242377 applied=430 src=motiond reason=0
+
+ACT t_ms=242397 applied=440 src=motiond reason=0
+
+ACT t_ms=242417 applied=450 src=motiond reason=0
+
+ACT t_ms=242437 applied=460 src=motiond reason=0
+
+ACT t_ms=242457 applied=470 src=motiond reason=0
+
+ACT t_ms=242477 applied=480 src=motiond reason=0
+
+ACT t_ms=242497 applied=490 src=motiond reason=0
+
+ACT t_ms=242517 applied=500 src=motiond reason=0
+
+ACT t_ms=242537 applied=510 src=motiond reason=0
+
+ACT t_ms=242557 applied=520 src=motiond reason=0
+
+ACT t_ms=242577 applied=530 src=motiond reason=0
+
+ACT t_ms=242597 applied=540 src=motiond reason=0
+
+ACT t_ms=242617 applied=550 src=motiond reason=0
+
+ACT t_ms=242637 applied=560 src=motiond reason=0
+
+ACT t_ms=242657 applied=570 src=motiond reason=0
+
+ACT t_ms=242677 applied=580 src=motiond reason=0
+
+ACT t_ms=242696 applied=590 src=motiond reason=0
+
+ACT t_ms=242717 applied=600 src=motiond reason=0
+
+ACT t_ms=242737 applied=610 src=motiond reason=0
+
+ACT t_ms=242757 applied=620 src=motiond reason=0
+
+ACT t_ms=242777 applied=630 src=motiond reason=0
+
+ACT t_ms=242797 applied=640 src=motiond reason=0
+
+ACT t_ms=242818 applied=650 src=motiond reason=0
+
+ACT t_ms=242837 applied=660 src=motiond reason=0
+
+ACT t_ms=242857 applied=670 src=motiond reason=0
+
+ACT t_ms=242876 applied=680 src=motiond reason=0
+
+ACT t_ms=242896 applied=690 src=motiond reason=0
+
+ACT t_ms=242917 applied=700 src=motiond reason=0
+
+ACT t_ms=242937 applied=710 src=motiond reason=0
+
+ACT t_ms=242957 applied=720 src=motiond reason=0
+
+ACT t_ms=242977 applied=730 src=motiond reason=0
+
+ACT t_ms=242997 applied=740 src=motiond reason=0
+
+ACT t_ms=243017 applied=750 src=motiond reason=0
+
+ACT t_ms=243037 applied=250 src=motiond reason=3
+
+ACT t_ms=243217 applied=0 src=motiond reason=3
+
+ACT SUPERVISOR_LOST t_ms=247146 gap_ms=107
+
+ACT t_ms=247147 applied=0 src=supervisor reason=9
+
+actuatord: stopped commands=276 safety_stops=1 timeouts=0 bad=0 max_cmd_gap_ms=21 supervisor_losses=1
+
+--- drive_sim
+
+DRIVE t_ms=238944 output=0 src=init
+
+DRIVE t_ms=241542 output=10 src=actuatord
+
+DRIVE t_ms=241558 output=20 src=actuatord
+
+DRIVE t_ms=241577 output=30 src=actuatord
+
+DRIVE t_ms=241597 output=40 src=actuatord
+
+DRIVE t_ms=241617 output=50 src=actuatord
+
+DRIVE t_ms=241638 output=60 src=actuatord
+
+DRIVE t_ms=241657 output=70 src=actuatord
+
+DRIVE t_ms=241677 output=80 src=actuatord
+
+DRIVE t_ms=241698 output=90 src=actuatord
+
+DRIVE t_ms=241718 output=100 src=actuatord
+
+DRIVE t_ms=241737 output=110 src=actuatord
+
+DRIVE t_ms=241758 output=120 src=actuatord
+
+DRIVE t_ms=241778 output=130 src=actuatord
+
+DRIVE t_ms=241798 output=140 src=actuatord
+
+DRIVE t_ms=241818 output=150 src=actuatord
+
+DRIVE t_ms=241838 output=160 src=actuatord
+
+DRIVE t_ms=241858 output=170 src=actuatord
+
+DRIVE t_ms=241877 output=180 src=actuatord
+
+DRIVE t_ms=241896 output=190 src=actuatord
+
+DRIVE t_ms=241918 output=200 src=actuatord
+
+DRIVE t_ms=241937 output=210 src=actuatord
+
+DRIVE t_ms=241957 output=220 src=actuatord
+
+DRIVE t_ms=241978 output=230 src=actuatord
+
+DRIVE t_ms=241998 output=240 src=actuatord
+
+DRIVE t_ms=242019 output=250 src=actuatord
+
+DRIVE t_ms=242038 output=260 src=actuatord
+
+DRIVE t_ms=242058 output=270 src=actuatord
+
+DRIVE t_ms=242078 output=280 src=actuatord
+
+DRIVE t_ms=242098 output=290 src=actuatord
+
+DRIVE t_ms=242117 output=300 src=actuatord
+
+DRIVE t_ms=242137 output=310 src=actuatord
+
+DRIVE t_ms=242157 output=320 src=actuatord
+
+DRIVE t_ms=242178 output=330 src=actuatord
+
+DRIVE t_ms=242199 output=340 src=actuatord
+
+DRIVE t_ms=242219 output=350 src=actuatord
+
+DRIVE t_ms=242237 output=360 src=actuatord
+
+DRIVE t_ms=242257 output=370 src=actuatord
+
+DRIVE t_ms=242276 output=380 src=actuatord
+
+DRIVE t_ms=242298 output=390 src=actuatord
+
+DRIVE t_ms=242318 output=400 src=actuatord
+
+DRIVE t_ms=242338 output=410 src=actuatord
+
+DRIVE t_ms=242358 output=420 src=actuatord
+
+DRIVE t_ms=242378 output=430 src=actuatord
+
+DRIVE t_ms=242399 output=440 src=actuatord
+
+DRIVE t_ms=242418 output=450 src=actuatord
+
+DRIVE t_ms=242438 output=460 src=actuatord
+
+DRIVE t_ms=242457 output=470 src=actuatord
+
+DRIVE t_ms=242477 output=480 src=actuatord
+
+DRIVE t_ms=242498 output=490 src=actuatord
+
+DRIVE t_ms=242518 output=500 src=actuatord
+
+DRIVE t_ms=242538 output=510 src=actuatord
+
+DRIVE t_ms=242557 output=520 src=actuatord
+
+DRIVE t_ms=242577 output=530 src=actuatord
+
+DRIVE t_ms=242597 output=540 src=actuatord
+
+DRIVE t_ms=242618 output=550 src=actuatord
+
+DRIVE t_ms=242638 output=560 src=actuatord
+
+DRIVE t_ms=242657 output=570 src=actuatord
+
+DRIVE t_ms=242678 output=580 src=actuatord
+
+DRIVE t_ms=242696 output=590 src=actuatord
+
+DRIVE t_ms=242717 output=600 src=actuatord
+
+DRIVE t_ms=242738 output=610 src=actuatord
+
+DRIVE t_ms=242758 output=620 src=actuatord
+
+DRIVE t_ms=242778 output=630 src=actuatord
+
+DRIVE t_ms=242797 output=640 src=actuatord
+
+DRIVE t_ms=242818 output=650 src=actuatord
+
+DRIVE t_ms=242838 output=660 src=actuatord
+
+DRIVE t_ms=242858 output=670 src=actuatord
+
+DRIVE t_ms=242877 output=680 src=actuatord
+
+DRIVE t_ms=242897 output=690 src=actuatord
+
+DRIVE t_ms=242918 output=700 src=actuatord
+
+DRIVE t_ms=242938 output=710 src=actuatord
+
+DRIVE t_ms=242958 output=720 src=actuatord
+
+DRIVE t_ms=242979 output=730 src=actuatord
+
+DRIVE t_ms=242998 output=740 src=actuatord
+
+DRIVE t_ms=243017 output=750 src=actuatord
+
+DRIVE t_ms=243038 output=250 src=actuatord
+
+DRIVE t_ms=243217 output=0 src=actuatord
+
+drive_sim: stopped refreshes=379 deadman_lapses=0
+
+--- safetyd
+
+safetyd: watching heartbeat timeout=60 ms grace=4000 ms
+
+safetyd: stopped beats=333 tripped=0 acked=0
+
+--- riskd
+
+riskd: serving 'edgert_riskd' prio=50 protocol=v1
+
+--- motiond
+
+motiond: running 20 ms cycle, prio=50 recv_prio=45
+
+MOTION t_ms=241536 cycle=58 state=1 reason=0 speed=10
+
+MOTION t_ms=242016 cycle=82 state=0 reason=0 speed=250
+
+MOTION t_ms=243036 cycle=133 state=1 reason=3 speed=250
+
+MOTION t_ms=243216 cycle=142 state=2 reason=3 speed=0
+
+MOTION summary cycles=276 misses=0 late=0 max_late_us=2685 max_exec_us=8469 riskd_err=50 act_err=0 frames_rx=201 tele_dropped=0 tele_failed=0
+
+--- sensor
+
+sensor_replayd: done sent=201 errors=0
+
+--- telemetry (236 events, full stream in /dev/shmem/edgert/telemetry.jsonl)
+
+telemetryd: stopped events=236 lost=0 bad=0

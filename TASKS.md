@@ -11,7 +11,7 @@ Rules
 - Feature freeze Dec 10 (maintainer's calendar, IST): after that only reruns and fixes.
 - If time runs short, drop in this order: 12, 11, 10, 9.
 
-## TIER A
+## TIER A (done 2026-12-02; item 5 part 3, the KVM soaks, waits for /dev/kvm access)
 1. drive_sim: a separate process that owns the motor output and forces it to 0 unless actuatord refreshes it within 100 ms. Wire it into stack_run.sh, qnx_faultcase.sh and bake_runtime.sh, with unit and host tests.
    Done when: freeze and kill actuatord on QNX show drive_sim output 0 within about 100 ms without any command from actuatord; docs say it models a hardware deadman.
 2. docs/contracts.md: per-process contract table (inputs, max input age, execution budget, output deadline, failure action) for all five processes, plus the safety-state transition table with guards, fault priorities and reset rules, derived from the code. No behaviour change.
