@@ -292,7 +292,6 @@ def test_timeline_renders_for_at_least_three_recorded_fault_runs(server):
 
 
 def test_timeline_is_derived_from_the_capture_not_hardcoded(tmp_path):
-    import json
     from edgert import evidence as ev
 
     def build(root, shift):
@@ -312,6 +311,18 @@ def test_timeline_is_derived_from_the_capture_not_hardcoded(tmp_path):
     assert [e["dt_ms"] for e in ta["events"]] == [e["dt_ms"] for e in tb["events"]] == [0, 30, 55, 70, 90]
     assert [e["t_ms"] for e in tb["events"]] == [e["t_ms"] + 7777 for e in ta["events"]]
     assert [e["kind"] for e in ta["events"]] == ["injection", "detection", "state", "zero", "zero"]
+
+
+def test_timeline_leaves_out_events_after_the_window(tmp_path):
+    from edgert import evidence as ev
+    (tmp_path / "docs/results/recordings").mkdir(parents=True)
+    (tmp_path / "docs/results/runtime").mkdir(parents=True)
+    late = 1000 + ev.TIMELINE_WINDOW_MS + 1  # e.g. the teardown at the end of a capture
+    (tmp_path / "docs/results/recordings/qnx_fault_kill_x_1.jsonl").write_text(
+        json.dumps({"t_ms": late, "src": "actuator", "ev": "actuator_applied", "v0": 0, "v1": 0, "v2": 5}) + "\n")
+    (tmp_path / "docs/results/runtime/qnx_fault_kill_x_1_stack.txt").write_text(
+        f"INJECT t_ms=1000 action=kill target=x pid=1 rc=0\nDRIVE t_ms={late} output=0 src=actuatord\nMOTION FAULT actuator t_ms={late} cycle=1\n")
+    assert [e["kind"] for e in ev.timeline(tmp_path, "qnx_fault_kill_x_1.jsonl")["events"]] == ["injection"]
 
 
 def test_timeline_refuses_a_run_without_an_injection(server):
