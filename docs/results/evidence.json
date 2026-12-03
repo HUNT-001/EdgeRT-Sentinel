@@ -3371,6 +3371,40 @@
       "SCHED_FIFO (RT=1)",
       "IPC candidate (reverted), 2026-12-04"
      ]
+    },
+    {
+     "label": "Batched telemetry (kept), run 1: motiond cycle execution median / worst",
+     "value": "74 / 3316",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-050836_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=70 median=74 max=80",
+      "motiond.cycle.exec_max_us: n=20 min=427 median=580 max=3316"
+     ],
+     "run": "approach x20 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC change kept (batched telemetry), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Batched telemetry (kept), replication: motiond cycle execution median / worst",
+     "value": "76 / 795",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-052735_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=63 median=76 max=103",
+      "motiond.cycle.exec_max_us: n=20 min=366 median=560 max=795"
+     ],
+     "run": "approach x20 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC change kept (batched telemetry), 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

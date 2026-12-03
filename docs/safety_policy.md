@@ -308,3 +308,15 @@ On QNX the timeout did free motiond from a frozen riskd (no safetyd trip in the 
 
 **Reverted:** the worker thread reports a still-stuck riskd at once, while a direct call waits its full 10 ms in every frozen cycle, so the stop comes about 10 ms later. A variant that skips the
 call after a timeout until riskd answers again was not tried.
+
+### IPC change 3: batched telemetry - kept (no demonstrated gain)
+The sender drains its ring every 20 ms and puts up to 16 events in one message (before: one message per event, ring checked every 5 ms). A second `approach` x20 was required before keeping it.
+
+| KVM | baseline | run 1 | replication |
+|---|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 74 / 3316 us | 76 / 795 us |
+| deadline misses | 0 | 0 | 0 |
+
+Fault set x3 on run 1: same final states, same telemetry-loss counts, 0 unexplained trips. It passes the rule, but a 3-6 % difference in the median is within the run-to-run variation of this VM,
+so no speed-up is claimed. Side effect: up to 20 ms of events (before: 5 ms) can be lost when a process exits.
+Later changes are compared with run 1 (74 / 3316 us) and need the same replication.
