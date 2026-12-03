@@ -8,6 +8,7 @@
 
 #include <unistd.h>
 
+#include "edgert_actslot.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_rearm.h"
@@ -419,6 +420,40 @@ static void scenario(const char* dir, const char* name, long duration_ms, void (
     expect(r);
 }
 
+static void test_actuator_slot() {
+    const uint64_t MS = 1000000ULL;
+    char name[64];
+    snprintf(name, sizeof name, "/edgert_test_actslot_%d", static_cast<int>(getpid()));
+    CHECK(act_slot_map(false, name) == nullptr);                      // only the creator makes it
+    ActSlot* a = act_slot_map(true, name);
+    ActSlot* m = act_slot_map(false, name);                           // a second mapping, as motiond has
+    CHECK(a && m);
+    if (!a || !m) return;
+    ControlCommand c, got;
+    memset(&c, 0, sizeof c);
+    CHECK(!a->cmd.read(&got));                                        // never written
+    c.header = make_header(MsgType::CONTROL_COMMAND);
+    c.sequence = 7;
+    c.monotonic_timestamp_ns = 1000 * MS;
+    c.left_velocity_mm_s = c.right_velocity_mm_s = 400;
+    m->cmd.write(c);
+    CHECK(a->cmd.read(&got) && got.sequence == 7 && got.left_velocity_mm_s == 400);
+    CHECK(slot_command_usable(got, 6, 1001 * MS, 100));
+    CHECK(!slot_command_usable(got, 7, 1001 * MS, 100));              // already consumed
+    CHECK(slot_command_usable(got, 6, 1100 * MS, 100));               // exactly at the timeout
+    CHECK(!slot_command_usable(got, 6, 1101 * MS, 100));              // too old: its sender may be dead
+    CHECK(!slot_command_usable(got, 6, 999 * MS, 100));               // from the future
+    got.header.version = PROTOCOL_VERSION + 1;
+    CHECK(!slot_command_usable(got, 6, 1001 * MS, 100));
+    m->cmd.seq.store(m->cmd.seq.load() | 1u);                         // writer died inside a write
+    CHECK(!a->cmd.read(&got));
+    m->cmd.write(c);                                                  // the next complete write makes it readable again
+    CHECK(a->cmd.read(&got) && got.sequence == 7);
+    ActSlot* fresh = act_slot_map(true, name);                        // a restarted actuatord starts from an empty slot
+    CHECK(fresh && !fresh->cmd.read(&got));
+    shm_unlink(name);
+}
+
 int main(int argc, char** argv) {
     test_startup_and_ramp();
     test_recovery_hysteresis_exact();
@@ -437,6 +472,7 @@ int main(int argc, char** argv) {
     test_drive_deadman();
     test_rearm_pending();
     test_loopstats();
+    test_actuator_slot();
 
     if (argc > 1) {
         const char* d = argv[1];

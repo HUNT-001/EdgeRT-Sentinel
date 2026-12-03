@@ -8,6 +8,8 @@
 // Log lines (absolute CLOCK_MONOTONIC ms, comparable across processes):
 //   ACT t_ms=<ms> applied=<mm/s> src=<init|motiond|safetyd|timeout|reset|supervisor> reason=<n>
 //   ACT SUPERVISOR_LOST t_ms=<ms> gap_ms=<ms since last safetyd pulse>
+// motiond's commands arrive through a shared-memory slot plus PULSE_COMMAND (edgert_actslot.h); the status slot answers them.
+// A ControlCommand message is still accepted (latch_test).
 //   4. with --drive, the applied speed is refreshed to drive_sim (a software model of a hardware deadman) at least every
 //      20 ms via PULSE_DRIVE_REFRESH; if actuatord dies or freezes, drive_sim forces the output to 0 by itself.
 // A SafetyCommand with state=DEGRADED releases the latch (sent only by safetyd after an operator reset).
@@ -15,6 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "edgert_actslot.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_protocol.h"
@@ -43,6 +46,8 @@ int main(int argc, char** argv) {
     TeleTx tele(ServiceId::ACTUATOR, prio > 0 ? 20 : 0);
     tele.emit(EventCode::SERVICE_START);
     if (set_fifo_priority(prio) != 0) { perror("actuatord: set priority"); return 1; }
+    ActSlot* slot = act_slot_map(true);   // before server_open: a client that finds the name also finds the slot
+    if (!slot) { perror("actuatord: shared command slot"); return 1; }
     Server* s = server_open(NAME_ACTUATORD);
     if (!s) { perror("actuatord: server_open"); return 1; }
     server_set_exit_when_idle(s, false);
@@ -81,6 +86,44 @@ int main(int argc, char** argv) {
         }
     };
 
+    uint32_t consumed_seq = 0;   // last command acted on, from either path
+    // Common to both command paths.
+    auto take_command = [&](const ControlCommand& c, uint64_t now) {
+        ++commands;
+        if (have_cmd) {
+            uint64_t gap = ms_of(now - last_cmd_ns);
+            if (gap > max_gap_ms) max_gap_ms = gap;
+        }
+        st_cmd.begin(now);
+        have_cmd = true;
+        last_cmd_ns = now;
+        timed_out = false;
+        consumed_seq = c.sequence;
+        if (latched) apply(0, "safetyd", static_cast<uint8_t>(latch_reason));
+        else apply(c.left_velocity_mm_s, "motiond", c.reason);
+    };
+    auto make_status = [&](ActuatorAck* a) {
+        memset(a, 0, sizeof *a);
+        a->header = make_header(MsgType::ACTUATOR_ACK);
+        a->sequence = consumed_seq;
+        a->applied_left_mm_s = a->applied_right_mm_s = applied;
+        a->state = static_cast<uint8_t>(latched ? SafetyState::SAFE_STOP : SafetyState::NORMAL);
+        a->reason = static_cast<uint8_t>(latch_reason);
+        a->safety_override = latched ? 1 : 0;
+    };
+    ActuatorAck published;
+    make_status(&published);
+    slot->status.write(published);
+    auto publish_status = [&] {   // on every change, so motiond sees a latch without waiting for its next command
+        ActuatorAck a;
+        make_status(&a);
+        if (a.sequence != published.sequence || a.applied_left_mm_s != published.applied_left_mm_s ||
+            a.safety_override != published.safety_override || a.reason != published.reason) {
+            published = a;
+            slot->status.write(a);
+        }
+    };
+
     while (!g_stop) {
         if (drive) {
             const uint64_t t = now_ns();
@@ -99,30 +142,21 @@ int main(int argc, char** argv) {
             uint32_t val;
             server_last_pulse(s, &code, &val);
             if (code == PULSE_SUPERVISOR) sup.pulse(now, val);
+            else if (code == PULSE_COMMAND) {
+                ControlCommand c;
+                if (slot->cmd.read(&c) && slot_command_usable(c, consumed_seq, now, cmd_timeout_ms)) {
+                    take_command(c, now);
+                    publish_status();
+                    st_cmd.end(now_ns());
+                }
+            }
         } else if (h >= 0) {
             const MsgHeader hd = *reinterpret_cast<const MsgHeader*>(&m);
             if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::CONTROL_COMMAND) &&
                 n == sizeof(ControlCommand)) {
-                ++commands;
-                if (have_cmd) {
-                    uint64_t gap = ms_of(now - last_cmd_ns);
-                    if (gap > max_gap_ms) max_gap_ms = gap;
-                }
-                st_cmd.begin(now);
-                have_cmd = true;
-                last_cmd_ns = now;
-                timed_out = false;
-                const int32_t want = m.c.left_velocity_mm_s;
-                if (latched) apply(0, "safetyd", static_cast<uint8_t>(latch_reason));
-                else apply(want, "motiond", m.c.reason);
+                take_command(m.c, now);
                 ActuatorAck a;
-                memset(&a, 0, sizeof a);
-                a.header = make_header(MsgType::ACTUATOR_ACK);
-                a.sequence = m.c.sequence;
-                a.applied_left_mm_s = a.applied_right_mm_s = applied;
-                a.state = static_cast<uint8_t>(latched ? SafetyState::SAFE_STOP : SafetyState::NORMAL);
-                a.reason = static_cast<uint8_t>(latch_reason);
-                a.safety_override = latched ? 1 : 0;
+                make_status(&a);
                 server_reply(s, h, &a, sizeof a);
                 st_cmd.end(now_ns());
             } else if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::SAFETY_COMMAND) &&
@@ -171,6 +205,7 @@ int main(int argc, char** argv) {
             ++timeouts;
             apply(0, "timeout", static_cast<uint8_t>(SafetyReason::ACTUATOR_TIMEOUT));
         }
+        publish_status();
     }
     printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu supervisor_losses=%llu\n",
            (unsigned long long)commands, (unsigned long long)safety_stops, (unsigned long long)timeouts,

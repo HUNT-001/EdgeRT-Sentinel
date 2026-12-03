@@ -1,7 +1,7 @@
 // motiond: the 50 Hz control loop.
 //   receiver thread : takes SensorMsg from sensor_replayd, keeps only the latest frame, acks at once.
 //   control thread  : timer tick -> snapshot frame -> riskd (timed call) -> Controller::step ->
-//                     ControlCommand to actuatord (timed call) -> heartbeat pulse to safetyd.
+//                     ControlCommand to actuatord (shared slot + pulse, never blocks; status read next cycle) -> heartbeat pulse to safetyd.
 // The heartbeat is sent LAST in the cycle, so it proves the whole cycle completed.
 // SIGUSR1 = wedge now (same effect as --wedge-after, used by the workbench's Freeze button).
 // Fault injection for tests:  --crash-after N  (SIGKILL self after N control cycles)
@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "edgert_actslot.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_rearm.h"
@@ -161,9 +162,11 @@ int main(int argc, char** argv) {
     Client* risk_c = connect_retry(NAME_RISKD, 10000);
     Client* act_c = connect_retry(NAME_ACTUATORD, 10000);
     Client* safe = connect_retry(NAME_SAFETYD, 10000);
-    // riskd and actuatord calls run on worker threads with a deadline: a frozen server cannot block the control loop
+    // riskd calls run on a worker thread with a deadline: a frozen server cannot block the control loop. The actuator path is
+    // one-way (shared slot + pulse) and cannot block it either.
     TimedCaller* risk = new TimedCaller(risk_c, prio);
-    TimedCaller* act = new TimedCaller(act_c, prio);
+    ActSlot* slot = act_c ? act_slot_map(false) : nullptr;
+    if (act_c && !slot) { perror("motiond: shared command slot"); g_stop = 1; }
     if (!risk_c || !act_c || !safe) { fprintf(stderr, "motiond: cannot reach riskd/actuatord/safetyd\n"); g_stop = 1; }
 
     if (!g_stop && set_fifo_priority(prio) != 0) { perror("motiond: set priority"); g_stop = 1; }
@@ -178,8 +181,9 @@ int main(int argc, char** argv) {
     SafetyState last_state = SafetyState::DEGRADED;
     SafetyReason last_reason = SafetyReason::NONE;
     uint64_t misses = 0, late = 0, max_late_ns = 0, max_exec_ns = 0, riskd_err = 0, act_err = 0;
-    constexpr uint32_t kActFailLimit = 5;  // consecutive failed actuator calls (5 x cycle) = actuator fault
-    uint32_t act_fail_run = 0;
+    constexpr uint32_t kActFailLimit = 5;  // consecutive unanswered actuator commands (5 x cycle) = actuator fault
+    uint32_t act_fail_run = 0, sent_seq = 0;   // sent_seq 0 = no command sent yet
+    bool pulse_failed = false;
     LoopStats st_cyc;
     fprintf(stderr, "motiond: running %u ms cycle, prio=%d recv_prio=%d\n", cc.cycle_ms, prio, g_recv_prio);
 
@@ -231,6 +235,39 @@ int main(int argc, char** argv) {
         const bool rok = rn == static_cast<int>(sizeof rp) && risk_response_usable(rp, rq.sequence);
         if (!rok) { ++riskd_err; tele.emit(EventCode::RISK_REJECTED, rq.sequence); }
 
+        // actuator status for the command of the previous cycle (read before the controller step, so an override or a fault
+        // takes effect in this cycle)
+        if (sent_seq) {
+            ActuatorAck ak;
+            memset(&ak, 0, sizeof ak);
+            const bool valid = slot->status.read(&ak) && ak.header.type == static_cast<uint16_t>(MsgType::ACTUATOR_ACK);
+            if (valid && ak.sequence == sent_seq && !pulse_failed) {
+                override_stop = ak.safety_override != 0;
+                override_reason = static_cast<SafetyReason>(ak.reason);
+                act_fail_run = 0;
+            } else {
+                if (valid && ak.safety_override) {   // a latch is honoured even if the command was not consumed
+                    override_stop = true;
+                    override_reason = static_cast<SafetyReason>(ak.reason);
+                }
+                if (++act_err == 1) {
+                    printf("MOTION DIAG first actuator failure sent=%u answered=%u pulse_failed=%d t_ms=%llu\n", sent_seq, valid ? ak.sequence : 0,
+                           pulse_failed ? 1 : 0, (unsigned long long)ms_of(now_ns()));
+                    fflush(stdout);
+                }
+                // actuatord dead or hung: stop commanding and latch SAFE_STOP (needs operator reset). This cannot
+                // stop a dead actuator; a hardware deadman at the actuator is still required.
+                if (++act_fail_run >= kActFailLimit) {
+                    if (act_fail_run == kActFailLimit) {
+                        printf("MOTION FAULT actuator t_ms=%llu cycle=%u\n", (unsigned long long)ms_of(now_ns()), tick);
+                        fflush(stdout);
+                    }
+                    override_stop = true;
+                    override_reason = SafetyReason::ACTUATOR_TIMEOUT;
+                }
+            }
+        }
+
         // 2. policy
         CycleInput in;
         memset(&in, 0, sizeof in);
@@ -267,33 +304,9 @@ int main(int argc, char** argv) {
         cmd.left_velocity_mm_s = cmd.right_velocity_mm_s = static_cast<int32_t>(out.speed_mm_s);
         cmd.state = static_cast<uint8_t>(out.state);
         cmd.reason = static_cast<uint8_t>(out.reason);
-        ActuatorAck ak;
-        memset(&ak, 0, sizeof ak);
-        const uint64_t act_t0 = now_ns();
-        const int an = act->call(&cmd, sizeof cmd, &ak, sizeof ak, 10);
-        const int an_errno = errno;
-        const uint64_t act_us = (now_ns() - act_t0) / 1000;
-        if (an == static_cast<int>(sizeof ak) && ak.header.type == static_cast<uint16_t>(MsgType::ACTUATOR_ACK)) {
-            override_stop = ak.safety_override != 0;
-            override_reason = static_cast<SafetyReason>(ak.reason);
-            act_fail_run = 0;
-        } else {
-            if (++act_err == 1) {
-                printf("MOTION DIAG first actuator failure rc=%d errno=%d took_us=%llu t_ms=%llu\n", an, an_errno,
-                       (unsigned long long)act_us, (unsigned long long)ms_of(now_ns()));
-                fflush(stdout);
-            }
-            // actuatord dead or hung: stop commanding and latch SAFE_STOP (needs operator reset). This cannot
-            // stop a dead actuator; a hardware deadman at the actuator is still required.
-            if (++act_fail_run >= kActFailLimit) {
-                if (act_fail_run == kActFailLimit) {
-                    printf("MOTION FAULT actuator t_ms=%llu cycle=%u\n", (unsigned long long)ms_of(now_ns()), tick);
-                    fflush(stdout);
-                }
-                override_stop = true;
-                override_reason = SafetyReason::ACTUATOR_TIMEOUT;
-            }
-        }
+        slot->cmd.write(cmd);
+        pulse_failed = client_pulse(act_c, PULSE_COMMAND, cmd.sequence) != 0;
+        sent_seq = cmd.sequence;
 
         if (first_log || out.state != last_state || out.reason != last_reason) {
             printf("MOTION t_ms=%llu cycle=%u state=%u reason=%u speed=%u\n", (unsigned long long)ms_of(wake), tick,
