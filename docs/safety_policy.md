@@ -329,3 +329,9 @@ was not investigated. Other placements were not tried.
 ### IPC change 5: mlockall - reverted
 `mlockall(MCL_CURRENT | MCL_FUTURE)` in motiond, riskd, actuatord, safetyd (succeeded in every run). KVM `approach` x20: motiond execution median 74 us, the same as before the change; worst
 2948 against 3316 us; 0 misses. **Reverted**: the rule needs both to improve. Fault sets not run.
+
+### IPC work: end state
+Kept: batched telemetry only. Reverted: one-way actuator path, riskd direct call, CPU placement, mlockall. The two larger cycle-time gains (actuator path, riskd call) were given up because fault
+detection became 10-20 ms slower. Final configuration, 10-minute KVM soak (`qnx_soak_ram_20261203-185504_stack.txt`): 30075 cycles, 0 deadline misses, 1 late cycle, max lateness 5.6 ms,
+motiond execution median 66 us, p99 431 us, max 4849 us. Not rerun on the final configuration: stress, concurrent, burnhi, recovery, re-arm and reset-refusal cases (the kept change touches
+telemetry only, which the flood stress cases load).

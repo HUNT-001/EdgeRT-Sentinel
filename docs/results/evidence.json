@@ -3439,6 +3439,48 @@
       "SCHED_FIFO (RT=1)",
       "IPC candidate (reverted), 2026-12-04"
      ]
+    },
+    {
+     "label": "Final configuration, KVM soak: control cycles / deadline misses / late cycles / max lateness (us) / max execution (us)",
+     "value": "30075 / 0 / 1 / 5554 / 4849",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-185504_stack.txt",
+     "match": "MOTION summary cycles=30075 misses=0 late=1 max_late_us=5554 max_exec_us=4849",
+     "run": "qnx_autorun.py --build --kvm soak. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, final configuration, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final configuration, KVM soak: motiond cycle execution median / p99 / mean / max",
+     "value": "66 / 431 / 90 / 4852",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-185504_stack.txt",
+     "match": "STATS proc=motiond what=cycle n=30133 period_us min=15706 mean=20000 max=24098 sd=184 jitter_max=4294 exec_us mean=90 max=4852 median=66 p99=431",
+     "run": "qnx_autorun.py --build --kvm soak. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, final configuration, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final configuration, KVM soak: acceleration recorded from the QEMU command line",
+     "value": "kvm",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_accel_20261204-055459.txt",
+     "match": "accel=kvm",
+     "run": "qnx_autorun.py --build --kvm soak. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, final configuration, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
