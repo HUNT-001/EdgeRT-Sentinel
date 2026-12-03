@@ -325,3 +325,7 @@ Later changes are compared with run 1 (74 / 3316 us) and need the same replicati
 All processes and helper threads already had explicit SCHED_FIFO priorities; nothing to change there. Tried: motiond, riskd, actuatord pinned to CPU 1, the others to CPU 0 (masks confirmed in the
 logs). KVM `approach` x20: motiond execution median 176 us against 74 us, worst 2858 against 3316 us, 0 misses. **Reverted** on the median; the fault sets were not run. The reason for the slowdown
 was not investigated. Other placements were not tried.
+
+### IPC change 5: mlockall - reverted
+`mlockall(MCL_CURRENT | MCL_FUTURE)` in motiond, riskd, actuatord, safetyd (succeeded in every run). KVM `approach` x20: motiond execution median 74 us, the same as before the change; worst
+2948 against 3316 us; 0 misses. **Reverted**: the rule needs both to improve. Fault sets not run.

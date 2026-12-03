@@ -3422,6 +3422,23 @@
       "SCHED_FIFO (RT=1)",
       "IPC candidate (reverted), 2026-12-04"
      ]
+    },
+    {
+     "label": "mlockall (REVERTED, no gain): motiond cycle execution median / worst",
+     "value": "74 / 2948",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-054918_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=58 median=74 max=85",
+      "motiond.cycle.exec_max_us: n=20 min=422 median=605 max=2948"
+     ],
+     "run": "approach x20 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
