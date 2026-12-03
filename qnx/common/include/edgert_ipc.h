@@ -54,4 +54,8 @@ void ticker_close(Ticker* t);
 // Real-time setup shared by services: SCHED_FIFO at `prio` (0 = leave default). Returns 0 on success.
 int set_fifo_priority(int prio);
 
+// Lock all current and future pages of the process into RAM (QNX), so a first touch cannot fault inside a control cycle.
+// Prints the outcome to stderr. Host build: does nothing.
+void lock_memory(const char* proc);
+
 }  // namespace edgert

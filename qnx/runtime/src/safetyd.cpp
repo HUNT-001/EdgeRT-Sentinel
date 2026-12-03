@@ -19,6 +19,7 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
+    lock_memory("safetyd");
     int prio = 0;
     MonitorConfig mc;
     const char* state_dir = nullptr;

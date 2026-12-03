@@ -165,6 +165,8 @@ bool ticker_wait(Ticker* t, uint64_t* scheduled_ns) {
 
 void ticker_close(Ticker* t) { delete t; }
 
+void lock_memory(const char*) {}
+
 int set_fifo_priority(int) { return 0; }  // host build: no RT claims
 
 }  // namespace edgert
