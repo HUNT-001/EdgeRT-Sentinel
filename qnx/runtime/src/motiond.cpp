@@ -21,6 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "edgert_placement.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_rearm.h"
@@ -114,6 +115,7 @@ static void* receiver(void*) {
 }
 
 int main(int argc, char** argv) {
+    place_on_cpu("motiond", CPUMASK_CONTROL);
     int prio = 0;
     long crash_after = -1, wedge_after = -1;
     ControllerConfig cc;

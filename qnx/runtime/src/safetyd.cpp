@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "edgert_placement.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_rearm.h"
@@ -19,6 +20,7 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
+    place_on_cpu("safetyd", CPUMASK_SUPERVISION);
     int prio = 0;
     MonitorConfig mc;
     const char* state_dir = nullptr;

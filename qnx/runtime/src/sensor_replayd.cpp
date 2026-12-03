@@ -5,6 +5,7 @@
 #include <string.h>
 #include <vector>
 
+#include "edgert_placement.h"
 #include "edgert_ipc.h"
 #include "svc_common.h"
 
@@ -33,6 +34,7 @@ static bool load(const char* path, std::vector<Row>& rows) {
 }
 
 int main(int argc, char** argv) {
+    place_on_cpu("sensor_replayd", CPUMASK_SUPERVISION);
     const char* csv = nullptr;
     int prio = 0, tail_ms = 1000;
     for (int i = 1; i < argc; ++i) {
