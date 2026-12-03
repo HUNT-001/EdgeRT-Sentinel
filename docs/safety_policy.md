@@ -295,3 +295,16 @@ a message, outlives its sender). Host tests passed (76, 307 control checks).
 **Reverted:** actuator-fault detection became one cycle slower, because the answer to a command is only read a cycle later. Part of the cycle-time gain is also work leaving the measured cycle
 (motiond no longer waits for actuatord); end-to-end command latency was not measured. Lowering the failure limit from 5 to 4 cycles would likely restore the detection time; not tried.
 One job of the first fault run left the guest silent before the injection (`ipc_shm_actuator_hang_20261204-035550.txt`); 72 further captures had none. Cause unknown.
+
+### IPC change 2: riskd channel without _NTO_CHF_UNBLOCK, direct call - reverted
+riskd got its own channel without the flag (`ChannelCreate` + `dispatch_create_channel` + `name_attach`); motiond called it with the kernel timeout instead of through the `TimedCaller` worker.
+On QNX the timeout did free motiond from a frozen riskd (no safetyd trip in the three freeze runs).
+
+| KVM | baseline | candidate |
+|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 67.5 / 2051 us |
+| deadline misses | 0 | 0 |
+| freeze riskd detection, min / median / max | 83 / 85 / 87 ms | 95 / 95 / 102 ms |
+
+**Reverted:** the worker thread reports a still-stuck riskd at once, while a direct call waits its full 10 ms in every frozen cycle, so the stop comes about 10 ms later. A variant that skips the
+call after a timeout until riskd answers again was not tried.

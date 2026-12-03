@@ -3326,6 +3326,51 @@
       "SCHED_FIFO (RT=1)",
       "IPC candidate (reverted), 2026-12-04"
      ]
+    },
+    {
+     "label": "riskd direct call (REVERTED): motiond cycle execution median / worst",
+     "value": "67.5 / 2051",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-044459_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=59 median=67.5 max=84",
+      "motiond.cycle.exec_max_us: n=20 min=377 median=532.5 max=2051"
+     ],
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Freeze riskd detection, baseline: min / median / max",
+     "value": "83 / 85 / 87",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-033054_summary.txt",
+     "match": "fault_freeze_riskd: n=3 | detect_ms n=3 min=83 median=85 max=87 ",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Freeze riskd detection, direct call (REVERTED): min / median / max",
+     "value": "95 / 95 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-045015_summary.txt",
+     "match": "fault_freeze_riskd: n=3 | detect_ms n=3 min=95 median=95 max=102 ",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
