@@ -267,3 +267,15 @@ outranks the sensor replay, motiond's receiver, telemetryd and the test shell. T
 40 captures, 0 jobs lost, 0 unexplained trips. Min / median / max after injection: kill motiond, watchdog trip 47 / 48 / 69 ms; freeze safetyd, zero speed 81 / 94.5 / 105 ms; kill actuatord,
 modelled deadman zero 80 / 97.5 / 103 ms; freeze riskd, zero speed 182 / 185 / 200 ms. Where a motion summary exists, deadline misses are 0. This shows these cases with one CPU free;
 it says nothing about an overload of both CPUs above these priorities.
+
+## IPC work: baseline and keep/revert rule (2026-12-04, KVM)
+Rule, fixed before measuring any change: workload `approach` x20 (about 12000 control cycles, REARM on). "Median cycle time" = median over the 20 runs of each run's median motiond execution time;
+"max" = the worst motiond execution time in all 20 runs. A change is kept only if both are lower than for the last kept configuration, deadline misses stay 0, and the 14-case fault set (x3) gives
+the same final state per case with reaction times consistent with the baseline. Otherwise it is reverted and recorded. "Max" is a single extreme value in a VM and varies a lot between runs, so
+this rule will reject some changes that may be harmless or useful.
+
+Baseline (`faults_20261204-032513`, timing; `faults_20261204-033054`, faults): median 78.5 us, max 3436 us, 0 misses; 42 of 42 fault captures, 0 unexplained trips. One of the 20 timing runs was
+several times slower than the rest (its median was 435 us).
+
+**Limit, not changed by this work:** no process reconnects to a service that has restarted on its own. Clients connect once at start, so a lone restarted riskd, actuatord or safetyd is never used
+again; recovery needs the stack restarted.
