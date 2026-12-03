@@ -16,6 +16,7 @@
 namespace edgert {
 
 constexpr const char* NAME_TELEMETRYD = "edgert_telemetryd";
+constexpr unsigned TELE_BATCH = 16;   // one message carries 1..TELE_BATCH TelemetryEvent, back to back
 
 class TeleTx {
 public:
@@ -53,16 +54,16 @@ private:
         set_fifo_priority(t->prio_);
         Client* c = nullptr;
         while (!t->stop_) {
-            TelemetryEvent e;
-            bool have = false;
+            TelemetryEvent e[TELE_BATCH];
+            unsigned k = 0;
             pthread_mutex_lock(&t->mu_);
-            if (t->count_) { e = t->ring_[t->head_]; t->head_ = (t->head_ + 1) % RING; --t->count_; have = true; }
+            while (t->count_ && k < TELE_BATCH) { e[k++] = t->ring_[t->head_]; t->head_ = (t->head_ + 1) % RING; --t->count_; }
             pthread_mutex_unlock(&t->mu_);
-            if (!have) { sleep_ms(5); continue; }
+            if (!k) { sleep_ms(20); continue; }   // let events collect: one message per 20 ms in a healthy cycle
             if (!c) c = client_open(NAME_TELEMETRYD);
-            if (!c) { t->failed_.fetch_add(1); continue; }  // telemetryd not up: the event is lost (and shows as a gap)
+            if (!c) { t->failed_.fetch_add(k); continue; }  // telemetryd not up: the events are lost (and show as a gap)
             Ack a;
-            if (client_call(c, &e, sizeof e, &a, sizeof a, 5) != static_cast<int>(sizeof a)) t->failed_.fetch_add(1);
+            if (client_call(c, e, k * sizeof e[0], &a, sizeof a, 5) != static_cast<int>(sizeof a)) t->failed_.fetch_add(k);
         }
         if (c) client_close(c);
         return nullptr;
