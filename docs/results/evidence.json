@@ -3124,6 +3124,90 @@
       "SCHED_FIFO (RT=1)",
       "stress x10 + concurrent x10, REARM=0, 2026-12-04"
      ]
+    },
+    {
+     "label": "QNX KVM, CPU burner at priority 49 (just below motiond): complete captures / jobs lost",
+     "value": "40 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "40 complete captures, 0 jobs lost",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM, burner at priority 49: safety trips the injected fault does not explain",
+     "value": "0",
+     "unit": "of 40",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "unexpected safety trips: 0 of 40 captures",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM, burner at priority 49, kill motiond: watchdog trip, min / median / max",
+     "value": "47 / 48 / 69",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "watchdog_trip_ms n=10 min=47 median=48 max=69",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM, burner at priority 49, freeze safetyd: zero speed, min / median / max",
+     "value": "81 / 94.5 / 105",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "zero_speed_ms n=10 min=81 median=94.5 max=105",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM, burner at priority 49, kill actuatord: modelled deadman zero, min / median / max",
+     "value": "80 / 97.5 / 103",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "drive_zero_ms n=10 min=80 median=97.5 max=103",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM, burner at priority 49, freeze riskd: zero speed, min / median / max",
+     "value": "182 / 185 / 200",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+     "match": "zero_speed_ms n=10 min=182 median=185 max=200",
+     "run": "qnx_autorun.py --kvm --no-rearm stresshi --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "burnhi x10 per case, REARM=0, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

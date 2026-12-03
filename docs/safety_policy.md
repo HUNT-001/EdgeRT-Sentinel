@@ -259,3 +259,11 @@ were added in between), so this is not a controlled single-variable comparison.
 kernel shut down (`Shutdown[0]`, fault inside `nto_process`, riskd the running thread; `faults_20261204-011348_kernel_shutdown.txt`). TCG runs had the same two kinds of loss (one kernel shutdown at a
 SIGSTOP of motiond, one silent hang in a telemetryd freeze case; `faults_20261202-repeat30_failures.txt`). The cause is not known: it may be the QNX kernel, the virtual hardware, or how SIGSTOP is
 used here. No process in this stack can act once the kernel is gone. Only an independent hardware deadman covers this case; `drive_sim` is a software model inside the same guest and stops with it.
+
+## CPU burner just below motiond (2026-12-04, KVM)
+One `loadgen burn --prio 49` (motiond and riskd run at 50, motiond's receiver at 45), 10 runs of each of the four stress cases. One burner on 2 CPUs: it takes one CPU for the whole run and
+outranks the sensor replay, motiond's receiver, telemetryd and the test shell. Two burners were not tried, since they would also have starved the test itself.
+
+40 captures, 0 jobs lost, 0 unexplained trips. Min / median / max after injection: kill motiond, watchdog trip 47 / 48 / 69 ms; freeze safetyd, zero speed 81 / 94.5 / 105 ms; kill actuatord,
+modelled deadman zero 80 / 97.5 / 103 ms; freeze riskd, zero speed 182 / 185 / 200 ms. Where a motion summary exists, deadline misses are 0. This shows these cases with one CPU free;
+it says nothing about an overload of both CPUs above these priorities.
