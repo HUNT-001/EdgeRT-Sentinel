@@ -114,7 +114,6 @@ static void* receiver(void*) {
 }
 
 int main(int argc, char** argv) {
-    lock_memory("motiond");
     int prio = 0;
     long crash_after = -1, wedge_after = -1;
     ControllerConfig cc;

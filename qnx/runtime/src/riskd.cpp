@@ -13,7 +13,6 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
-    lock_memory("riskd");
     const char* name = "edgert_riskd";
     int prio = 0;
     bool persist = false;

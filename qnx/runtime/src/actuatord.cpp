@@ -25,7 +25,6 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
-    lock_memory("actuatord");
     int prio = 0;
     uint32_t cmd_timeout_ms = 100;
     SupervisorConfig sc;

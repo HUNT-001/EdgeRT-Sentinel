@@ -3,8 +3,6 @@
 #include <pthread.h>
 #include <sched.h>
 #include <signal.h>
-#include <stdio.h>
-#include <sys/mman.h>
 #include <string.h>
 #include <sys/dispatch.h>
 #include <sys/neutrino.h>
@@ -142,11 +140,6 @@ void ticker_close(Ticker* t) {
     ConnectDetach(t->coid);
     ChannelDestroy(t->chid);
     delete t;
-}
-
-void lock_memory(const char* proc) {
-    if (mlockall(MCL_CURRENT | MCL_FUTURE) == -1) fprintf(stderr, "MLOCK proc=%s FAILED errno=%d\n", proc, errno);
-    else fprintf(stderr, "MLOCK proc=%s ok\n", proc);
 }
 
 int set_fifo_priority(int prio) {
