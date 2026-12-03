@@ -3405,6 +3405,23 @@
       "SCHED_FIFO (RT=1)",
       "IPC change kept (batched telemetry), 2026-12-04"
      ]
+    },
+    {
+     "label": "CPU placement with runmasks (REVERTED): motiond cycle execution median / worst",
+     "value": "176 / 2858",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-053900_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=119 median=176 max=201",
+      "motiond.cycle.exec_max_us: n=20 min=355 median=726.5 max=2858"
+     ],
+     "run": "approach x20 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

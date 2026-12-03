@@ -320,3 +320,8 @@ The sender drains its ring every 20 ms and puts up to 16 events in one message (
 Fault set x3 on run 1: same final states, same telemetry-loss counts, 0 unexplained trips. It passes the rule, but a 3-6 % difference in the median is within the run-to-run variation of this VM,
 so no speed-up is claimed. Side effect: up to 20 ms of events (before: 5 ms) can be lost when a process exits.
 Later changes are compared with run 1 (74 / 3316 us) and need the same replication.
+
+### IPC change 4: explicit priorities and runmask - reverted
+All processes and helper threads already had explicit SCHED_FIFO priorities; nothing to change there. Tried: motiond, riskd, actuatord pinned to CPU 1, the others to CPU 0 (masks confirmed in the
+logs). KVM `approach` x20: motiond execution median 176 us against 74 us, worst 2858 against 3316 us, 0 misses. **Reverted** on the median; the fault sets were not run. The reason for the slowdown
+was not investigated. Other placements were not tried.
