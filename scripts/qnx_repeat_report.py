@@ -29,8 +29,8 @@ state_of = lambda e: (e["v2"] >> 20) & 15
 RECOVERY = ("latch_ms", "restart_ms", "reset_request_ms", "reset_accepted_ms", "left_stop_ms", "moving_ms", "normal_ms", "rearm_ms", "normal_after_reset_ms", "reset_call_ms",
             "moved_before_reset", "max_applied_before_reset", "second_inject_ms")   # item 8/9: recovery timing (ms after the injection unless stated)
 METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms") + RECOVERY
-STAT = re.compile(r"^STATS proc=(\w+) what=(\w+) n=(\d+) period_us min=(\d+) mean=(\d+) max=(\d+) sd=(\d+) jitter_max=(\d+) exec_us mean=(\d+) max=(\d+)", re.M)
-STAT_FIELDS = ("n", "period_min_us", "period_mean_us", "period_max_us", "period_sd_us", "jitter_max_us", "exec_mean_us", "exec_max_us")  # item 10
+STAT = re.compile(r"^STATS proc=(\w+) what=(\w+) n=(\d+) period_us min=(\d+) mean=(\d+) max=(\d+) sd=(\d+) jitter_max=(\d+) exec_us mean=(\d+) max=(\d+)(?: median=(\d+) p99=(\d+))?", re.M)
+STAT_FIELDS = ("n", "period_min_us", "period_mean_us", "period_max_us", "period_sd_us", "jitter_max_us", "exec_mean_us", "exec_max_us", "exec_median_us", "exec_p99_us")  # item 10; median/p99 added for the IPC tier
 ACCEL = os.environ.get("EDGERT_ACCEL", "tcg")   # "kvm" or "tcg", from the QEMU command line (qnx_autorun.py)
 isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
 EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
@@ -42,7 +42,7 @@ def unexpected(cap):
     end by stopping safetyd before actuatord, which logs a SUPERVISOR_LOST with a gap of about 100-113 ms: only a gap > 150 ms counts there.
     Fault captures: SUPERVISOR_LOST is expected only for safetyd faults (after the injection) and is not evaluated for kill actuatord;
     a SAFETYD trip is expected only for motiond faults (after the injection)."""
-    name = re.sub(r"_(burn|flood)$", "", cap["name"])   # (_rearm/_norearm stay: they matter below)
+    name = re.sub(r"_(burn|flood|burnhi)$", "", cap["name"])   # (_rearm/_norearm stay: they matter below)
     targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)) | ({"motiond", "safetyd", "actuatord"} if name.startswith("rearm_") else set()); text = "\n".join(cap["stacklog"]); out = []
     inj = re.search(r"INJECT t_ms=(\d+)", text); t0 = int(inj.group(1)) if inj else None
     sup = [(int(a), int(b)) for a, b in re.findall(r"ACT SUPERVISOR_LOST t_ms=(\d+) gap_ms=(\d+)", text)]
@@ -66,8 +66,9 @@ def one(cap):
     row = {"case": name, "run": cap["run"], "problems": "; ".join(problems), "events": len(events), "unexpected_trip": " | ".join(unexpected(cap))}
     m = re.search(r"INJECT t_ms=(\d+) action=\w+ target=\w+ pid=\d+ rc=(\d+)", text)
     for sm in STAT.finditer(text):   # per-process timing statistics (item 10), printed by each process at a graceful exit
-        vals = list(map(int, sm.groups()[2:]))
+        vals = [None if g is None else int(g) for g in sm.groups()[2:]]
         for fld, v in zip(STAT_FIELDS, vals):
+            if v is None: continue
             if fld.startswith("exec") and sm.group(2) in ("drive_refresh", "heartbeat_rx", "supervisor_tx"): continue   # period-only series
             row[f"stat:{sm.group(1)}.{sm.group(2)}.{fld}"] = v
     ms = re.search(r"MOTION summary cycles=(\d+) misses=(\d+) late=(\d+) max_late_us=(\d+) max_exec_us=(\d+) .*tele_dropped=(\d+) tele_failed=(\d+)", text)
@@ -164,7 +165,7 @@ for r in ux: lines.append(f"  {r['case']} run {r['run']}: {r['unexpected_trip']}
 fc = ROOT / "docs/results/workbench/fault_coverage.json"
 if fc.exists():
     j = json.loads(fc.read_text())
-    group = lambda c: ("qnx_timing" if c in ("approach_rt", "soak_ram") else "qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith(("_rearm", "_norearm")) or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
+    group = lambda c: ("qnx_timing" if c in ("approach_rt", "soak_ram") else "qnx_stress_hiprio" if c.endswith("_burnhi") else "qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith(("_rearm", "_norearm")) or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
                        else "qnx_concurrent" if c.startswith("fault_combo_") else "qnx_repeats")
     for g0 in dict.fromkeys(group(c) for c in stats):
         g = g0 + ("_kvm" if ACCEL == "kvm" else "")

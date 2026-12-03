@@ -31,6 +31,7 @@ FAULT_JOBS = [f"fault:{a}:{s}" for s in ("motiond", "safetyd", "actuatord", "ris
 # item 6: four fault cases, each with a low-priority CPU burner and with telemetry overload (use with --repeat 10)
 STRESS_CASES = [("kill", "motiond"), ("freeze", "safetyd"), ("kill", "actuatord"), ("freeze", "riskd")]
 STRESS_JOBS = [f"stress:{a}:{s}:{v}" for a, s in STRESS_CASES for v in ("burn", "flood")]
+STRESSHI_JOBS = [f"stress:{a}:{s}:burnhi" for a, s in STRESS_CASES]   # one burner just below motiond
 # item 7 (concurrent faults) and item 8 (recovery timing); qnx_combo.sh
 COMBO_JOBS = ["combo:riskd_motiond_delay", "combo:safetyd_actuatord_kill", "combo:safetyd_actuatord_freeze"]
 RECOVERY_JOBS = [f"combo:recover_{x}_freeze" for x in ("riskd", "motiond", "safetyd", "actuatord")]
@@ -101,7 +102,7 @@ def main():
     jobs = []
     names = []
     for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
-        names += (FAULT_JOBS if j == "faults" else STRESS_JOBS if j == "stress" else COMBO_JOBS if j == "concurrent" else RECOVERY_JOBS if j == "recovery" else REARM_JOBS if j == "rearm" else [j])
+        names += (FAULT_JOBS if j == "faults" else STRESS_JOBS if j == "stress" else STRESSHI_JOBS if j == "stresshi" else COMBO_JOBS if j == "concurrent" else RECOVERY_JOBS if j == "recovery" else REARM_JOBS if j == "rearm" else [j])
     for j in names:
         if j.startswith("fault:"):
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
@@ -112,7 +113,7 @@ def main():
         elif j in JOBS: jobs.append((j,) + JOBS[j])
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
-        else: sys.exit(f"unknown job {j!r}; use faults, stress, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
+        else: sys.exit(f"unknown job {j!r}; use faults, stress, stresshi, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
     if a.no_rearm:   # one switch for every target script (they default to REARM=1)
         jobs = [(k, n, f"export REARM=0; {c}; unset REARM", t) for k, n, c, t in jobs]
     jobs = jobs * max(1, a.repeat)
