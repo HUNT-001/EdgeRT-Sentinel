@@ -356,6 +356,9 @@ static void test_loopstats() {
     CHECK(near(s.period_sd_ns(), 0.5773502e6, 1e3));   // sample standard deviation of {20, 20, 21} ms
     CHECK(near(s.jitter_max_ns(), 21e6 - 61e6 / 3.0, 1e3));
     CHECK(near(s.exec_max_ns(), 5e6, 1) && near(s.exec_mean_ns(), 2.5e6, 1));
+    CHECK(s.exec_quantile_us(0.5) == 1000 && s.exec_quantile_us(0.99) == 5000 && s.exec_quantile_us(1.0) == 5000);  // exec {3,1,5,1} ms
+    LoopStats big; big.begin(MS); big.end(26 * MS);       // beyond the histogram: overflow bin
+    CHECK(big.exec_quantile_us(0.5) == LoopStats::BINS && near(big.exec_max_ns(), 25e6, 1));
     LoopStats one; one.begin(5 * MS); one.end(6 * MS);   // a single activation has no period
     CHECK(one.activations() == 1 && one.period_mean_ns() == 0 && one.jitter_max_ns() == 0 && near(one.exec_max_ns(), 1e6, 1));
 }
