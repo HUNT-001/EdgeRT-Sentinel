@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
         else { fprintf(stderr, "usage: riskd [--name N] [--prio P] [--persist]\n"); return 2; }
     }
     if (set_fifo_priority(prio) != 0) { perror("riskd: set priority"); return 1; }
-    Server* s = server_open(name, true);   // a client's timeout frees it even while riskd is frozen
+    Server* s = server_open(name);
     if (!s) { perror("riskd: server_open"); return 1; }
     if (persist) server_set_exit_when_idle(s, false);
     const RiskConfig cfg = default_risk_config();

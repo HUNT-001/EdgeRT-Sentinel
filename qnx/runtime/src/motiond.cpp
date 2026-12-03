@@ -161,8 +161,8 @@ int main(int argc, char** argv) {
     Client* risk_c = connect_retry(NAME_RISKD, 10000);
     Client* act_c = connect_retry(NAME_ACTUATORD, 10000);
     Client* safe = connect_retry(NAME_SAFETYD, 10000);
-    // A frozen server must not block the control loop. riskd's channel lets the kernel timeout of client_call() do that directly;
-    // actuatord calls run on a worker thread with a deadline.
+    // riskd and actuatord calls run on worker threads with a deadline: a frozen server cannot block the control loop
+    TimedCaller* risk = new TimedCaller(risk_c, prio);
     TimedCaller* act = new TimedCaller(act_c, prio);
     if (!risk_c || !act_c || !safe) { fprintf(stderr, "motiond: cannot reach riskd/actuatord/safetyd\n"); g_stop = 1; }
 
@@ -227,7 +227,7 @@ int main(int argc, char** argv) {
         rq.sensor = frame;
         RiskResponse rp;
         memset(&rp, 0, sizeof rp);
-        const int rn = client_call(risk_c, &rq, sizeof rq, &rp, sizeof rp, 10);
+        const int rn = risk->call(&rq, sizeof rq, &rp, sizeof rp, 10);
         const bool rok = rn == static_cast<int>(sizeof rp) && risk_response_usable(rp, rq.sequence);
         if (!rok) { ++riskd_err; tele.emit(EventCode::RISK_REJECTED, rq.sequence); }
 
