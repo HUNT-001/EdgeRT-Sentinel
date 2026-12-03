@@ -1,0 +1,3 @@
+# QNX repeated fault run 20261204-042738: 30 complete captures, 0 jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU (kvm), guest clock. source: faults_20261204-042738.csv
+fault_kill_actuatord: n=30 | detect_ms n=30 min=181 median=193.5 max=197 | drive_zero_ms n=30 min=77 median=89 max=110 | drive_deadman_ms n=30 min=77 median=89 max=110 | final=SAFE STOP:30
+unexpected safety trips: 0 of 30 captures (fail-safe direction; the injected fault does not explain them)

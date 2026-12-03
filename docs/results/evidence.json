@@ -3208,6 +3208,124 @@
       "SCHED_FIFO (RT=1)",
       "burnhi x10 per case, REARM=0, 2026-12-04"
      ]
+    },
+    {
+     "label": "IPC baseline: motiond cycle execution median of 20 runs / worst",
+     "value": "78.5 / 3436",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-032513_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=70 median=78.5 max=435",
+      "motiond.cycle.exec_max_us: n=20 min=501 median=714 max=3436"
+     ],
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "One-way actuator path (REVERTED): motiond cycle execution median / worst",
+     "value": "43 / 1049",
+     "unit": "us",
+     "source": "docs/results/repeats/faults_20261204-034945_summary.txt",
+     "match": [
+      "motiond.cycle.exec_median_us: n=20 min=35 median=43 max=48",
+      "motiond.cycle.exec_max_us: n=20 min=209 median=289.5 max=1049"
+     ],
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Actuator fault detection by motiond, baseline, kill actuatord: min / median / max",
+     "value": "84 / 90 / 92",
+     "unit": "ms",
+     "source": "docs/results/repeats/ipc_shm_actuator_motionfault.txt",
+     "match": "baseline run=20261204-033054 fault_kill_actuatord: n=3 min=84 median=90 max=92",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Actuator fault detection by motiond, baseline, freeze actuatord: min / median / max",
+     "value": "83 / 85 / 86",
+     "unit": "ms",
+     "source": "docs/results/repeats/ipc_shm_actuator_motionfault.txt",
+     "match": "baseline run=20261204-033054 fault_freeze_actuatord: n=3 min=83 median=85 max=86",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Actuator fault detection by motiond, candidate, kill actuatord: min / median / max",
+     "value": "103 / 106 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/ipc_shm_actuator_motionfault.txt",
+     "match": "candidate run=20261204-041427 fault_kill_actuatord: n=3 min=103 median=106 max=109",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Actuator fault detection by motiond, candidate, freeze actuatord: min / median / max",
+     "value": "104 / 105 / 116",
+     "unit": "ms",
+     "source": "docs/results/repeats/ipc_shm_actuator_motionfault.txt",
+     "match": "candidate run=20261204-041427 fault_freeze_actuatord: n=3 min=104 median=105 max=116",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "Actuator fault detection by motiond, candidate-kill-x30, kill actuatord: min / median / max",
+     "value": "101 / 113 / 117",
+     "unit": "ms",
+     "source": "docs/results/repeats/ipc_shm_actuator_motionfault.txt",
+     "match": "candidate-kill-x30 run=20261204-042738 fault_kill_actuatord: n=30 min=101 median=113 max=117",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
+    },
+    {
+     "label": "One-way actuator path (REVERTED): guest silent before injection in one job",
+     "value": "1",
+     "unit": "event",
+     "source": "docs/results/repeats/ipc_shm_actuator_hang_20261204-035550.txt",
+     "match": "job 5/42 fault:kill:actuatord, guest silent",
+     "run": "approach x20 / faults x3 on KVM. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "IPC candidate (reverted), 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

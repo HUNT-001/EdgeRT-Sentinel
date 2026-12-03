@@ -279,3 +279,19 @@ several times slower than the rest (its median was 435 us).
 
 **Limit, not changed by this work:** no process reconnects to a service that has restarted on its own. Clients connect once at start, so a lone restarted riskd, actuatord or safetyd is never used
 again; recovery needs the stack restarted.
+
+### IPC change 1: one-way actuator path (shared-memory slot + pulse) - reverted
+motiond wrote the command into a shared slot and sent a pulse; actuatord answered through a second slot read at the next cycle; actuatord refused slot commands older than 100 ms (a slot, unlike
+a message, outlives its sender). Host tests passed (76, 307 control checks).
+
+| KVM | baseline | candidate |
+|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 43 / 1049 us |
+| deadline misses | 0 | 0 |
+| fault set x3: final states, unexplained trips | 42 captures, 0 | 42 captures, same states, 0 |
+| `MOTION FAULT actuator` after kill, median | 90 ms | 113 ms (30 more runs) |
+| `MOTION FAULT actuator` after freeze, median | 85 ms | 105 ms |
+
+**Reverted:** actuator-fault detection became one cycle slower, because the answer to a command is only read a cycle later. Part of the cycle-time gain is also work leaving the measured cycle
+(motiond no longer waits for actuatord); end-to-end command latency was not measured. Lowering the failure limit from 5 to 4 cycles would likely restore the detection time; not tried.
+One job of the first fault run left the guest silent before the injection (`ipc_shm_actuator_hang_20261204-035550.txt`); 72 further captures had none. Cause unknown.
