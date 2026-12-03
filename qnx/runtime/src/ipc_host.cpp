@@ -36,7 +36,7 @@ struct Ticker {
     uint64_t start_ns, period_ns, k;
 };
 
-Server* server_open(const char* name) {
+Server* server_open(const char* name, bool) {   // host: client_call() always times out on its own
     Server* s = new Server{};
     s->exit_when_idle = true;
     path_for(name, &s->addr);

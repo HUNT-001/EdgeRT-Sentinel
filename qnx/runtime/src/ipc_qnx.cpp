@@ -25,9 +25,18 @@ struct Ticker {
     uint64_t start_ns, period_ns, k;
 };
 
-Server* server_open(const char* name) {
-    name_attach_t* a = name_attach(nullptr, name, 0);
+Server* server_open(const char* name, bool client_timeouts_unblock) {
+    dispatch_t* dpp = nullptr;
+    int chid = -1;
+    if (client_timeouts_unblock) {
+        chid = ChannelCreate(_NTO_CHF_DISCONNECT | _NTO_CHF_COID_DISCONNECT);   // deliberately no _NTO_CHF_UNBLOCK
+        if (chid == -1) return nullptr;
+        dpp = dispatch_create_channel(chid, DISPATCH_FLAG_NOLOCK);
+        if (!dpp) { ChannelDestroy(chid); return nullptr; }
+    }
+    name_attach_t* a = name_attach(dpp, name, 0);
     if (!a) return nullptr;
+    if (client_timeouts_unblock && a->chid != chid) { name_detach(a, 0); errno = EINVAL; return nullptr; }
     return new Server{a, 0, 0};
 }
 

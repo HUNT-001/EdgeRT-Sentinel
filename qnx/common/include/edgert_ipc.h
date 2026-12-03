@@ -27,7 +27,9 @@ constexpr int RX_TIMEOUT = -4;  // timeout elapsed, or a signal interrupted the 
 // buf must be at least 16 bytes (a QNX pulse is written there).
 
 // Create a named service. Returns nullptr on failure (errno set).
-Server* server_open(const char* name);
+// client_timeouts_unblock: QNX only. name_attach()'s own channel has _NTO_CHF_UNBLOCK, so a client's TimerTimeout cannot free it
+// while the server is frozen. With true the service gets a channel WITHOUT that flag and client_call()'s timeout holds by itself.
+Server* server_open(const char* name, bool client_timeouts_unblock = false);
 // Block up to timeout_ms (-1 = forever) for the next request or pulse. On a request returns a reply
 // handle >= 0 and sets *len to the size the SENDER sent (so oversize messages are detectable).
 int server_receive(Server* s, void* buf, size_t cap, size_t* len, int timeout_ms = -1);
