@@ -230,3 +230,16 @@ so the 10 ms loop quantises them). The worst single period over 20 runs is 31.8 
 limits, with the weakest margin on the heartbeat (28-32 ms against 60 ms). The worst motiond execution time was 11.6 ms in the 20 runs and 7.7 ms in the soak, below the 20 ms cycle. The short periods (motiond
 minimum 8.8 ms) are catch-up activations after a late one. This is emulated timing (QEMU TCG, 2 virtual CPUs, guest clock not verified): it shows software behaviour and ordering, not real-hardware latency, and
 the 3 soaks so far (two with the current runtime) already differ in maximum lateness (3.4-9.2 ms), so a margin should not be read off one run.
+
+## Soaks under KVM (2026-12-04)
+Two 10-minute RAM soaks with `qnx_autorun.py --kvm soak`; the QEMU command line of each run (`--enable-kvm --cpu host`) is recorded in `docs/results/runtime/qnx_accel_*.txt`. A virtual machine on a
+Windows/WSL2 host, not real hardware.
+
+| 10-minute soak | misses | late cycles | max lateness | motiond execution mean / max | source |
+|---|---|---|---|---|---|
+| TCG, 2026-12-03 (30076 cycles) | 0 | 3 | 9.2 ms | 1087 / 7740 us | `qnx_soak_ram_20261202-185059_stack.txt` |
+| KVM 1 (30075 cycles) | 0 | 1 | 9.4 ms | 115 / 3302 us | `qnx_soak_ram_20261203-134952_stack.txt` |
+| KVM 2 (30075 cycles) | 0 | 0 | 3.7 ms | 107 / 2691 us | `qnx_soak_ram_20261203-140007_stack.txt` |
+
+KVM cuts the execution time of the control cycle by about a factor of ten on average. Maximum lateness does not improve in the same way (9.4 ms in one KVM run, 3.7 ms in the other): the worst case
+here is set by when the host schedules the virtual CPUs, which a guest cannot control. No safetyd trip in either soak (the SUPERVISOR_LOST line at the end of each log is the shutdown order).

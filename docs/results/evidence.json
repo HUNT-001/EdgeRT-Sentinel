@@ -2978,6 +2978,90 @@
       "SCHED_FIFO (RT=1)",
       "REARM_PENDING default, 2026-12-03"
      ]
+    },
+    {
+     "label": "QNX KVM soak 1: control cycles / deadline misses / late cycles / max lateness (us) / max execution (us)",
+     "value": "30075 / 0 / 1 / 9382 / 3302",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-134952_stack.txt",
+     "match": "MOTION summary cycles=30075 misses=0 late=1 max_late_us=9382 max_exec_us=3302",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 1 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM soak 1: motiond cycle execution time, mean / max",
+     "value": "115 / 3302",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-134952_stack.txt",
+     "match": "STATS proc=motiond what=cycle n=30132 period_us min=11828 mean=20000 max=28226 sd=191 jitter_max=8226 exec_us mean=115 max=3302",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 1 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM soak 1: acceleration recorded from the QEMU command line",
+     "value": "kvm",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_accel_20261204-004948.txt",
+     "match": "accel=kvm",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 1 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM soak 2: control cycles / deadline misses / late cycles / max lateness (us) / max execution (us)",
+     "value": "30075 / 0 / 0 / 3720 / 2691",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-140007_stack.txt",
+     "match": "MOTION summary cycles=30075 misses=0 late=0 max_late_us=3720 max_exec_us=2691",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 2 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM soak 2: motiond cycle execution time, mean / max",
+     "value": "107 / 2691",
+     "unit": "us",
+     "source": "docs/results/runtime/qnx_soak_ram_20261203-140007_stack.txt",
+     "match": "STATS proc=motiond what=cycle n=30131 period_us min=16762 mean=20000 max=22959 sd=181 jitter_max=3238 exec_us mean=107 max=2691",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 2 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM soak 2: acceleration recorded from the QEMU command line",
+     "value": "kvm",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_accel_20261204-010003.txt",
+     "match": "accel=kvm",
+     "run": "qnx_autorun.py --kvm soak, KVM soak 2 of 2. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "10-minute soak, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
