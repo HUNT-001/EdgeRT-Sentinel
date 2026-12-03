@@ -1,7 +1,7 @@
 # Work plan after Tier B (replaces the old Tier C, which is not to be started)
 
 Rules: one commit per change; call out safety-logic changes; no push; no attribution lines; every claim from a captured QNX log, in evidence.json with source and match.
-Feature freeze Dec 12 (maintainer's calendar, IST).
+Feature freeze Dec 10 (maintainer's calendar, IST; corrected from Dec 12 on 2026-12-04).
 
 In order:
 - (a) REARM_PENDING default in all scripts (flag to disable), full fault set rerun, commit. DONE 2026-12-03.

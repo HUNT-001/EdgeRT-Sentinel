@@ -28,7 +28,9 @@ if [ "$REARM" != 0 ]; then mkdir -p "$LOGDIR/state" 2>/dev/null; SD="--state-dir
 if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
 case "$CASE" in recover_*|rearm_*) NAME="$CASE";; *) NAME="fault_combo_$CASE";; esac
 # names: unsuffixed = default (REARM on); _norearm = disabled. The item 9 case always says which one it was.
-if [ "$REARM" = 0 ]; then NAME="${NAME}_norearm"; elif [ "$CASE" = rearm_double_restart ]; then NAME="${NAME}_rearm"; fi
+case "$CASE" in   # concurrent cases restart nothing, so the flag does not change them and their names stay comparable
+  recover_*|rearm_*) if [ "$REARM" = 0 ]; then NAME="${NAME}_norearm"; elif [ "$CASE" = rearm_double_restart ]; then NAME="${NAME}_rearm"; fi;;
+esac
 RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
 echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"

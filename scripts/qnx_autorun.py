@@ -106,7 +106,7 @@ def main():
         if j.startswith("fault:"):
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j.startswith("combo:"):
-            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
+            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
         elif j.startswith("stress:"):
             _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
@@ -188,8 +188,10 @@ def main():
         qline = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
         accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
         print("QEMU acceleration:", accel, flush=True)
-        if any(j[0].startswith("soak") for j in jobs):
-            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the soak run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
+        os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
+        if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
+        if a.kvm or any(j[0].startswith("soak") for j in jobs):
+            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
         print("shutting QEMU down ...", flush=True)
     finally:
         stop(con)

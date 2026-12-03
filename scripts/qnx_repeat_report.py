@@ -7,7 +7,7 @@ Also merges the per-case statistics into the "qnx_repeats" key of docs/results/w
 Usage: PYTHONPATH=host python3 scripts/qnx_repeat_report.py console.log [console2.log ...] [stamp]
 Several console logs (e.g. a run that was interrupted and resumed in a second boot) are merged into one report; a capture that
 has no END marker (interrupted run) is not counted."""
-import csv, gzip, json, re, shutil, statistics, sys
+import csv, gzip, json, os, re, shutil, statistics, sys
 from pathlib import Path
 from edgert import qnxcap
 
@@ -31,6 +31,7 @@ RECOVERY = ("latch_ms", "restart_ms", "reset_request_ms", "reset_accepted_ms", "
 METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms", "drive_zero_ms", "drive_deadman_ms") + RECOVERY
 STAT = re.compile(r"^STATS proc=(\w+) what=(\w+) n=(\d+) period_us min=(\d+) mean=(\d+) max=(\d+) sd=(\d+) jitter_max=(\d+) exec_us mean=(\d+) max=(\d+)", re.M)
 STAT_FIELDS = ("n", "period_min_us", "period_mean_us", "period_max_us", "period_sd_us", "jitter_max_us", "exec_mean_us", "exec_max_us")  # item 10
+ACCEL = os.environ.get("EDGERT_ACCEL", "tcg")   # "kvm" or "tcg", from the QEMU command line (qnx_autorun.py)
 isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
 EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
 SENSOR = {"sensor_stale": "Stale sensor data", "dropout_recovery": "Sensor dropout", "invalid_frame": "Invalid sensor frame", "low_confidence": "Low-confidence reading"}
@@ -41,7 +42,8 @@ def unexpected(cap):
     end by stopping safetyd before actuatord, which logs a SUPERVISOR_LOST with a gap of about 100-113 ms: only a gap > 150 ms counts there.
     Fault captures: SUPERVISOR_LOST is expected only for safetyd faults (after the injection) and is not evaluated for kill actuatord;
     a SAFETYD trip is expected only for motiond faults (after the injection)."""
-    name = re.sub(r"_(burn|flood)$", "", cap["name"])   # (_rearm/_norearm stay: they matter below); targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)) | ({"motiond", "safetyd", "actuatord"} if name.startswith("rearm_") else set()); text = "\n".join(cap["stacklog"]); out = []
+    name = re.sub(r"_(burn|flood)$", "", cap["name"])   # (_rearm/_norearm stay: they matter below)
+    targets = set(re.findall(r"motiond|safetyd|actuatord|riskd|telemetryd", name)) | ({"motiond", "safetyd", "actuatord"} if name.startswith("rearm_") else set()); text = "\n".join(cap["stacklog"]); out = []
     inj = re.search(r"INJECT t_ms=(\d+)", text); t0 = int(inj.group(1)) if inj else None
     sup = [(int(a), int(b)) for a, b in re.findall(r"ACT SUPERVISOR_LOST t_ms=(\d+) gap_ms=(\d+)", text)]
     trip = [(int(a), int(b)) for a, b in re.findall(r"SAFETYD trip t_ms=(\d+) gap_ms=(\d+)", text)]
@@ -124,7 +126,7 @@ with gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst:
     for lg in logs:
         with open(lg, "rb") as src: shutil.copyfileobj(src, dst)
 
-lines = [f"# QNX repeated fault run {stamp}: {len(rows)} complete captures, {sum(failed.values())} jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU, guest clock. source: faults_{stamp}.csv"]
+lines = [f"# QNX repeated fault run {stamp}: {len(rows)} complete captures, {sum(failed.values())} jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU ({ACCEL}), guest clock. source: faults_{stamp}.csv"]
 stats = {}
 for case in dict.fromkeys(r["case"] for r in rows):
     rs = [r for r in rows if r["case"] == case]; bad = sum(1 for r in rs if r["problems"])
@@ -164,11 +166,12 @@ if fc.exists():
     j = json.loads(fc.read_text())
     group = lambda c: ("qnx_timing" if c in ("approach_rt", "soak_ram") else "qnx_stress" if c.endswith(("_burn", "_flood")) else "qnx_rearm" if c.endswith(("_rearm", "_norearm")) or c.startswith("rearm_") else "qnx_recovery" if c.startswith("recover_")
                        else "qnx_concurrent" if c.startswith("fault_combo_") else "qnx_repeats")
-    for g in dict.fromkeys(group(c) for c in stats):
-        old = j.get(g, {}) if g == "qnx_rearm" else {}   # item 9 is run twice (without and with --rearm): the two batches share one key
+    for g0 in dict.fromkeys(group(c) for c in stats):
+        g = g0 + ("_kvm" if ACCEL == "kvm" else "")
+        old = j.get(g, {}) if g0 == "qnx_rearm" else {}   # item 9 is run twice (without and with --rearm): the two batches share one key
         srcs = old.get("sources", []) if old.get("stamp") != stamp else old.get("sources", [])
         src = f"docs/results/repeats/faults_{stamp}_summary.txt"
-        j[g] = {"stamp": stamp, "source": src, "sources": srcs + ([src] if src not in srcs else []) if g == "qnx_rearm" else [src],
-                "cases": {**old.get("cases", {}), **{c: v for c, v in stats.items() if group(c) == g}}}
+        j[g] = {"accel": ACCEL, "stamp": stamp, "source": src, "sources": srcs + ([src] if src not in srcs else []) if g0 == "qnx_rearm" else [src],
+                "cases": {**old.get("cases", {}), **{c: v for c, v in stats.items() if group(c) == g0}}}
     fc.write_text(json.dumps(j, indent=1))
 print("\n".join(lines))
