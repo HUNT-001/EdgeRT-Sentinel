@@ -15,7 +15,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "edgert_placement.h"
 #include "edgert_control.h"
 #include "edgert_loopstats.h"
 #include "edgert_protocol.h"
@@ -26,7 +25,6 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
-    place_on_cpu("actuatord", CPUMASK_CONTROL);
     int prio = 0;
     uint32_t cmd_timeout_ms = 100;
     SupervisorConfig sc;

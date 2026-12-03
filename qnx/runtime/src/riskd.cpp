@@ -5,7 +5,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "edgert_placement.h"
 #include "edgert_ipc.h"
 #include "edgert_loopstats.h"
 #include "edgert_risk_adapter.h"
@@ -14,7 +13,6 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
-    place_on_cpu("riskd", CPUMASK_CONTROL);
     const char* name = "edgert_riskd";
     int prio = 0;
     bool persist = false;

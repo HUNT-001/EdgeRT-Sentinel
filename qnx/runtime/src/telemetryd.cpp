@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "edgert_placement.h"
 #include "svc_common.h"
 #include "tele_tx.h"
 
@@ -34,7 +33,6 @@ static const char* ev_name(uint16_t e) {
 }
 
 int main(int argc, char** argv) {
-    place_on_cpu("telemetryd", CPUMASK_SUPERVISION);
     int prio = 0;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);

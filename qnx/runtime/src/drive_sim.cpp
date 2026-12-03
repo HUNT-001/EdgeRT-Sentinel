@@ -8,7 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "edgert_placement.h"
 #include "edgert_control.h"
 #include "edgert_protocol.h"
 #include "svc_common.h"
@@ -16,7 +15,6 @@
 using namespace edgert;
 
 int main(int argc, char** argv) {
-    place_on_cpu("drive_sim", CPUMASK_SUPERVISION);
     int prio = 0;
     DriveDeadmanConfig cfg;
     for (int i = 1; i < argc; ++i) {
