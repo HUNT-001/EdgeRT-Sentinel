@@ -2950,6 +2950,34 @@
       "SCHED_FIFO (RT=1)",
       "10-minute soak, 2026-12-03"
      ]
+    },
+    {
+     "label": "QNX default scripts: restarted actuatord comes up in REARM_PENDING after the latch holders are restarted",
+     "value": "REARM_PENDING",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_rearm_double_restart_rearm_20261203-021713_stack.txt",
+     "match": "ACT REARM_PENDING t_ms=318127",
+     "run": "qnx_autorun.py faults reset_refusal approach combo:rearm_double_restart, one boot, default scripts (REARM_PENDING on). Single runs, emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "REARM_PENDING default, 2026-12-03"
+     ]
+    },
+    {
+     "label": "QNX default scripts (REARM_PENDING on): operator reset after a safetyd kill is still refused (opctl exit code)",
+     "value": "3",
+     "unit": "",
+     "source": "docs/results/runtime/qnx_reset_refusal_20261203-021639_stack.txt",
+     "match": "OPCTL rc=3",
+     "run": "qnx_autorun.py faults reset_refusal approach combo:rearm_double_restart, one boot, default scripts (REARM_PENDING on). Single runs, emulated.",
+     "date": "2026-12-03",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, TCG emulation)",
+      "SCHED_FIFO (RT=1)",
+      "REARM_PENDING default, 2026-12-03"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
@@ -3105,17 +3133,17 @@
      "label": "Control checks",
      "value": "292",
      "unit": "checks passed",
-     "source": "docs/results/host/run_tests_2026-12-03_tierB.txt",
+     "source": "docs/results/host/run_tests_rearm_default.txt",
      "match": "CONTROL TEST: PASS (292 checks)",
      "run": "run_tests.sh",
      "date": "2026-12-03"
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "74",
+     "value": "76",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_2026-12-03_tierB.txt",
-     "match": "74 passed in",
+     "source": "docs/results/host/run_tests_rearm_default.txt",
+     "match": "76 passed in",
      "run": "run_tests.sh (pytest)",
      "date": "2026-12-03",
      "detail": "The earlier 19 are the golden-model property tests."

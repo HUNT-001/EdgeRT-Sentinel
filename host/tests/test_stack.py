@@ -362,3 +362,22 @@ def test_restart_pair_after_safetyd_trip(tmp_path, rearm):
             p.kill()
         for p in procs:
             p.wait()
+
+
+@pytest.mark.parametrize("rearm", [None, "0"])
+def test_stack_run_enables_rearm_by_default(tmp_path, rearm):
+    """scripts: REARM_PENDING is on unless REARM=0, and markers of an earlier run in the same LOGDIR never carry over."""
+    csv = tmp_path / "invalid_frame.csv"
+    csv.write_text("\n".join(sc.to_csv_lines(sc.expand(sc.load(ROOT / "scenarios" / "invalid_frame.yaml")))) + "\n")
+    state = tmp_path / "logs" / "state"
+    state.mkdir(parents=True)
+    for n in ("actuatord", "safetyd", "motiond"):
+        (state / f"{n}.started").write_text("stale\n")       # left over from an earlier run
+    env = {"LOGDIR": str(tmp_path / "logs"), "TAIL_MS": "300", "PATH": "/usr/bin:/bin"}
+    if rearm is not None:
+        env["REARM"] = rearm
+    r = subprocess.run(["sh", str(ROOT / "scripts" / "stack_run.sh"), str(BIN), str(csv)], env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stdout[-2000:]
+    assert "REARM_PENDING" not in r.stdout                    # a first start, not a restart
+    markers = [(state / f"{n}.started").exists() for n in ("actuatord", "safetyd", "motiond")]
+    assert markers == ([True] * 3 if rearm is None else [False] * 3), markers

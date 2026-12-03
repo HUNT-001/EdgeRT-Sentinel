@@ -20,6 +20,6 @@ Work in this repo directly (WSL `~/EdgeRT-Sentinel`). There is no other copy tha
 - Commits and PRs: written as the maintainer (first person). No AI attribution lines, no "generated with", no session links.
 - Keep outputs concise.
 
-Tier B (2026-12-03): stress variants, concurrent faults, recovery timing, REARM_PENDING (opt-in `--state-dir` / `REARM=1`, a safety-logic change) and per-process timing statistics are in docs/safety_policy.md; QNX data in docs/results/repeats/. About 1 in 100 captures shows a fail-safe trip the injected fault does not explain (guest stall suspected, not proven).
+Tier B (2026-12-03): stress variants, concurrent faults, recovery timing, REARM_PENDING (`--state-dir`, on by default in the stack scripts, `REARM=0` disables; a safety-logic change) and per-process timing statistics are in docs/safety_policy.md; QNX data in docs/results/repeats/. About 1 in 100 captures shows a fail-safe trip the injected fault does not explain (guest stall suspected, not proven).
 
 Open work: see TASKS.md (runtime limitations to fix and verify on QNX).

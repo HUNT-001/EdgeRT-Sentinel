@@ -12,7 +12,7 @@ RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
 echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"
 echo "@@INFO target_clock=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) (guest clock, not verified)"
-echo "@@INFO scenario=$CSV rt=$RT soak=${SOAK:-0} motiond_args=$*"
+echo "@@INFO scenario=$CSV rt=$RT soak=${SOAK:-0} motiond_args=$* rearm=${REARM:-1}"
 echo "@@STACKLOG-BEGIN"
 sh ./stack_run.sh . "$CSV" "$@" 2>&1
 RC=$?

@@ -34,7 +34,7 @@ STRESS_JOBS = [f"stress:{a}:{s}:{v}" for a, s in STRESS_CASES for v in ("burn", 
 # item 7 (concurrent faults) and item 8 (recovery timing); qnx_combo.sh
 COMBO_JOBS = ["combo:riskd_motiond_delay", "combo:safetyd_actuatord_kill", "combo:safetyd_actuatord_freeze"]
 RECOVERY_JOBS = [f"combo:recover_{x}_freeze" for x in ("riskd", "motiond", "safetyd", "actuatord")]
-REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # with --rearm both run; the baseline (no --rearm) runs only the first, see docs  # item 9: run with and without --rearm
+REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # item 9. Baseline without REARM_PENDING: --no-rearm combo:rearm_double_restart
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
@@ -95,7 +95,7 @@ def main():
     ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
     ap.add_argument("--no-import", action="store_true")
     ap.add_argument("--kvm", action="store_true", help="require KVM: abort unless /dev/kvm is writable (mkqnximage then passes --enable-kvm itself); the QEMU command line is recorded for soak runs")
-    ap.add_argument("--rearm", action="store_true", help="combo/recovery jobs: start every process with --state-dir (REARM_PENDING after a restart, item 9)")
+    ap.add_argument("--no-rearm", action="store_true", help="all jobs: REARM=0, no --state-dir (REARM_PENDING is on by default in the target scripts, item 9)")
     ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
     a = ap.parse_args()
     jobs = []
@@ -106,13 +106,15 @@ def main():
         if j.startswith("fault:"):
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j.startswith("combo:"):
-            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("_rearm" if a.rearm else ""), f"{'REARM=1 ' if a.rearm else ''}sh ./qnx_combo.sh {c}", 120))
+            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
         elif j.startswith("stress:"):
             _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
         else: sys.exit(f"unknown job {j!r}; use faults, stress, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
+    if a.no_rearm:   # one switch for every target script (they default to REARM=1)
+        jobs = [(k, n, f"export REARM=0; {c}; unset REARM", t) for k, n, c, t in jobs]
     jobs = jobs * max(1, a.repeat)
     sdp = os.environ.get("QNX_SDP", str(Path.home() / "qnx800")); vm = os.environ.get("EDGERT_VM_DIR", str(Path.home() / "edgert-qnxvm"))
     if subprocess.run([sys.executable, "-c", "import edgert"], cwd=ROOT / "host", capture_output=True).returncode != 0 and not os.environ.get("PYTHONPATH"):

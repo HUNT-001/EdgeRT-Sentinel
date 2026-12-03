@@ -12,23 +12,28 @@ BIN=${BIN:-.}; CSV=${CSV:-hold_far.csv}
 if [ "$(uname -s)" = "QNX" ]; then RT=${RT:-1}; LOGDIR=${LOGDIR:-/dev/shmem/edgert}; else LOGDIR=${LOGDIR:-/tmp/edgert_fault}; fi
 export RT LOGDIR
 mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
+# REARM_PENDING (item 9) is ON by default: actuatord, safetyd and motiond get --state-dir. REARM=0 disables it.
+# The markers are removed by name, not chained after mkdir: on QNX /dev/shmem a failing mkdir must not leave an earlier run's markers behind.
+REARM=${REARM:-1}; SD=""
+rm -f "$LOGDIR/state/actuatord.started" "$LOGDIR/state/safetyd.started" "$LOGDIR/state/motiond.started"
+if [ "$REARM" != 0 ]; then mkdir -p "$LOGDIR/state" 2>/dev/null; SD="--state-dir $LOGDIR/state"; fi
 if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
 case "${STRESS:-}" in ""|burn|flood) ;; *) echo "STRESS must be burn or flood"; exit 2;; esac
 NAME="fault_${ACT}_${SVC}${STRESS:+_$STRESS}"; RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
 echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"
 echo "@@INFO target_clock=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) (guest clock, not verified)"
-echo "@@INFO scenario=$CSV rt=${RT:-0} fault=$ACT $SVC fault_at_s=8 observe_s=6 stress=${STRESS:-none}"
+echo "@@INFO scenario=$CSV rt=${RT:-0} fault=$ACT $SVC fault_at_s=8 observe_s=6 stress=${STRESS:-none} rearm=$REARM"
 echo "@@STACKLOG-BEGIN"
 "$BIN/telemetryd" $P_TELE > "$LOGDIR/telemetry.jsonl" 2> "$LOGDIR/telemetryd.log" & PT=$!
 sleep 1
 "$BIN/drive_sim" $P_DRIVE > "$LOGDIR/drive_sim.log" 2>&1 & PD=$!   # software model of a hardware deadman
 sleep 1
-"$BIN/actuatord" --drive $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PA=$!
-"$BIN/safetyd" $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd.log" 2>&1 & PS=$!
+"$BIN/actuatord" --drive $SD $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PA=$!
+"$BIN/safetyd" $SD $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd.log" 2>&1 & PS=$!
 "$BIN/riskd" $P_RISK --persist > "$LOGDIR/riskd.log" 2>&1 & PR=$!
 sleep 1
-"$BIN/motiond" $P_MOT > "$LOGDIR/motiond.log" 2>&1 & PM=$!
+"$BIN/motiond" $SD $P_MOT > "$LOGDIR/motiond.log" 2>&1 & PM=$!
 sleep 1
 if [ -n "$STRESS" ]; then   # background load starts before the sensor replay, so the whole observed window is under load
   if [ "$STRESS" = burn ]; then L1="$BIN/loadgen burn --prio 5"; else L1="$BIN/loadgen flood --prio 19"; fi

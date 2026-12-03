@@ -22,7 +22,7 @@ Not in the "five", listed for completeness: `sensor_replayd` (harness source: re
 
 ## 2. Safety state machine (Controller, `control.h:42-90`)
 
-States: NORMAL (0), DEGRADED (1), SAFE_STOP (2), REARM_PENDING (3, item 9, only with `--state-dir`). Power-up state is DEGRADED (`control.h`, `Controller::state_`), or REARM_PENDING for a restarted motiond. SAFE_STOP and REARM_PENDING are latches.
+States: NORMAL (0), DEGRADED (1), SAFE_STOP (2), REARM_PENDING (3, item 9, only with `--state-dir`, which the stack scripts pass by default). Power-up state is DEGRADED (`control.h`, `Controller::state_`), or REARM_PENDING for a restarted motiond. SAFE_STOP and REARM_PENDING are latches.
 Per cycle the order of evaluation is: (1) external stop, (2) latched handling or health check, (3) speed target.
 
 | From | To | Guard (all must hold) | Code |
@@ -58,7 +58,7 @@ unhealthy counter, 6 is only evaluated while the input is healthy. Reason `REARM
 deadline miss is counted and logged (`motiond.cpp:306`), it does not stop the vehicle.
 
 ### REARM_PENDING (item 9)
-A process that restarts does not know what its previous incarnation had latched. With `--state-dir DIR` (off by default; `REARM=1` in the scripts) each of actuatord, safetyd and
+A process that restarts does not know what its previous incarnation had latched. With `--state-dir DIR` (off in the bare binaries; on by default in the stack scripts, `REARM=0` disables it) each of actuatord, safetyd and
 motiond writes `DIR/<name>.started` at start; finding the file means "restart". The restarted process then comes up stopped and cannot leave by itself:
 - actuatord: latched at once, reason REARM_PENDING (10), output 0, `ACT REARM_PENDING`; released only by the existing guarded path (SafetyCommand DEGRADED from safetyd, which needs an operator reset, and only while safetyd's supervisor pulses are fresh, `actuatord.cpp:119`).
 - safetyd: its monitor starts tripped (`SafetyMonitor::trip_now`), sends SAFE_STOP with reason REARM_PENDING to actuatord, and is cleared only by an operator reset that arrives while motiond's heartbeats are fresh (`safetyd.cpp`).

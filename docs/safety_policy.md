@@ -177,7 +177,7 @@ the new processes know nothing: actuatord starts unlatched, safetyd untripped, m
 On QNX under QEMU, 10 of 10 runs did exactly that: motiond killed (safetyd latches), actuatord + safetyd + motiond + sensor replay restarted 1.1 s later, no operator
 action: applied speed reached 1000 mm/s before the reset (`rearm_double_restart`, summary `faults_20261203-053319_summary.txt`).
 
-**The change** (opt-in with `--state-dir DIR`, `REARM=1` in the scripts; without it nothing changes). Each of actuatord, safetyd and motiond leaves `DIR/<name>.started`; finding it at
+**The change** (`--state-dir DIR`; in the binaries it is off unless given, in all target and host stack scripts it is **on by default**, `REARM=0` or `qnx_autorun.py --no-rearm` disables it). Each of actuatord, safetyd and motiond leaves `DIR/<name>.started`; finding it at
 start means "restart". The restarted process comes up in REARM_PENDING: actuatord latched with reason REARM_PENDING (10), safetyd tripped and sending SAFE_STOP with that reason,
 motiond's Controller in the new state REARM_PENDING (3). It is left only through the operator reset path with all guards: operator request, fresh safetyd heartbeat, fresh actuatord
 supervisor pulses, inputs healthy now and for 25 consecutive cycles, risk not CRITICAL, no external stop (details and code locations: `docs/contracts.md`).
@@ -196,8 +196,11 @@ operator reset re-arms. QNX rerun (QEMU, 10 runs each, `qnx_autorun.py rearm`):
 | NORMAL after the reset request (ms) | no reset needed | 566 / 576 / 601 |
 | `recover_motiond_freeze` (no restart; the existing recovery) with `--state-dir` | | unchanged: re-arm 64 / 72.5 / 80 ms, NORMAL 565 / 574 / 582 ms, 10 of 10 |
 
-**Decision for the maintainer.** `--state-dir` is not on by default in `stack_run.sh` or the QNX scripts (set `REARM=1`); turning it on changes what a plain restart of the processes does
-(it then needs an operator reset). **Limitation:** the clients of a server connect once at start and have no reconnect logic, so restarting one server alone leaves its clients with a dead
+**Default (changed after Tier B).** `stack_run.sh`, `qnx_faultcase.sh`, `qnx_combo.sh`, `qnx_resetcase.sh` (and `qnx_capture.sh` through `stack_run.sh`) enable it unless `REARM=0`; each run removes the previous
+run's marker files by name before starting, so a first start is never mistaken for a restart. A plain restart of the processes inside one run now needs an operator reset. QNX rerun with the default
+(QEMU, one boot, 2026-12-03): the 14 fault cases behave as before, the reset after a safetyd kill is still refused, none of the 17 captures started in REARM_PENDING, and the restart case stayed at 0
+until the operator reset. The workbench (`edgert workbench`) is not a script and still starts the processes without `--state-dir`; its "Restart stack" button discards the latch, as its dialog says.
+**Limitation:** the clients of a server connect once at start and have no reconnect logic, so restarting one server alone leaves its clients with a dead
 connection; REARM_PENDING covers the restart of all latch holders. Emulated (QEMU); a marker file in RAM is not a hardware-backed non-volatile latch.
 
 ## Timing statistics (item 10, QNX under QEMU, 2026-12-03)
