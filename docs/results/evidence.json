@@ -3062,6 +3062,68 @@
       "SCHED_FIFO (RT=1)",
       "10-minute soak, 2026-12-04"
      ]
+    },
+    {
+     "label": "QNX KVM repeat of stress + concurrent sets: complete captures / jobs lost",
+     "value": "108 / 2",
+     "unit": "of 110",
+     "source": "docs/results/repeats/faults_20261204-011348_summary.txt",
+     "match": "108 complete captures, 2 jobs lost to a guest hang or kernel shutdown",
+     "run": "qnx_autorun.py --kvm --no-rearm stress concurrent --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "stress x10 + concurrent x10, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM repeat of stress + concurrent sets: safety trips the injected fault does not explain",
+     "value": "0",
+     "unit": "of 108",
+     "source": "docs/results/repeats/faults_20261204-011348_summary.txt",
+     "match": "unexpected safety trips: 0 of 108 captures",
+     "run": "qnx_autorun.py --kvm --no-rearm stress concurrent --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "stress x10 + concurrent x10, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM: guest kernel shutdown right after SIGSTOP of riskd under CPU load",
+     "value": "1",
+     "unit": "event",
+     "source": "docs/results/repeats/faults_20261204-011348_kernel_shutdown.txt",
+     "match": [
+      "Shutdown[0] S/C/F=5/4/3",
+      "INJECT t_ms=845795 action=stop target=riskd"
+     ],
+     "run": "qnx_autorun.py --kvm --no-rearm stress concurrent --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "stress x10 + concurrent x10, REARM=0, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX KVM: guest stopped producing output right after SIGSTOP of riskd under flood load",
+     "value": "1",
+     "unit": "event",
+     "source": "docs/results/repeats/faults_20261204-011348_failures.txt",
+     "match": [
+      "job 74/110 stress:freeze:riskd:flood: TimeoutError",
+      "INJECT t_ms=1958973 action=stop target=riskd"
+     ],
+     "run": "qnx_autorun.py --kvm --no-rearm stress concurrent --repeat 10. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "stress x10 + concurrent x10, REARM=0, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."

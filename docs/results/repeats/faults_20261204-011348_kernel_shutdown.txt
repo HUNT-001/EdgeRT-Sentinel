@@ -1,0 +1,26 @@
+# Excerpt of the guest console, job 106/110 stress:freeze:riskd:burn, KVM run 20261204-011348 (full console in faults_20261204-011348_console.log.gz)
+@@EDGERT-CAPTURE-BEGIN name=fault_freeze_riskd_burn run=20261203-155235
+@@INFO uname=QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+@@INFO target_clock=2026-12-03T15:52:35Z (guest clock, not verified)
+@@INFO scenario=hold_far.csv rt=1 fault=freeze riskd fault_at_s=8 observe_s=6 stress=burn rearm=0
+@@STACKLOG-BEGIN
+INJECT t_ms=845795 action=stop target=riskd pid=10321942 rc=0
+
+Shutdown[0] S/C/F=5/4/3 C/D=ffff800000002050/ffff8000000e10c0 kernel persona
+QNX Version 8.0.0 Release 2026/06/05-16:26:03EDT KSB:ffff800005c22000
+[0]PID-TID=10321942-1 P/T FL=49020084/00000000 S:02 M FL=00000013/00000000 S:02 "./riskd"
+[0]ASPACE PID=10235906 PF=49000400 "proc/boot/sh"
+[1]PID-TID=1-4 P/T FL=09011001/00000000 S:02 M FL=00006003/00000000 S:02 "/proc/boot/procnto-smp-instr"
+[1]ASPACE PID=10342423 PF=49000004 "./motiond"
+x86_64 context[ffff800005c22ea8]:
+0000: ffff800005c22b60 ffff800005b7b680 ffff800004e6d581 ffff800005c22ea8
+0020: 000000000000007e ffff800005c22df0 0000000000000000 ffff800005b7b680
+0040: ffff800005c22b28 ffff800004e6d5e1 0000000000001246 ffff80000593c390
+0060: ffff800005c22b60 0000000000000004 0000000040000000 ffff80000006c37e
+0080: 0000000000000020 0000000000001297 ffff800005c22b08 0000000000000028
+instruction[ffff80000006c37e] (nto_process@1132):
+eb 0a 3e f1 0a 00 00 80 ff ff 6c 04 90 0f 1f 44 00 00 f6 43 04 10 74 6a 66 83 
+stack[ffff800005c22b08]:
+0000:>ffff800005c22df0 0000000000000002 ffff800005c22df0 ffff800005c22b60
+0020: ffff800005c22b58 ffff800000065ae0 ffff800004e85000 ffff800005c22dc0
+0040: ffff800004e85000 ffff800005c22dc0 ffff800004e8afa0

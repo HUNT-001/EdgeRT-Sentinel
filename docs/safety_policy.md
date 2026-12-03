@@ -243,3 +243,19 @@ Windows/WSL2 host, not real hardware.
 
 KVM cuts the execution time of the control cycle by about a factor of ten on average. Maximum lateness does not improve in the same way (9.4 ms in one KVM run, 3.7 ms in the other): the worst case
 here is set by when the host schedules the virtual CPUs, which a guest cannot control. No safetyd trip in either soak (the SUPERVISOR_LOST line at the end of each log is the shutdown order).
+
+## Stress and concurrent sets repeated under KVM (2026-12-04)
+Same cases and counts as the TCG runs, REARM off as it was then (`--kvm --no-rearm stress concurrent --repeat 10`). The binaries are newer than in the TCG runs (timing statistics and REARM code
+were added in between), so this is not a controlled single-variable comparison.
+
+| set | TCG: unexplained trips / captures | KVM: unexplained trips / captures |
+|---|---|---|
+| stress (burner, flood) | 2 / 80 | 0 / 78 (2 jobs lost, below) |
+| concurrent faults | 1 / 30 | 0 / 30 |
+
+3 of 110 against 0 of 108 is too small a difference to show that KVM removes the unexplained trips (a split like this arises by chance about one time in four).
+
+**Two jobs were lost, and these are worse than a trip.** Both under stress, both right after the injector sent SIGSTOP to riskd: in one the guest stopped producing any output; in the other the QNX
+kernel shut down (`Shutdown[0]`, fault inside `nto_process`, riskd the running thread; `faults_20261204-011348_kernel_shutdown.txt`). TCG runs had the same two kinds of loss (one kernel shutdown at a
+SIGSTOP of motiond, one silent hang in a telemetryd freeze case; `faults_20261202-repeat30_failures.txt`). The cause is not known: it may be the QNX kernel, the virtual hardware, or how SIGSTOP is
+used here. No process in this stack can act once the kernel is gone. Only an independent hardware deadman covers this case; `drive_sim` is a software model inside the same guest and stops with it.
