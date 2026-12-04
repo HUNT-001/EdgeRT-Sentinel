@@ -170,6 +170,7 @@ int main(int argc, char** argv) {
     Ticker* tk = g_stop ? nullptr : ticker_open(cc.cycle_ms);
     if (!g_stop && !tk) { perror("motiond: ticker_open"); g_stop = 1; }
 
+    const int threads_at_start = thread_count();   // after the receiver and both call workers exist
     Controller ctl(cc);
     uint32_t tick = 0, ctl_cycles = 0, risk_seq = 0;
     bool override_stop = false;
@@ -329,6 +330,10 @@ int main(int argc, char** argv) {
            (unsigned long long)g_sh.frames_rx, (unsigned long long)tele.dropped(), (unsigned long long)tele.send_failed());
     fflush(stdout);
     st_cyc.print("motiond", "cycle");
+    // do requests or threads pile up while a server is frozen? Printed before the threads are stopped.
+    printf("THREADS proc=motiond at_start=%d at_exit=%d\n", threads_at_start, thread_count());
+    risk->print_counters("motiond", "riskd");
+    act->print_counters("motiond", "actuatord");
     g_stop = 1;
     pthread_join(rt, nullptr);
     ticker_close(tk);
