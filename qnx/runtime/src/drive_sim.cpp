@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
     }
     install_stop_handlers();
     EspLink esp;
-    if (esp_dev && !esp.open_port(esp_dev)) { perror("drive_sim: external deadman port"); return 1; }
+    if (esp_dev && !esp.open_port(esp_dev, listen_ms == 0)) { perror("drive_sim: external deadman port"); return 1; }
     if (listen_ms > 0) {
         if (!esp.is_open()) { fprintf(stderr, "drive_sim: --listen-ms needs --esp32\n"); return 2; }
         for (int t = 0; t < listen_ms && !g_stop; t += 10) { esp.pump(); sleep_ms(10); }

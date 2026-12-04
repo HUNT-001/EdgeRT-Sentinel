@@ -31,10 +31,10 @@ static void led(uint64_t now) {
     const int want = dm.armed() ? 1 : dm.stream_alive(now) ? (((now / 250000) & 1) ? 2 : 0) : 3;
     if (want == shown) return;
     shown = want;
-    if (want == 1) neopixelWrite(RGB_BUILTIN, 0, 24, 0);
-    else if (want == 2) neopixelWrite(RGB_BUILTIN, 0, 0, 40);
-    else if (want == 3) neopixelWrite(RGB_BUILTIN, 24, 0, 0);
-    else neopixelWrite(RGB_BUILTIN, 0, 0, 0);
+    if (want == 1) rgbLedWrite(RGB_BUILTIN, 0, 24, 0);
+    else if (want == 2) rgbLedWrite(RGB_BUILTIN, 0, 0, 40);
+    else if (want == 3) rgbLedWrite(RGB_BUILTIN, 24, 0, 0);
+    else rgbLedWrite(RGB_BUILTIN, 0, 0, 0);
 #else
     (void)now;
 #endif

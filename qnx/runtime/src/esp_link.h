@@ -17,7 +17,8 @@ namespace edgert {
 
 class EspLink {
 public:
-    bool open_port(const char* dev) {
+    // discard_old: drop what the board sent before now (otherwise an "ESP armed" of an earlier run could be read as new).
+    bool open_port(const char* dev, bool discard_old) {
         fd_ = open(dev, O_RDWR | O_NONBLOCK | O_NOCTTY);
         if (fd_ < 0) return false;
         termios t;
@@ -28,6 +29,7 @@ public:
             t.c_cflag |= CLOCAL | CREAD;
             tcsetattr(fd_, TCSANOW, &t);
         }
+        if (discard_old) tcflush(fd_, TCIFLUSH);
         return true;
     }
     bool is_open() const { return fd_ >= 0; }
