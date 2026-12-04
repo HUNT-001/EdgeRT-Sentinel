@@ -1,0 +1,6 @@
+# QNX sensor-fault reaction times, set 'tcg_20261202'. ms after the scripted fault onset, target clock (virtual machine). source: sensor_tcg_20261202.csv
+# logs: faults_20261202-repeat30_console.log.gz
+sensor_stale: n=29 of 30 captures | leave_normal_ms n=29 min=1 median=2 max=4 | safe_stop_ms n=29 min=181 median=182 max=184 | zero_applied_ms n=29 min=179 median=180 max=181 | back_normal_ms none | anchor_error_ms n=29 min=-29 median=-8 max=-2 | excluded run 20261202-005851: not NORMAL when the fault began
+dropout_recovery: n=30 of 30 captures | leave_normal_ms n=30 min=70 median=74 max=94 | safe_stop_ms n=30 min=249 median=254 max=275 | zero_applied_ms n=30 min=248 median=253 max=273 | back_normal_ms none
+invalid_frame: n=30 of 30 captures | leave_normal_ms n=30 min=1 median=2 max=4 | safe_stop_ms none | zero_applied_ms none | back_normal_ms n=30 min=580 median=582 max=584 | anchor_error_ms n=30 min=-15 median=-7 max=-2
+low_confidence: n=30 of 30 captures | leave_normal_ms n=30 min=1 median=2 max=5 | safe_stop_ms n=30 min=179 median=182 max=184 | zero_applied_ms n=30 min=178 median=180 max=182 | back_normal_ms none | anchor_error_ms n=30 min=-22 median=-8 max=-3

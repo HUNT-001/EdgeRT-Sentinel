@@ -1,0 +1,6 @@
+# QNX sensor-fault reaction times, set 'kvm_20261204'. ms after the scripted fault onset, target clock (virtual machine). source: sensor_kvm_20261204.csv
+# logs: faults_20261204-192511_console.log.gz
+sensor_stale: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=1 | safe_stop_ms n=3 min=180 median=180 max=180 | zero_applied_ms n=3 min=180 median=180 max=180 | back_normal_ms none | anchor_error_ms n=3 min=-1 median=0 max=0
+dropout_recovery: n=3 of 3 captures | leave_normal_ms n=3 min=80 median=80 max=80 | safe_stop_ms n=3 min=260 median=260 max=260 | zero_applied_ms n=3 min=260 median=260 max=260 | back_normal_ms none
+invalid_frame: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms none | zero_applied_ms none | back_normal_ms n=3 min=580 median=580 max=581 | anchor_error_ms n=3 min=-1 median=0 max=0
+low_confidence: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=1 | safe_stop_ms n=3 min=180 median=180 max=180 | zero_applied_ms n=3 min=180 median=180 max=180 | back_normal_ms none | anchor_error_ms n=3 min=-1 median=-1 max=0
