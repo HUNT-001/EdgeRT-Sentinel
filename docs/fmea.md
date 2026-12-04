@@ -6,7 +6,8 @@ compliance claim. There is no severity or likelihood scoring.
 Times are ms from injection, **min / median / max**, copied from [evidence.json](results/evidence.json). Unless a row says
 otherwise they come from the 30-pass run of 2026-12-02 (n = 30-32 per case, TCG,
 [summary](results/repeats/faults_20261202-repeat30_summary.txt)). That run predates REARM_PENDING, the timing statistics
-and batched telemetry, and was not repeated at n = 30 on the final binaries. "Drive" is the output of `drive_sim`, a
+and batched telemetry, and was not repeated at n = 30 on the final binaries (a later KVM fault set at n = 3 gave 41 of 42
+captures, one job lost: [summary](results/repeats/faults_20261204-192511_summary.txt)). "Drive" is the output of `drive_sim`, a
 software model of a hardware deadman.
 
 ## Process faults
@@ -20,7 +21,7 @@ software model of a hardware deadman.
 | actuatord killed | **no software can apply a new speed**; motiond latches SAFE STOP (ACTUATOR_TIMEOUT) | motiond (5 failed calls); drive deadman (100 ms) | controller 102 / 161 / 201; drive 77 / 91 / 113; no actuator command possible | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | **needs a hardware deadman**; `drive_sim` is only a model |
 | actuatord frozen | same | same | controller 102 / 165 / 211; drive 81 / 97 / 110; no actuator command possible | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; a loop that keeps refreshing while wedged would not be caught |
 | riskd killed | no risk result; SAFE STOP | motiond timed call (10 ms), then 10 unhealthy cycles | controller leaves NORMAL 3 / 38 / 97; zero applied 181 / 189 / 199 (n = 30); drive 181 / 190 / 200 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | up to about 200 ms before zero speed, by policy |
-| riskd frozen | same | same (worker thread bounds the call) | controller leaves NORMAL 13 / 60 / 100; zero applied 181 / 194 / 200; drive 181 / 194 / 201 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; two KVM jobs under load were lost right after this SIGSTOP (see kernel loss) |
+| riskd frozen | same | same (worker thread bounds the call) | controller leaves NORMAL 13 / 60 / 100; zero applied 181 / 194 / 200; drive 181 / 194 / 201 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; jobs have been lost right after SIGSTOP (see kernel shutdown) |
 | telemetryd killed | events lost, no control effect | counted (`tele_dropped` / `tele_failed`); not a safety fault | none (31 runs, no state change) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt) | loss of the record; batching can lose up to 20 ms of events at process exit |
 | telemetryd frozen | same | same | none (30 runs, no state change) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt) | same |
 
@@ -52,13 +53,36 @@ The 30-pass run records the final state of these cases but evidence.json holds *
 | actuatord, safetyd and motiond restarted after a stop | restarted stack stays stopped until operator reset | start marker, REARM_PENDING | drove before reset: 10 / 10 without it, 0 / 10 with it | [without](results/repeats/faults_20261203-053319_summary.txt), [with](results/repeats/faults_20261203-052446_summary.txt) | marker in RAM, not a non-volatile latch; off in the bare binaries and the workbench |
 | one server restarted alone | clients never use it again | none; the dead connection acts as a failed server | not measured | [safety_policy.md](safety_policy.md) | no reconnect; recovery needs a stack restart |
 
-## Guest, kernel and external deadman
+## Guest and kernel
 
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
 | Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | 8 unexplained trips in 580 TCG captures (4 / 430, 2 / 80, 2 / 70) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt) | cause not proven; nuisance stops |
-| Guest freeze | every process stops, `drive_sim` included | **none in this system** | not measured; seen as lost jobs | [KVM failures](results/repeats/faults_20261204-011348_failures.txt) | **uncovered** until an external deadman is shown to work |
-| QNX kernel shutdown | same | **none in this system** | not measured; seen as lost jobs | [KVM shutdown log](results/repeats/faults_20261204-011348_kernel_shutdown.txt) | **uncovered**; cause unknown |
-| ESP32 external deadman: guest freeze or kernel loss | **pending** | **pending** | **pending** | pending (session A) | pending |
-| ESP32 external deadman: link to the ESP32 lost | **pending** | **pending** | **pending** | pending (session A) | pending |
-| ESP32 external deadman: the ESP32 itself fails | **pending** | **pending** | **pending** | pending (session A) | pending |
+| Guest freeze | every process stops, `drive_sim` included | **none inside the guest** | not measured; seen as lost jobs | [KVM failures](results/repeats/faults_20261204-011348_failures.txt) | **uncovered** until the external deadman is shown to work |
+| QNX kernel shutdown | same | **none inside the guest** | 5 occurrences, same instruction, after SIGSTOP | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt) | **uncovered**; cause unknown, no minimal reproduction |
+
+## ESP32-S3 external deadman (pending)
+
+Firmware compiles and its logic is host-tested; **it has not run on a board**
+([notes](../hw/esp32_deadman/README.md)). The mechanisms below are the design, not observed behaviour.
+
+| Failure mode | Intended effect | Detecting mechanism (design) | Measured | Evidence | Residual risk |
+|---|---|---|---|---|---|
+| Guest freeze or kernel loss | enable output low, latched | keepalives stop for > 100 ms | **pending** | pending | pending |
+| actuatord frozen or dead | same, in two steps | drive_sim's 100 ms deadman stops the keepalives, then the board's 100 ms | **pending** | pending | pending |
+| drive_sim dead | same | keepalives stop | **pending** | pending | pending |
+| Serial link lost | same | keepalives stop | **pending** | pending | pending |
+| Healthy run, late keepalives | false trip | same timeout | **pending** | pending | a software stand-in showed gaps up to 75 ms against 100 ms (not evidence about the board) |
+| The board itself fails | not covered | none: one channel, no output feedback, no self-test | **pending** | pending | **uncovered** |
+
+## Raspberry Pi 4 (pending)
+
+The binaries cross-compile for AArch64. **Nothing has run on a Pi** ([bring-up notes](rpi_bringup.md)), and no timing,
+fault or safety result above applies to it.
+
+| Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
+|---|---|---|---|---|---|
+| Process kill and freeze set | **pending** | as above (design) | **pending** | pending | pending |
+| Input faults | **pending** | as above (design) | **pending** | pending | pending |
+| Kernel shutdown on SIGSTOP | unknown on AArch64 | none inside the OS | **pending** | pending | treat freeze cases as able to take the board down |
+| Board or power failure | **pending** | **pending** | **pending** | pending | pending |

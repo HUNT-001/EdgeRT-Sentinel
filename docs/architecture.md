@@ -1,11 +1,12 @@
 # Architecture
 
-QNX 8.0 processes joined by synchronous messages and pulses. Everything below runs in one guest (QEMU, x86_64) except
-the ESP32, which is **pending**: there is no code or measurement for it in this repository yet.
+QNX 8.0 processes joined by synchronous messages and pulses. All results so far come from one virtual machine (QEMU,
+x86_64). Two things are **pending**: the Raspberry Pi 4 (the binaries cross-compile, nothing has run on it) and the
+ESP32-S3 external deadman (firmware compiles, it has not run on a board).
 
 ```mermaid
 flowchart TB
-    subgraph guest["QNX 8.0 guest (virtual machine)"]
+    subgraph guest["QNX 8.0: x86_64 virtual machine today, Raspberry Pi 4 PENDING"]
         direction TB
         sensor["sensor_replayd (prio 30)<br/>scenario source"]
         opctl["opctl<br/>operator reset"]
@@ -30,8 +31,8 @@ flowchart TB
         act -. "batched events" .-> tele
     end
 
-    esp["ESP32 external deadman<br/>PENDING"]
-    guest -. "PENDING: signal and transport not documented yet" .-> esp
+    esp["ESP32-S3 external deadman<br/>enable output (GPIO4)<br/>PENDING"]
+    drive -. "PENDING: serial keepalive every 20 ms (--esp32)" .-> esp
 
     classDef pending stroke-dasharray: 6 4,fill:none;
     class esp pending;
@@ -60,11 +61,12 @@ Priorities are the SCHED_FIFO values the stack scripts pass with `RT=1`.
 | `actuatord` command timeout | `motiond` commands | 100 ms | apply 0 (not latched) | commands that keep arriving but are wrong |
 | `actuatord` supervision | `safetyd` pulses | 100 ms | latch SAFE STOP | `actuatord` failing |
 | `drive_sim` (model) | `actuatord` refresh | 100 ms | output 0 | guest freeze or kernel loss; a wedged loop that keeps refreshing |
-| ESP32 (**pending**) | pending | pending | pending | pending |
+| ESP32-S3 (**pending**) | keepalives from `drive_sim` | 100 ms | enable low, latched; button to re-arm | failure of the board itself |
 
 `drive_sim` runs inside the same guest as everything it protects against, so it stops when the guest does. Covering that
-case is the intended job of an external deadman. Until its results land, treat it as uncovered
-([fmea.md](fmea.md)).
+case is the job of the external deadman: `drive_sim --esp32` sends a keepalive only while its own deadman is healthy.
+The ESP32 row is the design, not a result; until results land, treat the case as uncovered ([fmea.md](fmea.md),
+[board notes](../hw/esp32_deadman/README.md)). Pi bring-up: [rpi_bringup.md](rpi_bringup.md).
 
 ## Restart
 
