@@ -353,3 +353,9 @@ safetyd twice): `docs/results/repeats/kernel_shutdowns_to_20261204.txt`. Console
 also occurred, mostly around SIGSTOP (once in a job before any injection). The same address under both TCG and KVM points at the QNX kernel or this system's use of it rather than at the
 hypervisor, but the cause has not been investigated and no minimal reproduction exists. Our "freeze" faults are made with SIGSTOP, so a freeze run can kill the guest. Nothing in this stack
 survives a kernel shutdown.
+
+### Do requests or threads pile up while riskd is frozen? No (2026-12-04, KVM)
+30 captures (`freeze riskd` under burner prio 5, telemetry flood and burner prio 49), counters printed by motiond at exit while riskd was still frozen (`faults_20261204-143831_timedcall.txt`):
+motiond had 6 threads at start and 6 at exit; at most 1 request to riskd was ever outstanding; the first frozen call timed out, that one request stayed blocked in the kernel, and the following
+299-300 calls were refused at once without creating anything. The actuatord path had no timeouts. Not measured: kernel-side queues (for example unblock pulses pending on the frozen server).
+One further job was cut off while its telemetry was being printed, after its counters; no kernel message, so guest hang and console stall cannot be told apart.
