@@ -4,7 +4,13 @@
 
 QCXX     ?= q++
 HOST_CXX ?= g++
-QVARIANT ?= gcc_ntox86_64
+# ARCH=x86_64 (QEMU, default) or aarch64le (Raspberry Pi; compiles only until run on a board, docs/rpi_bringup.md)
+ARCH     ?= x86_64
+ifeq ($(ARCH),aarch64le)
+  QVARIANT ?= gcc_ntoaarch64le
+else
+  QVARIANT ?= gcc_ntox86_64
+endif
 CXXFLAGS ?= -std=gnu++17 -O2 -Wall -Wextra
 
 ifeq ($(HOST),1)
@@ -14,7 +20,7 @@ ifeq ($(HOST),1)
 else
   BUILD_CXX := $(QCXX) -V$(QVARIANT)
   LDLIBS    := -lsocket
-  OUT       := ../build/qnx-x86_64
+  OUT       := ../build/qnx-$(ARCH)
 endif
 
 BINS := $(OUT)/rt_probe $(OUT)/link_probe

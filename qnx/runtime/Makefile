@@ -4,7 +4,13 @@
 
 QCXX     ?= q++
 HOST_CXX ?= g++
-QVARIANT ?= gcc_ntox86_64
+# ARCH=x86_64 (QEMU, default) or aarch64le (Raspberry Pi; compiles only until run on a board, docs/rpi_bringup.md)
+ARCH     ?= x86_64
+ifeq ($(ARCH),aarch64le)
+  QVARIANT ?= gcc_ntoaarch64le
+else
+  QVARIANT ?= gcc_ntox86_64
+endif
 CXXFLAGS ?= -std=gnu++17 -O2 -Wall -Wextra
 INC      := -I../common/include -I../../accelerator/include
 
@@ -16,7 +22,7 @@ ifeq ($(HOST),1)
 else
   BUILD_CXX := $(QCXX) -V$(QVARIANT)
   LDLIBS    :=
-  OUT       := ../build/qnx-x86_64
+  OUT       := ../build/qnx-$(ARCH)
 endif
 
 COMMON := src/ipc_qnx.cpp src/ipc_host.cpp ../../accelerator/src/risk_core.cpp
