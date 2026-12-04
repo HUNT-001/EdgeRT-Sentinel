@@ -41,7 +41,7 @@ DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.json
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
 
 
-TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh")
+TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh")
 
 
 class Console:
@@ -140,6 +140,8 @@ def main():
             c = j[6:]
             if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop>")
             jobs.append((j, f"esp32_{c}", f"sh ./qnx_esp32case.sh {c}", 200))
+        elif j.startswith("repro:"):
+            _, variant, cycle, n = j.split(":"); jobs.append((j, f"repro_{variant}_{cycle}", f"sh ./qnx_repro.sh {variant} {cycle} {int(n)}", 90 + int(n) // 25))
         elif j.startswith("stress:"):
             _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
@@ -269,6 +271,9 @@ def main():
         p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
     print("console log:", logf)
+    if any(j[0].startswith("repro:") for j in jobs):
+        where = f"SSH target '{a.target_label}'" if a.ssh else f"QEMU x86_64 virtual machine ({os.environ['EDGERT_ACCEL']})"
+        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repro_report.py"), stamp, where, *map(str, logs)], cwd=ROOT).returncode)
     if jobs[0][0].startswith("esp32:"):
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_esp32_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
     if not a.no_import and a.repeat > 1:

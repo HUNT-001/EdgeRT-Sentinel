@@ -15,4 +15,6 @@ command -v q++ >/dev/null || { echo "error: q++ not on PATH after sourcing SDP e
 ARCH="${ARCH:-x86_64}"   # ARCH=aarch64le cross-builds for a Raspberry Pi into qnx/build/qnx-aarch64le
 make -C "$ROOT/qnx/gate1" ARCH="$ARCH"
 make -C "$ROOT/qnx/runtime" ARCH="$ARCH"
+case "$ARCH" in aarch64le) V=gcc_ntoaarch64le;; *) V=gcc_ntox86_64;; esac
+qcc -V"$V" -O2 -Wall -Wextra -o "$ROOT/qnx/build/qnx-$ARCH/kstop" "$ROOT/qnx/repro/kstop.c"   # kernel-shutdown reproduction; uses no EdgeRT code
 file "$ROOT"/qnx/build/qnx-"$ARCH"/* 2>/dev/null || ls -l "$ROOT"/qnx/build/qnx-"$ARCH"/
