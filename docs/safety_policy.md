@@ -354,6 +354,8 @@ also occurred, mostly around SIGSTOP (once in a job before any injection). The s
 hypervisor, but the cause has not been investigated and no minimal reproduction exists. Our "freeze" faults are made with SIGSTOP, so a freeze run can kill the guest. Nothing in this stack
 survives a kernel shutdown.
 
+**Minimal reproduction: not reproduced** (2026-12-04, KVM). `qnx/repro/kstop.c` (no EdgeRT code) ran 20,000 SIGSTOP cycles in each of six variants, 120,000 in all, under two priority-5 busy loops, with no shutdown: periodic, four-thread and message-server targets, each resumed with SIGCONT or killed while stopped (`docs/results/repro/kstop_20261204-230840_summary.txt`). The fault runs hit the shutdown 5 times in a few hundred SIGSTOPs, so something the stack does and this program does not is needed. Not yet tried: a short-lived signalling process per injection (as `faultinj` is, started by the shell), timer pulses, several clients on one server. Separately, a busy-spinning priority-50 target made the priority-10 signalling process stop making progress after SIGCONT while the guest stayed alive (`kstop_20261204-230804_summary.txt` and its console log); that is a different behaviour, cause not established.
+
 ### Do requests or threads pile up while riskd is frozen? No (2026-12-04, KVM)
 30 captures (`freeze riskd` under burner prio 5, telemetry flood and burner prio 49), counters printed by motiond at exit while riskd was still frozen (`faults_20261204-143831_timedcall.txt`):
 motiond had 6 threads at start and 6 at exit; at most 1 request to riskd was ever outstanding; the first frozen call timed out, that one request stayed blocked in the kernel, and the following
