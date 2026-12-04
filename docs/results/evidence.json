@@ -3764,17 +3764,17 @@
      "label": "Control checks",
      "value": "294",
      "unit": "checks passed",
-     "source": "docs/results/host/run_tests_loopstats_pct.txt",
+     "source": "docs/results/host/run_tests_20261204_deadman.txt",
      "match": "CONTROL TEST: PASS (294 checks)",
      "run": "run_tests.sh",
      "date": "2026-12-04"
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "76",
+     "value": "77",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_loopstats_pct.txt",
-     "match": "76 passed in",
+     "source": "docs/results/host/run_tests_20261204_deadman.txt",
+     "match": "77 passed in",
      "run": "run_tests.sh (pytest)",
      "date": "2026-12-04",
      "detail": "The earlier 19 are the golden-model property tests."

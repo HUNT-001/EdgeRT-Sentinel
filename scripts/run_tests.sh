@@ -30,6 +30,11 @@ for s in scenarios/*.yaml; do
 done
 "$B/test_control" "$B/csv"
 
+echo "== external deadman logic (ESP32 firmware core, simulated clock; no board)"
+g++ -std=gnu++11 -O2 -Wall -Wextra -Werror -Iqnx/common/include -Ihw/esp32_deadman/include \
+    tests/unit/test_esp32_deadman.cpp -o "$B/test_esp32_deadman"
+"$B/test_esp32_deadman"
+
 echo "== riskd IPC replay of all scenarios (host transport)"
 bash scripts/ipc_test_host.sh | grep -c "IPC TEST: PASS" | grep -qx "$(ls scenarios/*.yaml | wc -l)"
 
