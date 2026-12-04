@@ -1,0 +1,7 @@
+# kernel-shutdown reproduction attempts 20261205-014229 on QEMU x86_64 virtual machine (kvm): qnx/repro/kstop.c, no EdgeRT code. source: kstop_20261205-014229_console.log.gz
+repro_ipc_cont_spawn: completed 20000 iterations, no shutdown
+repro_ipc_kill_spawn: completed 20000 iterations, no shutdown
+repro_timers_cont: completed 20000 iterations, no shutdown
+repro_timers_kill: completed 20000 iterations, no shutdown
+repro_multi_cont: completed 20000 iterations, no shutdown
+repro_multi_kill: completed 20000 iterations, no shutdown

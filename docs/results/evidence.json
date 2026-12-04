@@ -3937,6 +3937,27 @@
       "SCHED_FIFO (RT=1)",
       "30-pass fault set on the final build"
      ]
+    },
+    {
+     "label": "Kernel-shutdown reproduction, second set (short-lived injector, timer pulses, several clients): SIGSTOP cycles / shutdowns (NOT reproduced)",
+     "value": "120000 / 0",
+     "unit": "cycles / events",
+     "source": "docs/results/repro/kstop_20261205-014229_summary.txt",
+     "match": [
+      "repro_ipc_cont_spawn: completed 20000 iterations, no shutdown",
+      "repro_ipc_kill_spawn: completed 20000 iterations, no shutdown",
+      "repro_timers_cont: completed 20000 iterations, no shutdown",
+      "repro_timers_kill: completed 20000 iterations, no shutdown",
+      "repro_multi_cont: completed 20000 iterations, no shutdown",
+      "repro_multi_kill: completed 20000 iterations, no shutdown"
+     ],
+     "run": "qnx_autorun.py --kvm repro:ipc:<cont|kill>:20000:spawn, repro:<timers|multi>:<cont|kill>:20000. qnx/repro/kstop.c. Virtual machine, not real hardware.",
+     "date": "2026-12-05",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "kstop target SCHED_FIFO 50",
+      "2 busy loops at priority 5"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
