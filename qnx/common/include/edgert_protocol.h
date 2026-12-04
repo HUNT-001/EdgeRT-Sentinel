@@ -39,7 +39,7 @@ constexpr int8_t PULSE_WATCHDOG = 3;   // watchdog expiry notification
 constexpr int8_t PULSE_SUPERVISOR = 4; // safetyd -> actuatord, value = safetyd loop counter (must advance)
 constexpr int8_t PULSE_DRIVE_REFRESH = 5; // actuatord -> drive_sim, value = applied speed mm/s (int32 bit pattern)
 
-enum class SafetyState : uint8_t { NORMAL = 0, DEGRADED = 1, SAFE_STOP = 2 };
+enum class SafetyState : uint8_t { NORMAL = 0, DEGRADED = 1, SAFE_STOP = 2, REARM_PENDING = 3 };  // REARM_PENDING: a restarted process; behaves like SAFE_STOP, leaves only by the guarded operator reset
 
 enum class SafetyReason : uint8_t {
     NONE = 0,
@@ -52,6 +52,7 @@ enum class SafetyReason : uint8_t {
     ACTUATOR_TIMEOUT = 7,
     COMMAND_INVALID = 8,
     SUPERVISOR_LOST = 9,  // actuatord stopped receiving safetyd's supervisor pulses
+    REARM_PENDING = 10,   // a process restarted (marker found); stopped until an operator reset re-arms it
 };
 
 enum class ServiceId : uint16_t { SENSOR = 1, RISK = 2, MOTION = 3, SAFETY = 4, ACTUATOR = 5, TELEMETRY = 6 };

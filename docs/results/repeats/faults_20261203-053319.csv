@@ -1,0 +1,11 @@
+case,run,inject_t_ms,detect_ms,watchdog_trip_ms,supervisor_lost_ms,zero_speed_ms,drive_zero_ms,drive_deadman_ms,latch_ms,restart_ms,reset_request_ms,reset_accepted_ms,left_stop_ms,moving_ms,normal_ms,rearm_ms,normal_after_reset_ms,reset_call_ms,moved_before_reset,max_applied_before_reset,second_inject_ms,cycles,misses,late,max_late_us,max_exec_us,tele_dropped,tele_failed,load_iterations,final_state,state_sequence,events,problems,unexpected_trip
+rearm_double_restart,20261202-183327,19155,2463,49,,51,51,,,1115,6376,,,,,,,114,1,1000,,,,,,,,,,NORMAL,,534,,
+rearm_double_restart,20261202-183353,45547,2476,58,,60,61,,,1121,6405,,,,,,,116,1,1000,,,,,,,,,,NORMAL,,536,,
+rearm_double_restart,20261202-183420,71892,2461,69,,71,71,,,1114,6400,,,,,,,115,1,1000,,,,,,,,,,NORMAL,,534,,
+rearm_double_restart,20261202-183446,98304,2463,68,,70,71,,,1119,6379,,,,,,,174,1,1000,,,,,,,,,,NORMAL,,536,,
+rearm_double_restart,20261202-183512,124701,2499,57,,60,60,,,1135,6404,,,,,,,117,1,1000,,,,,,,,,,NORMAL,,534,,
+rearm_double_restart,20261202-183539,151077,2466,58,,60,60,,,1117,6390,,,,,,,121,1,1000,,,,,,,,,,NORMAL,,536,,
+rearm_double_restart,20261202-183605,177479,2564,48,,50,50,,,1123,6418,,,,,,,120,1,1000,,,,,,,,,,NORMAL,,534,,
+rearm_double_restart,20261202-183632,203877,2474,58,,60,60,,,1124,6402,,,,,,,116,1,1000,,,,,,,,,,NORMAL,,536,,
+rearm_double_restart,20261202-183658,230316,2473,46,,48,49,,,1121,6394,,,,,,,136,1,1000,,,,,,,,,,NORMAL,,536,,
+rearm_double_restart,20261202-183724,256744,2600,47,,49,49,,,1134,6506,,,,,,,116,1,1000,,,,,,,,,,NORMAL,,534,,

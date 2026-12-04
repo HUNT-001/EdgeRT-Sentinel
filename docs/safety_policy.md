@@ -109,3 +109,229 @@ command within 6 s, and the 700 control cycles show 0 deadline misses. The loss 
 - 100 ms CRITICAL confirmation trades reaction time for nuisance-stop resistance; the risk engine already
   commands a crawl speed at CRITICAL, so the vehicle is slowing during that window.
 - Not a certified safety function. Thresholds are unvalidated against a real plant.
+
+## Stress variants (item 6, QNX under QEMU, 2026-12-03)
+Four fault cases were rerun 10 times each with background load: a CPU burner (2 x `loadgen burn`, SCHED_FIFO prio 5, below every stack process and
+below the shell) and telemetry overload (2 x `loadgen flood`, prio 19, sends events to telemetryd as fast as it replies; the flood's own events are
+removed from the captured stream and counted). 80 captures in one boot, 0 lost to a guest failure. Times are ms after the injection (min / median / max);
+"base" is the 30-pass unloaded run (`qnx_repeats`, n = 31-32). Source: `docs/results/repeats/faults_20261203-041521_summary.txt`.
+
+| Case (metric) | base | CPU burner | telemetry flood |
+|---|---|---|---|
+| kill motiond (safetyd watchdog trip) | 46 / 57 / 70 | 48 / 59 / 70 | 46 / 60 / 70 |
+| freeze safetyd (actuatord SUPERVISOR_LOST) | 75 / 92 / 111 | 87 / 96 / 110 | 90 / 97 / 106 |
+| kill actuatord (drive_sim output 0, deadman) | 77 / 91 / 113 | 83 / 98.5 / 108 | 76 / 93 / 105 |
+| freeze riskd (zero speed applied) | 181 / 194 / 200 | 181 / 192.5 / 197 | 179 / 185 / 193 |
+
+What this shows: the reaction times under both loads fall inside the unloaded range. That is expected for the burner, because strict SCHED_FIFO priorities keep a
+prio-5 task from running ahead of any stack process; it tests isolation, not a competing real-time load. The flood does reach the stack (telemetryd shares the
+CPU and the file system with it), yet `tele_dropped` stayed 0 and no deadline was missed in 79 of 80 runs.
+What did not stay clean: 2 of 80 captures contain a fail-safe trip that the injected fault does not explain. Freeze safetyd + burner: a SAFETYD trip 8.2 s *before*
+the injection with 715 late motiond cycles and 239 ms maximum lateness. Kill actuatord + flood: a SAFETYD trip with a 103 ms heartbeat gap, 10 late cycles,
+75 ms maximum lateness, and one cycle whose execution took 90 ms (one deadline miss). Both are stalls of the whole emulated guest or of motiond itself; the
+cause is not proven. They are the same kind of event as the 4 of 430 in the unloaded run, so the load did not change the rate in a way 80 runs can show.
+Emulated timing only (QEMU TCG, guest clock not verified); this does not claim anything about real hardware.
+
+## Concurrent faults (item 7, QNX under QEMU, 2026-12-03)
+Three two-fault cases, 10 runs each, one boot (`qnx_autorun.py concurrent --repeat 10`, `scripts/qnx_combo.sh`). Times in ms after the first injection (min / median / max);
+the second injection follows the first by `second_inject_ms` (a second `faultinj` process has to start on the emulated guest). Source:
+`docs/results/repeats/faults_20261203-045716_summary.txt`.
+
+| Case | what was observed (10 of 10 runs end in SAFE STOP) |
+|---|---|
+| riskd killed while motiond is delayed 80 ms (SIGSTOP, SIGCONT; 0-3 ms apart) | safetyd watchdog trip 46 / 53.5 / 65; zero speed applied 48 / 56 / 67; controller left NORMAL 89 / 93 / 100 (the delay itself is 80 ms) |
+| safetyd and actuatord killed together (second kill 52 / 55.5 / 66 after the first) | no software left to apply a stop; drive_sim output 0 by its deadman lapse at 142 / 155 / 159 (n = 9, see below) = about 90-100 ms after the actuatord kill |
+| safetyd and actuatord frozen together (second 53 / 57 / 64 after the first) | drive_sim output 0 at 145 / 158 / 258, n = 10 |
+
+The second case is the one the software cannot handle alone: with safetyd (supervisor) and actuatord (applier) both gone, only the deadman at the drive brings
+the output to 0. That deadman is `drive_sim`, a software model; on real hardware it has to be a hardware deadman. In the kill case n = 9 for the drive time because
+one capture had a fail-safe trip 9.2 s before the injection (a SUPERVISOR_LOST with a 173 ms gap, the same guest-stall pattern as in the stress runs), so the output was
+already 0 when the faults arrived. The other unexplained trip of this batch (recover_riskd_freeze, a 65 ms heartbeat gap) is counted in the recovery table.
+Emulated timing; no real-hardware claim.
+
+## Recovery timing (item 8, QNX under QEMU, 2026-12-03)
+Four transient faults, 10 runs each (`qnx_autorun.py recovery --repeat 10`, `scripts/qnx_combo.sh recover_<svc>_freeze`): the process is SIGSTOPped at t0 and resumed
+(SIGCONT) 1 s later; the operator reset (`opctl reset`, stamped with `faultinj mark`) is requested at about t0 + 2.2 s. Every run ended in NORMAL (40 of 40), and in no run did the
+output become non-zero between the latch and the reset request (`moved_before_reset` = 0 in all four cases). Times in ms after t0, min / median / max, from the target's
+CLOCK_MONOTONIC (QEMU guest). Source: `docs/results/repeats/faults_20261203-045716_summary.txt`.
+
+| Frozen process | output 0 at the drive | latch (first SAFE STOP state change seen) | reset accepted by safetyd | first non-zero output after the reset request | NORMAL after the reset request |
+|---|---|---|---|---|---|
+| riskd | 181 / 193.5 / 199 | 182 / 195 / 199 | 2257 / 2275.5 / 2426 | 66 / 77 / 87 | 567 / 577.5 / 589 |
+| motiond | 49 / 60 / 70 | 1104 / 1117.5 / 1130 (*) | 2258 / 2277 / 2320 | 60 / 76.5 / 84 | 561 / 578 / 585 |
+| safetyd | 86 / 99.5 / 117 | 115 / 136.5 / 140 | 2250 / 2278 / 2298 | 64 / 69.5 / 86 | 564 / 571 / 587 |
+| actuatord | 84 / 101 / 110 (drive_sim deadman) | 103 / 124 / 132 | 2251 / 2282.5 / 2309 | 72 / 78 / 81 | 572 / 579 / 583 |
+
+(*) a frozen motiond cannot report its own state: the stop at the drive is by the safetyd watchdog at 49-70 ms; motiond's state change is only seen after it resumes.
+The `opctl reset` call itself returned after 112-127 ms. Time-to-re-arm is therefore about 0.07-0.09 s from the operator's request to the first non-zero output (DEGRADED, ramping
+10 mm/s per cycle) and about 0.57-0.59 s to NORMAL (25 reset-hold cycles, then 25 healthy cycles; `docs/contracts.md`). The dominant term is the operator: the reset is
+refused while the cause persists, and nothing resumes by itself.
+One capture of the riskd case shows a 65 ms heartbeat gap 1.2 s after t0 (a fail-safe watchdog trip while riskd was being resumed); with the run it is counted in the
+"2 of 70 unexplained trips" of the same boot.
+Restarting a killed server is deliberately not measured here: the running clients (name_open once at start) have no reconnect logic, so a lone restarted server is never used again
+(an actuatord restart leaves motiond with a dead connection and an ACTUATOR_TIMEOUT stop). That limitation is what item 9 works around for the restart of all latch holders.
+
+## REARM_PENDING: a restarted process cannot clear SAFE_STOP by itself (item 9, safety-logic change)
+**The hole (measured).** The latch lives in the memory of the processes. If actuatord (the latch holder) and safetyd (the tripped watchdog) are restarted and motiond is restarted too,
+the new processes know nothing: actuatord starts unlatched, safetyd untripped, motiond DEGRADED, and after 25 healthy cycles the stack drives again with no operator reset.
+On QNX under QEMU, 10 of 10 runs did exactly that: motiond killed (safetyd latches), actuatord + safetyd + motiond + sensor replay restarted 1.1 s later, no operator
+action: applied speed reached 1000 mm/s before the reset (`rearm_double_restart`, summary `faults_20261203-053319_summary.txt`).
+
+**The change** (`--state-dir DIR`; in the binaries it is off unless given, in all target and host stack scripts it is **on by default**, `REARM=0` or `qnx_autorun.py --no-rearm` disables it). Each of actuatord, safetyd and motiond leaves `DIR/<name>.started`; finding it at
+start means "restart". The restarted process comes up in REARM_PENDING: actuatord latched with reason REARM_PENDING (10), safetyd tripped and sending SAFE_STOP with that reason,
+motiond's Controller in the new state REARM_PENDING (3). It is left only through the operator reset path with all guards: operator request, fresh safetyd heartbeat, fresh actuatord
+supervisor pulses, inputs healthy now and for 25 consecutive cycles, risk not CRITICAL, no external stop (details and code locations: `docs/contracts.md`).
+An external stop in REARM_PENDING escalates to SAFE_STOP with the real reason.
+
+**Tests.** Unit (`tests/unit/test_control.cpp`, `test_rearm_pending`): the restarted Controller stays stopped through 500 healthy cycles; the reset is refused with fewer than 25 healthy cycles, with unhealthy input,
+with CRITICAL risk and with an external stop; it is accepted at 25 healthy cycles; `SafetyMonitor::trip_now` is cleared only by `reset()`; marker detection (first start, restart, per-process markers, unwritable directory).
+Host stack (`test_restart_pair_after_safetyd_trip`): without `--state-dir` the restarted pair drives again with no reset; with it, 3 s of healthy input keep every output at 0, safetyd2 starts tripped, and the
+operator reset re-arms. QNX rerun (QEMU, 10 runs each, `qnx_autorun.py rearm`):
+
+| | without REARM_PENDING | with REARM_PENDING |
+|---|---|---|
+| runs in which the restarted stack drove before any operator reset | 10 of 10 (highest applied speed 1000 mm/s) | 0 of 10 (highest applied speed 0) |
+| operator reset accepted by safetyd (ms after t0, min / median / max) | no latch to release | 6418 / 6447 / 6484 |
+| first non-zero output after the reset request (ms) | no reset needed | 64 / 74 / 98 |
+| NORMAL after the reset request (ms) | no reset needed | 566 / 576 / 601 |
+| `recover_motiond_freeze` (no restart; the existing recovery) with `--state-dir` | | unchanged: re-arm 64 / 72.5 / 80 ms, NORMAL 565 / 574 / 582 ms, 10 of 10 |
+
+**Default (changed after Tier B).** `stack_run.sh`, `qnx_faultcase.sh`, `qnx_combo.sh`, `qnx_resetcase.sh` (and `qnx_capture.sh` through `stack_run.sh`) enable it unless `REARM=0`; each run removes the previous
+run's marker files by name before starting, so a first start is never mistaken for a restart. A plain restart of the processes inside one run now needs an operator reset. QNX rerun with the default
+(QEMU, one boot, 2026-12-03): the 14 fault cases behave as before, the reset after a safetyd kill is still refused, none of the 17 captures started in REARM_PENDING, and the restart case stayed at 0
+until the operator reset. The workbench (`edgert workbench`) is not a script and still starts the processes without `--state-dir`; its "Restart stack" button discards the latch, as its dialog says.
+**Limitation:** the clients of a server connect once at start and have no reconnect logic, so restarting one server alone leaves its clients with a dead
+connection; REARM_PENDING covers the restart of all latch holders. Emulated (QEMU); a marker file in RAM is not a hardware-backed non-volatile latch.
+
+## Timing statistics (item 10, QNX under QEMU, 2026-12-03)
+Observability only; no decision uses it. `edgert_loopstats.h` (`LoopStats`, unit-tested with known timestamps) records, per process, the period between activations (min, mean, max, standard
+deviation, maximum deviation from the mean = jitter) and the execution time of an activation (mean, max); each process prints one `STATS proc=... what=...` line at a graceful exit
+(SIGTERM; riskd now handles SIGTERM for that, nothing else about its decisions changed). Activation means: motiond = one 20 ms cycle; riskd = one risk request; actuatord = one ControlCommand
+(and, as a period-only series, the refresh pulses to drive_sim); safetyd = one loop iteration (10 ms receive timeout), plus period-only series for heartbeat arrivals and supervisor pulses sent.
+Distribution across repeated runs: 20 `approach` runs in one boot (`qnx_autorun.py approach --repeat 20`, source `docs/results/repeats/faults_20261203-054532_summary.txt`; each cell is
+min / median / max of the per-run statistic over the 20 runs, in us). One 10-minute RAM soak (30076 control cycles) gives the long-run view (`qnx_soak_ram_20261202-185059_stack.txt`).
+
+| Process / activation | period mean | period max (per run) | jitter max (per run) | execution mean | execution max (per run) |
+|---|---|---|---|---|---|
+| motiond cycle (20 ms) | 20000 / 20000.5 / 20022 | 20736 / 21147 / 31819 | 839 / 1244.5 / 11796 | 1220 / 1269.5 / 1481 | 3521 / 9379 / 11560 |
+| riskd request | 19990 / 19997.5 / 20024 | 20971 / 21288 / 31789 | 1091 / 1628 / 11765 | 78 / 82 / 89 | 433 / 997 / 1445 |
+| actuatord command | 19986 / 19992 / 20021 | 21223 / 21728.5 / 31625 | 1652 / 3822 / 11604 | 184 / 198 / 208 | 1419 / 1817 / 3147 |
+| safetyd loop (10 ms timeout) | 10036 / 10067 / 10085 | 12177 / 12611.5 / 20977 | 7804 / 9933.5 / 10921 | 35 / 37.5 / 39 | 394 / 717 / 1046 |
+| safetyd heartbeat arrival | 20001 / 20002 / 20024 | 22370 / 29736 / 31641 | 2368 / 9733.5 / 11617 | period only | period only |
+| safetyd supervisor pulse sent | 24951 / 25186 / 25459 | 31387 / 31873 / 39617 | 6218 / 6688 / 14361 | period only | period only |
+| actuatord refresh to drive_sim | 23301 / 23519 / 23821 | 31505 / 31923 / 54580 | 11624 / 17777 / 31147 | period only | period only |
+
+Soak (30076 cycles, one run): motiond cycle period mean 20000, max 28312, execution mean 1087, max 7740; riskd request period max 28265, execution max 770; actuatord command period max 28235,
+execution max 2617; safetyd loop execution max 2271; heartbeat arrival period max 28146 (against the 60 ms watchdog timeout); supervisor pulse period max 41162 (against the 100 ms supervisor timeout);
+refresh to drive_sim period max 35462 (against the 100 ms deadman). MOTION summary of the same run: 0 deadline misses, 3 late cycles, 9.2 ms maximum lateness.
+
+What this says, and what it does not. The mean periods sit on the nominal values (20 ms; 10 ms; about 25 ms for the pulses, which are sent at the first loop iteration at least 20 ms after the previous one,
+so the 10 ms loop quantises them). The worst single period over 20 runs is 31.8 ms for the 20 ms tasks and 54.6 ms for the drive refresh, always inside the watchdog (60 ms), supervisor (100 ms) and deadman (100 ms)
+limits, with the weakest margin on the heartbeat (28-32 ms against 60 ms). The worst motiond execution time was 11.6 ms in the 20 runs and 7.7 ms in the soak, below the 20 ms cycle. The short periods (motiond
+minimum 8.8 ms) are catch-up activations after a late one. This is emulated timing (QEMU TCG, 2 virtual CPUs, guest clock not verified): it shows software behaviour and ordering, not real-hardware latency, and
+the 3 soaks so far (two with the current runtime) already differ in maximum lateness (3.4-9.2 ms), so a margin should not be read off one run.
+
+## Soaks under KVM (2026-12-04)
+Two 10-minute RAM soaks with `qnx_autorun.py --kvm soak`; the QEMU command line of each run (`--enable-kvm --cpu host`) is recorded in `docs/results/runtime/qnx_accel_*.txt`. A virtual machine on a
+Windows/WSL2 host, not real hardware.
+
+| 10-minute soak | misses | late cycles | max lateness | motiond execution mean / max | source |
+|---|---|---|---|---|---|
+| TCG, 2026-12-03 (30076 cycles) | 0 | 3 | 9.2 ms | 1087 / 7740 us | `qnx_soak_ram_20261202-185059_stack.txt` |
+| KVM 1 (30075 cycles) | 0 | 1 | 9.4 ms | 115 / 3302 us | `qnx_soak_ram_20261203-134952_stack.txt` |
+| KVM 2 (30075 cycles) | 0 | 0 | 3.7 ms | 107 / 2691 us | `qnx_soak_ram_20261203-140007_stack.txt` |
+
+KVM cuts the execution time of the control cycle by about a factor of ten on average. Maximum lateness does not improve in the same way (9.4 ms in one KVM run, 3.7 ms in the other): the worst case
+here is set by when the host schedules the virtual CPUs, which a guest cannot control. No safetyd trip in either soak (the SUPERVISOR_LOST line at the end of each log is the shutdown order).
+
+## Stress and concurrent sets repeated under KVM (2026-12-04)
+Same cases and counts as the TCG runs, REARM off as it was then (`--kvm --no-rearm stress concurrent --repeat 10`). The binaries are newer than in the TCG runs (timing statistics and REARM code
+were added in between), so this is not a controlled single-variable comparison.
+
+| set | TCG: unexplained trips / captures | KVM: unexplained trips / captures |
+|---|---|---|
+| stress (burner, flood) | 2 / 80 | 0 / 78 (2 jobs lost, below) |
+| concurrent faults | 1 / 30 | 0 / 30 |
+
+3 of 110 against 0 of 108 is too small a difference to show that KVM removes the unexplained trips (a split like this arises by chance about one time in four).
+
+**Two jobs were lost, and these are worse than a trip.** Both under stress, both right after the injector sent SIGSTOP to riskd: in one the guest stopped producing any output; in the other the QNX
+kernel shut down (`Shutdown[0]`, fault inside `nto_process`, riskd the running thread; `faults_20261204-011348_kernel_shutdown.txt`). TCG runs had the same two kinds of loss (one kernel shutdown at a
+SIGSTOP of motiond, one silent hang in a telemetryd freeze case; `faults_20261202-repeat30_failures.txt`). The cause is not known: it may be the QNX kernel, the virtual hardware, or how SIGSTOP is
+used here. No process in this stack can act once the kernel is gone. Only an independent hardware deadman covers this case; `drive_sim` is a software model inside the same guest and stops with it.
+
+## CPU burner just below motiond (2026-12-04, KVM)
+One `loadgen burn --prio 49` (motiond and riskd run at 50, motiond's receiver at 45), 10 runs of each of the four stress cases. One burner on 2 CPUs: it takes one CPU for the whole run and
+outranks the sensor replay, motiond's receiver, telemetryd and the test shell. Two burners were not tried, since they would also have starved the test itself.
+
+40 captures, 0 jobs lost, 0 unexplained trips. Min / median / max after injection: kill motiond, watchdog trip 47 / 48 / 69 ms; freeze safetyd, zero speed 81 / 94.5 / 105 ms; kill actuatord,
+modelled deadman zero 80 / 97.5 / 103 ms; freeze riskd, zero speed 182 / 185 / 200 ms. Where a motion summary exists, deadline misses are 0. This shows these cases with one CPU free;
+it says nothing about an overload of both CPUs above these priorities.
+
+## IPC work: baseline and keep/revert rule (2026-12-04, KVM)
+Rule, fixed before measuring any change: workload `approach` x20 (about 12000 control cycles, REARM on). "Median cycle time" = median over the 20 runs of each run's median motiond execution time;
+"max" = the worst motiond execution time in all 20 runs. A change is kept only if both are lower than for the last kept configuration, deadline misses stay 0, and the 14-case fault set (x3) gives
+the same final state per case with reaction times consistent with the baseline. Otherwise it is reverted and recorded. "Max" is a single extreme value in a VM and varies a lot between runs, so
+this rule will reject some changes that may be harmless or useful.
+
+Baseline (`faults_20261204-032513`, timing; `faults_20261204-033054`, faults): median 78.5 us, max 3436 us, 0 misses; 42 of 42 fault captures, 0 unexplained trips. One of the 20 timing runs was
+several times slower than the rest (its median was 435 us).
+
+**Limit, not changed by this work:** no process reconnects to a service that has restarted on its own. Clients connect once at start, so a lone restarted riskd, actuatord or safetyd is never used
+again; recovery needs the stack restarted.
+
+### IPC change 1: one-way actuator path (shared-memory slot + pulse) - reverted
+motiond wrote the command into a shared slot and sent a pulse; actuatord answered through a second slot read at the next cycle; actuatord refused slot commands older than 100 ms (a slot, unlike
+a message, outlives its sender). Host tests passed (76, 307 control checks).
+
+| KVM | baseline | candidate |
+|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 43 / 1049 us |
+| deadline misses | 0 | 0 |
+| fault set x3: final states, unexplained trips | 42 captures, 0 | 42 captures, same states, 0 |
+| `MOTION FAULT actuator` after kill, median | 90 ms | 113 ms (30 more runs) |
+| `MOTION FAULT actuator` after freeze, median | 85 ms | 105 ms |
+
+**Reverted:** actuator-fault detection became one cycle slower, because the answer to a command is only read a cycle later. Part of the cycle-time gain is also work leaving the measured cycle
+(motiond no longer waits for actuatord); end-to-end command latency was not measured. Lowering the failure limit from 5 to 4 cycles would likely restore the detection time; not tried.
+One job of the first fault run left the guest silent before the injection (`ipc_shm_actuator_hang_20261204-035550.txt`); 72 further captures had none. Cause unknown.
+
+### IPC change 2: riskd channel without _NTO_CHF_UNBLOCK, direct call - reverted
+riskd got its own channel without the flag (`ChannelCreate` + `dispatch_create_channel` + `name_attach`); motiond called it with the kernel timeout instead of through the `TimedCaller` worker.
+On QNX the timeout did free motiond from a frozen riskd (no safetyd trip in the three freeze runs).
+
+| KVM | baseline | candidate |
+|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 67.5 / 2051 us |
+| deadline misses | 0 | 0 |
+| freeze riskd detection, min / median / max | 83 / 85 / 87 ms | 95 / 95 / 102 ms |
+
+**Reverted:** the worker thread reports a still-stuck riskd at once, while a direct call waits its full 10 ms in every frozen cycle, so the stop comes about 10 ms later. A variant that skips the
+call after a timeout until riskd answers again was not tried.
+
+### IPC change 3: batched telemetry - kept (no demonstrated gain)
+The sender drains its ring every 20 ms and puts up to 16 events in one message (before: one message per event, ring checked every 5 ms). A second `approach` x20 was required before keeping it.
+
+| KVM | baseline | run 1 | replication |
+|---|---|---|---|
+| motiond cycle execution, median / worst | 78.5 / 3436 us | 74 / 3316 us | 76 / 795 us |
+| deadline misses | 0 | 0 | 0 |
+
+Fault set x3 on run 1: same final states, same telemetry-loss counts, 0 unexplained trips. It passes the rule, but a 3-6 % difference in the median is within the run-to-run variation of this VM,
+so no speed-up is claimed. Side effect: up to 20 ms of events (before: 5 ms) can be lost when a process exits.
+Later changes are compared with run 1 (74 / 3316 us) and need the same replication.
+
+### IPC change 4: explicit priorities and runmask - reverted
+All processes and helper threads already had explicit SCHED_FIFO priorities; nothing to change there. Tried: motiond, riskd, actuatord pinned to CPU 1, the others to CPU 0 (masks confirmed in the
+logs). KVM `approach` x20: motiond execution median 176 us against 74 us, worst 2858 against 3316 us, 0 misses. **Reverted** on the median; the fault sets were not run. The reason for the slowdown
+was not investigated. Other placements were not tried.
+
+### IPC change 5: mlockall - reverted
+`mlockall(MCL_CURRENT | MCL_FUTURE)` in motiond, riskd, actuatord, safetyd (succeeded in every run). KVM `approach` x20: motiond execution median 74 us, the same as before the change; worst
+2948 against 3316 us; 0 misses. **Reverted**: the rule needs both to improve. Fault sets not run.
+
+### IPC work: end state
+Kept: batched telemetry only. Reverted: one-way actuator path, riskd direct call, CPU placement, mlockall. The two larger cycle-time gains (actuator path, riskd call) were given up because fault
+detection became 10-20 ms slower. Final configuration, 10-minute KVM soak (`qnx_soak_ram_20261203-185504_stack.txt`): 30075 cycles, 0 deadline misses, 1 late cycle, max lateness 5.6 ms,
+motiond execution median 66 us, p99 431 us, max 4849 us. Not rerun on the final configuration: stress, concurrent, burnhi, recovery, re-arm and reset-refusal cases (the kept change touches
+telemetry only, which the flood stress cases load).

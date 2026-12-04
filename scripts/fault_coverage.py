@@ -30,7 +30,7 @@ def cmd(**b):
     return urllib.request.urlopen(rq).read()
 
 def state_of(e): return (e["v2"] >> 20) & 15
-STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP"}
+STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
 def last(pred):
     for e in reversed(EV):
         if pred(e): return e

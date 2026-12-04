@@ -366,7 +366,7 @@ input[type=file]{width:100%;margin-top:8px}
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const REASON=["healthy","sensor data stale","risk result stale","risk result invalid","deadline missed","critical risk","heartbeat lost (safetyd)","actuator command timeout","command invalid","safetyd lost (no supervisor pulse)"];
-const LEVEL=["LOW","MEDIUM","HIGH","CRITICAL","INVALID"],STATE=["NORMAL","DEGRADED","SAFE STOP"];
+const LEVEL=["LOW","MEDIUM","HIGH","CRITICAL","INVALID"],STATE=["NORMAL","DEGRADED","SAFE STOP","REARM PENDING"];
 const SRC=["","motiond command","safetyd latch","command timeout","operator reset","supervisor latch (safetyd lost)"];
 const FNAME={stale:"Stale data",dropout:"Sensor dropout",invalid:"Invalid reading",lowconf:"Low confidence"};
 const SVC=["telemetryd","actuatord","safetyd","riskd","motiond"];

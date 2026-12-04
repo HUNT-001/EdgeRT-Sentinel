@@ -1,0 +1,6 @@
+# 'MOTION FAULT actuator' time minus INJECT time (ms), computed from the console logs of the runs named
+baseline run=20261204-033054 fault_kill_actuatord: n=3 min=84 median=90 max=92
+baseline run=20261204-033054 fault_freeze_actuatord: n=3 min=83 median=85 max=86
+candidate run=20261204-041427 fault_kill_actuatord: n=3 min=103 median=106 max=109
+candidate run=20261204-041427 fault_freeze_actuatord: n=3 min=104 median=105 max=116
+candidate-kill-x30 run=20261204-042738 fault_kill_actuatord: n=30 min=101 median=113 max=117

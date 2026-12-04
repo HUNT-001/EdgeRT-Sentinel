@@ -28,6 +28,14 @@ JOBS = {
 }
 FAULT_JOBS = [f"fault:{a}:{s}" for s in ("motiond", "safetyd", "actuatord", "riskd", "telemetryd") for a in ("kill", "freeze")] + \
              ["csv:sensor_stale.csv", "csv:dropout_recovery.csv", "csv:invalid_frame.csv", "csv:low_confidence.csv"]
+# item 6: four fault cases, each with a low-priority CPU burner and with telemetry overload (use with --repeat 10)
+STRESS_CASES = [("kill", "motiond"), ("freeze", "safetyd"), ("kill", "actuatord"), ("freeze", "riskd")]
+STRESS_JOBS = [f"stress:{a}:{s}:{v}" for a, s in STRESS_CASES for v in ("burn", "flood")]
+STRESSHI_JOBS = [f"stress:{a}:{s}:burnhi" for a, s in STRESS_CASES]   # one burner just below motiond
+# item 7 (concurrent faults) and item 8 (recovery timing); qnx_combo.sh
+COMBO_JOBS = ["combo:riskd_motiond_delay", "combo:safetyd_actuatord_kill", "combo:safetyd_actuatord_freeze"]
+RECOVERY_JOBS = [f"combo:recover_{x}_freeze" for x in ("riskd", "motiond", "safetyd", "actuatord")]
+REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # item 9. Baseline without REARM_PENDING: --no-rearm combo:rearm_double_restart
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
@@ -88,19 +96,26 @@ def main():
     ap.add_argument("--qemu-cmd", help="override the boot command (testing only)")
     ap.add_argument("--no-import", action="store_true")
     ap.add_argument("--kvm", action="store_true", help="require KVM: abort unless /dev/kvm is writable (mkqnximage then passes --enable-kvm itself); the QEMU command line is recorded for soak runs")
+    ap.add_argument("--no-rearm", action="store_true", help="all jobs: REARM=0, no --state-dir (REARM_PENDING is on by default in the target scripts, item 9)")
     ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
     a = ap.parse_args()
     jobs = []
     names = []
     for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
-        names += (FAULT_JOBS if j == "faults" else [j])
+        names += (FAULT_JOBS if j == "faults" else STRESS_JOBS if j == "stress" else STRESSHI_JOBS if j == "stresshi" else COMBO_JOBS if j == "concurrent" else RECOVERY_JOBS if j == "recovery" else REARM_JOBS if j == "rearm" else [j])
     for j in names:
         if j.startswith("fault:"):
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
+        elif j.startswith("combo:"):
+            c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
+        elif j.startswith("stress:"):
+            _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
-        else: sys.exit(f"unknown job {j!r}; use faults, approach, crash, wedge, soak, soakdisk or csv:<file>")
+        else: sys.exit(f"unknown job {j!r}; use faults, stress, stresshi, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
+    if a.no_rearm:   # one switch for every target script (they default to REARM=1)
+        jobs = [(k, n, f"export REARM=0; {c}; unset REARM", t) for k, n, c, t in jobs]
     jobs = jobs * max(1, a.repeat)
     sdp = os.environ.get("QNX_SDP", str(Path.home() / "qnx800")); vm = os.environ.get("EDGERT_VM_DIR", str(Path.home() / "edgert-qnxvm"))
     if subprocess.run([sys.executable, "-c", "import edgert"], cwd=ROOT / "host", capture_output=True).returncode != 0 and not os.environ.get("PYTHONPATH"):
@@ -174,8 +189,10 @@ def main():
         qline = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
         accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
         print("QEMU acceleration:", accel, flush=True)
-        if any(j[0].startswith("soak") for j in jobs):
-            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the soak run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
+        os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
+        if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
+        if a.kvm or any(j[0].startswith("soak") for j in jobs):
+            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
         print("shutting QEMU down ...", flush=True)
     finally:
         stop(con)

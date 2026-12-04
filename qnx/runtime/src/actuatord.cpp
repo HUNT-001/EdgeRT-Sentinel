@@ -16,7 +16,9 @@
 #include <string.h>
 
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
 #include "edgert_protocol.h"
+#include "edgert_rearm.h"
 #include "svc_common.h"
 #include "tele_tx.h"
 
@@ -27,13 +29,15 @@ int main(int argc, char** argv) {
     uint32_t cmd_timeout_ms = 100;
     SupervisorConfig sc;
     bool use_drive = false;
+    const char* state_dir = nullptr;
     for (int i = 1; i < argc; ++i) {
         if (!strcmp(argv[i], "--prio") && i + 1 < argc) prio = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--cmd-timeout-ms") && i + 1 < argc) cmd_timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--sup-timeout-ms") && i + 1 < argc) sc.timeout_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--sup-grace-ms") && i + 1 < argc) sc.startup_grace_ms = static_cast<uint32_t>(atoi(argv[++i]));
         else if (!strcmp(argv[i], "--drive")) use_drive = true;
-        else { fprintf(stderr, "usage: actuatord [--drive] [--prio P] [--cmd-timeout-ms N] [--sup-timeout-ms N] [--sup-grace-ms N]\n"); return 2; }
+        else if (!strcmp(argv[i], "--state-dir") && i + 1 < argc) state_dir = argv[++i];
+        else { fprintf(stderr, "usage: actuatord [--drive] [--state-dir D] [--prio P] [--cmd-timeout-ms N] [--sup-timeout-ms N] [--sup-grace-ms N]\n"); return 2; }
     }
     install_stop_handlers();
     TeleTx tele(ServiceId::ACTUATOR, prio > 0 ? 20 : 0);
@@ -46,13 +50,23 @@ int main(int argc, char** argv) {
     Client* drive = use_drive ? connect_retry(NAME_DRIVE, 3000) : nullptr;
     if (use_drive && !drive) { fprintf(stderr, "actuatord: --drive but drive_sim not found\n"); return 1; }
     uint64_t last_refresh_ns = 0;
+    LoopStats st_cmd, st_ref;   // timing statistics: ControlCommand handling, refresh pulses to drive_sim
     SupervisorWatch sup(now_ns(), sc);
     bool latched = false, timed_out = false, have_cmd = false;
     SafetyReason latch_reason = SafetyReason::NONE;
+    // REARM_PENDING: with --state-dir, an earlier incarnation's marker means this is a restart. The latch of the previous
+    // incarnation is lost, so come up latched (output 0); the release is the normal guarded path (SafetyCommand DEGRADED from safetyd
+    // after an operator reset, only while the supervisor pulses are fresh).
+    if (state_dir) {
+        bool mok = true;
+        if (detect_restart(state_dir, "actuatord", &mok)) { latched = true; latch_reason = SafetyReason::REARM_PENDING; }
+        if (!mok) fprintf(stderr, "actuatord: state dir %s not writable, restart detection is off\n", state_dir);
+    }
     int32_t applied = 0;
     const char* src = "init";
     uint64_t last_cmd_ns = 0, commands = 0, safety_stops = 0, timeouts = 0, bad = 0, max_gap_ms = 0, sup_losses = 0;
-    printf("ACT t_ms=%llu applied=0 src=init reason=0\n", (unsigned long long)ms_of(now_ns()));
+    printf("ACT t_ms=%llu applied=0 src=init reason=%u\n", (unsigned long long)ms_of(now_ns()), (unsigned)latch_reason);
+    if (latched) printf("ACT REARM_PENDING t_ms=%llu (restart detected: stays at 0 until an operator reset releases the latch)\n", (unsigned long long)ms_of(now_ns()));
     fflush(stdout);
 
     auto apply = [&](int32_t v, const char* why, uint8_t reason) {
@@ -63,7 +77,7 @@ int main(int argc, char** argv) {
                       !strcmp(why, "motiond") ? 1 : !strcmp(why, "safetyd") ? 2 : !strcmp(why, "timeout") ? 3 : !strcmp(why, "reset") ? 4 : !strcmp(why, "supervisor") ? 5 : 0);
             printf("ACT t_ms=%llu applied=%d src=%s reason=%u\n", (unsigned long long)ms_of(now_ns()), v, why, reason);
             fflush(stdout);
-            if (drive) { client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied)); last_refresh_ns = now_ns(); }
+            if (drive) { client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied)); last_refresh_ns = now_ns(); st_ref.begin(last_refresh_ns); }
         }
     };
 
@@ -73,6 +87,7 @@ int main(int argc, char** argv) {
             if (last_refresh_ns == 0 || ms_of(t - last_refresh_ns) >= 20) {  // refresh even when idle: liveness for the deadman
                 client_pulse(drive, PULSE_DRIVE_REFRESH, static_cast<uint32_t>(applied));
                 last_refresh_ns = t;
+                st_ref.begin(t);
             }
         }
         union { ControlCommand c; SafetyCommand sc; uint8_t raw[64]; } m;
@@ -93,6 +108,7 @@ int main(int argc, char** argv) {
                     uint64_t gap = ms_of(now - last_cmd_ns);
                     if (gap > max_gap_ms) max_gap_ms = gap;
                 }
+                st_cmd.begin(now);
                 have_cmd = true;
                 last_cmd_ns = now;
                 timed_out = false;
@@ -108,6 +124,7 @@ int main(int argc, char** argv) {
                 a.reason = static_cast<uint8_t>(latch_reason);
                 a.safety_override = latched ? 1 : 0;
                 server_reply(s, h, &a, sizeof a);
+                st_cmd.end(now_ns());
             } else if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::SAFETY_COMMAND) &&
                        n == sizeof(SafetyCommand)) {
                 if (m.sc.state == static_cast<uint8_t>(SafetyState::SAFE_STOP) && !latched) {
@@ -158,6 +175,8 @@ int main(int argc, char** argv) {
     printf("actuatord: stopped commands=%llu safety_stops=%llu timeouts=%llu bad=%llu max_cmd_gap_ms=%llu supervisor_losses=%llu\n",
            (unsigned long long)commands, (unsigned long long)safety_stops, (unsigned long long)timeouts,
            (unsigned long long)bad, (unsigned long long)max_gap_ms, (unsigned long long)sup_losses);
+    st_cmd.print("actuatord", "command");
+    if (drive) st_ref.print("actuatord", "drive_refresh");
     if (drive) client_close(drive);
     server_close(s);
     return 0;

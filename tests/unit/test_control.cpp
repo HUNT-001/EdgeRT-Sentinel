@@ -6,7 +6,11 @@
 #include <string>
 #include <vector>
 
+#include <unistd.h>
+
 #include "edgert_control.h"
+#include "edgert_loopstats.h"
+#include "edgert_rearm.h"
 
 using namespace edgert;
 
@@ -266,6 +270,99 @@ static void test_drive_deadman() {
     }
 }
 
+
+// REARM_PENDING (item 9): a restarted process comes up stopped and cannot clear it by itself.
+static void test_rearm_pending() {
+    ControllerConfig rc; rc.start_rearm_pending = true;
+    {   // a restarted motiond: stopped, speed 0, with healthy inputs for as long as you like and no reset it never leaves
+        Controller c(rc);
+        CycleOutput o;
+        CHECK(c.state() == SafetyState::REARM_PENDING);
+        run(c, good(), 500, &o);
+        CHECK(o.state == SafetyState::REARM_PENDING && o.speed_mm_s == 0 && o.reason == SafetyReason::REARM_PENDING);
+    }
+    {   // the guarded release: operator reset AND 25 healthy cycles AND healthy now AND not critical AND no external stop
+        Controller c(rc);
+        CycleOutput o;
+        run(c, good(), 23, &o);
+        CycleInput r = good(); r.reset_request = true;
+        o = c.step(r);                                   // 24th healthy cycle: reset refused (has not watched the inputs long enough)
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        r = stale(); r.reset_request = true;
+        o = c.step(r);                                   // unhealthy input: refused, and the healthy count restarts
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        run(c, good(), 24, &o);
+        r = good(200, RISK_LEVEL_CRITICAL); r.reset_request = true;
+        o = c.step(r);                                   // critical: refused
+        CHECK(o.state == SafetyState::REARM_PENDING);
+        run(c, good(), 25, &o);
+        r = good(); r.reset_request = true; r.external_stop = true; r.external_reason = SafetyReason::HEARTBEAT_LOST;
+        o = c.step(r);                                   // safetyd still demands a stop: the external stop wins, state becomes SAFE_STOP
+        CHECK(o.state == SafetyState::SAFE_STOP && o.reason == SafetyReason::HEARTBEAT_LOST);
+    }
+    {
+        Controller c(rc);
+        CycleOutput o;
+        run(c, good(), 24, &o);
+        CycleInput r = good(); r.reset_request = true;
+        o = c.step(r);                                   // 25 healthy cycles seen, reset requested: accepted -> DEGRADED, speed ramps from 0
+        CHECK(o.state == SafetyState::DEGRADED && o.reason == SafetyReason::NONE && o.speed_mm_s <= 10);
+    }
+    {   // an external stop in REARM_PENDING escalates to SAFE_STOP with the real reason
+        Controller c(rc);
+        CycleInput x = good(); x.external_stop = true; x.external_reason = SafetyReason::ACTUATOR_TIMEOUT;
+        CycleOutput o = c.step(x);
+        CHECK(o.state == SafetyState::SAFE_STOP && o.reason == SafetyReason::ACTUATOR_TIMEOUT);
+    }
+    {   // default behaviour is unchanged: a normal power-up is DEGRADED and needs no reset
+        Controller c;
+        CHECK(c.state() == SafetyState::DEGRADED);
+    }
+    {   // safetyd side: a restarted monitor starts tripped and is cleared only by reset()
+        SafetyMonitor m(0);
+        m.trip_now();
+        CHECK(m.tripped() && m.evaluate(1 * MS));
+        m.heartbeat(2 * MS, 1); m.heartbeat(22 * MS, 2);
+        CHECK(m.evaluate(25 * MS));                      // fresh heartbeats alone do not clear it
+        m.reset(30 * MS);
+        CHECK(!m.tripped());
+    }
+    {   // restart detection by marker file
+        char dir[] = "/tmp/edgert_rearm_XXXXXX";
+        CHECK(mkdtemp(dir) != nullptr);
+        bool ok = false;
+        CHECK(!detect_restart(dir, "actuatord", &ok) && ok);     // first start
+        CHECK(detect_restart(dir, "actuatord", &ok) && ok);      // second start: a restart
+        CHECK(!detect_restart(dir, "safetyd", &ok));             // another process has its own marker
+        ok = true;
+        CHECK(!detect_restart("/nonexistent_edgert_dir", "x", &ok) && !ok);  // unwritable: unknown, reported
+        char cmd[96]; snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+        if (system(cmd) != 0) printf("note: could not remove %s\n", dir);
+    }
+}
+
+// Timing statistics (item 10): period, jitter and execution time from known timestamps.
+static bool near(double a, double b, double tol) { return a > b - tol && a < b + tol; }
+static void test_loopstats() {
+    LoopStats s;
+    CHECK(s.activations() == 0 && s.exec_max_ns() == 0 && s.period_sd_ns() == 0);
+    s.begin(100 * MS); s.end(103 * MS);            // activation 1: 3 ms
+    s.begin(120 * MS); s.end(121 * MS);            // period 20 ms, exec 1 ms
+    s.begin(140 * MS); s.end(145 * MS);            // period 20 ms, exec 5 ms
+    s.begin(161 * MS); s.end(162 * MS);            // period 21 ms, exec 1 ms
+    CHECK(s.activations() == 4);
+    CHECK(near(s.period_min_ns(), 20e6, 1) && near(s.period_max_ns(), 21e6, 1));
+    CHECK(near(s.period_mean_ns(), 61e6 / 3.0, 1));
+    CHECK(near(s.period_sd_ns(), 0.5773502e6, 1e3));   // sample standard deviation of {20, 20, 21} ms
+    CHECK(near(s.jitter_max_ns(), 21e6 - 61e6 / 3.0, 1e3));
+    CHECK(near(s.exec_max_ns(), 5e6, 1) && near(s.exec_mean_ns(), 2.5e6, 1));
+    CHECK(s.exec_quantile_us(0.5) == 1000 && s.exec_quantile_us(0.99) == 5000 && s.exec_quantile_us(1.0) == 5000);  // exec {3,1,5,1} ms
+    LoopStats big; big.begin(MS); big.end(26 * MS);       // beyond the histogram: overflow bin
+    CHECK(big.exec_quantile_us(0.5) == LoopStats::BINS && near(big.exec_max_ns(), 25e6, 1));
+    LoopStats one; one.begin(5 * MS); one.end(6 * MS);   // a single activation has no period
+    CHECK(one.activations() == 1 && one.period_mean_ns() == 0 && one.jitter_max_ns() == 0 && near(one.exec_max_ns(), 1e6, 1));
+}
+
 // ---- scenario replay with invariants ------------------------------------------------------------
 
 struct Fr { long t_ms, flags, age, level, vmax, status; };
@@ -338,6 +435,8 @@ int main(int argc, char** argv) {
     test_monitor();
     test_supervisor();
     test_drive_deadman();
+    test_rearm_pending();
+    test_loopstats();
 
     if (argc > 1) {
         const char* d = argv[1];

@@ -368,68 +368,68 @@
  ],
  "qnx": {
   "Kill motiond": {
-   "text": "watchdog trip 60 ms after the fault; zero speed applied after 63 ms; drive_sim (software model of a deadman) output 0 after 63 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_motiond_20261202-015802_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_motiond_20261202-015802.jsonl",
+   "text": "watchdog trip 51 ms after the fault; zero speed applied after 53 ms; drive_sim (software model of a deadman) output 0 after 53 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_motiond_20261203-021216_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_motiond_20261203-021216.jsonl",
    "observed": {
     "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
     "detect_ms": null,
-    "watchdog_trip_ms": 60,
+    "watchdog_trip_ms": 51,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 63,
+    "zero_speed_applied_ms": 53,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 63,
+    "drive_zero_ms": 53,
     "drive_deadman_ms": null,
     "events_after_5s": 0,
     "events_after_fault": 2
    }
   },
   "Kill safetyd": {
-   "text": "actuatord latched on supervisor loss 93 ms after the fault; controller left NORMAL after 142 ms; zero speed applied after 93 ms; drive_sim (software model of a deadman) output 0 after 94 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261202-015842_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_safetyd_20261202-015842.jsonl",
+   "text": "actuatord latched on supervisor loss 106 ms after the fault; controller left NORMAL after 194 ms; zero speed applied after 106 ms; drive_sim (software model of a deadman) output 0 after 107 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_safetyd_20261203-021258_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_safetyd_20261203-021258.jsonl",
    "observed": {
     "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
-    "detect_ms": 142,
+    "detect_ms": 194,
     "watchdog_trip_ms": null,
-    "supervisor_lost_ms": 93,
-    "zero_speed_applied_ms": 93,
+    "supervisor_lost_ms": 106,
+    "zero_speed_applied_ms": 106,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 94,
+    "drive_zero_ms": 107,
     "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Kill actuatord": {
-   "text": "controller left NORMAL after 144 ms; drive_sim (software model of a deadman) output 0 after 89 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261202-015922_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261202-015922.jsonl",
+   "text": "controller left NORMAL after 193 ms; drive_sim (software model of a deadman) output 0 after 80 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_actuatord_20261203-021341_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_actuatord_20261203-021341.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 144,
+    "detect_ms": 193,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 89,
-    "drive_deadman_ms": 89,
+    "drive_zero_ms": 80,
+    "drive_deadman_ms": 80,
     "events_after_5s": 20,
     "events_after_fault": 121
    }
   },
   "Kill riskd": {
-   "text": "controller left NORMAL after 25 ms; zero speed applied after 185 ms; drive_sim (software model of a deadman) output 0 after 186 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_riskd_20261202-020002_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_riskd_20261202-020002.jsonl",
+   "text": "controller left NORMAL after 94 ms; zero speed applied after 194 ms; drive_sim (software model of a deadman) output 0 after 195 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_kill_riskd_20261203-021424_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_riskd_20261203-021424.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 25,
+    "detect_ms": 94,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 185,
+    "zero_speed_applied_ms": 194,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 186,
+    "drive_zero_ms": 195,
     "drive_deadman_ms": null,
     "events_after_5s": 63,
     "events_after_fault": 367
@@ -437,8 +437,8 @@
   },
   "Kill telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261202-020043_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261202-020043.jsonl",
+   "source": "docs/results/runtime/qnx_fault_kill_telemetryd_20261203-021507_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_kill_telemetryd_20261203-021507.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,
@@ -453,15 +453,15 @@
    }
   },
   "Freeze motiond": {
-   "text": "watchdog trip 64 ms after the fault; zero speed applied after 66 ms; drive_sim (software model of a deadman) output 0 after 66 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261202-015822_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_motiond_20261202-015822.jsonl",
+   "text": "watchdog trip 63 ms after the fault; zero speed applied after 65 ms; drive_sim (software model of a deadman) output 0 after 66 ms; no telemetry events after 5 s; final state SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_motiond_20261203-021237_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_motiond_20261203-021237.jsonl",
    "observed": {
     "final_state": "SAFE STOP (latched by safetyd: watchdog trip, actuator forced to 0)",
     "detect_ms": null,
-    "watchdog_trip_ms": 64,
+    "watchdog_trip_ms": 63,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 66,
+    "zero_speed_applied_ms": 65,
     "speed_before_mm_s": 1000,
     "drive_zero_ms": 66,
     "drive_deadman_ms": null,
@@ -470,60 +470,60 @@
    }
   },
   "Freeze safetyd": {
-   "text": "actuatord latched on supervisor loss 85 ms after the fault; controller left NORMAL after 134 ms; zero speed applied after 85 ms; drive_sim (software model of a deadman) output 0 after 85 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261202-015902_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_safetyd_20261202-015902.jsonl",
+   "text": "actuatord latched on supervisor loss 88 ms after the fault; controller left NORMAL after 189 ms; zero speed applied after 89 ms; drive_sim (software model of a deadman) output 0 after 89 ms; final state SAFE STOP (actuatord latched itself: safetyd supervisor lost) (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_safetyd_20261203-021319_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_safetyd_20261203-021319.jsonl",
    "observed": {
     "final_state": "SAFE STOP (actuatord latched itself: safetyd supervisor lost)",
-    "detect_ms": 134,
+    "detect_ms": 189,
     "watchdog_trip_ms": null,
-    "supervisor_lost_ms": 85,
-    "zero_speed_applied_ms": 85,
+    "supervisor_lost_ms": 88,
+    "zero_speed_applied_ms": 89,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 85,
+    "drive_zero_ms": 89,
     "drive_deadman_ms": null,
     "events_after_5s": 20,
     "events_after_fault": 124
    }
   },
   "Freeze actuatord": {
-   "text": "controller left NORMAL after 131 ms; drive_sim (software model of a deadman) output 0 after 108 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261202-015942_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261202-015942.jsonl",
+   "text": "controller left NORMAL after 181 ms; drive_sim (software model of a deadman) output 0 after 104 ms by deadman lapse, no actuatord command; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_actuatord_20261203-021402_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_actuatord_20261203-021402.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 131,
+    "detect_ms": 181,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
     "zero_speed_applied_ms": null,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 108,
-    "drive_deadman_ms": 108,
+    "drive_zero_ms": 104,
+    "drive_deadman_ms": 104,
     "events_after_5s": 22,
     "events_after_fault": 123
    }
   },
   "Freeze riskd": {
-   "text": "controller left NORMAL after 32 ms; zero speed applied after 192 ms; drive_sim (software model of a deadman) output 0 after 193 ms; final state SAFE STOP (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261202-020023_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_riskd_20261202-020023.jsonl",
+   "text": "controller left NORMAL after 88 ms; zero speed applied after 186 ms; drive_sim (software model of a deadman) output 0 after 187 ms; final state SAFE STOP (single run, QNX under QEMU)",
+   "source": "docs/results/runtime/qnx_fault_freeze_riskd_20261203-021445_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_riskd_20261203-021445.jsonl",
    "observed": {
     "final_state": "SAFE STOP",
-    "detect_ms": 32,
+    "detect_ms": 88,
     "watchdog_trip_ms": null,
     "supervisor_lost_ms": null,
-    "zero_speed_applied_ms": 192,
+    "zero_speed_applied_ms": 186,
     "speed_before_mm_s": 1000,
-    "drive_zero_ms": 193,
+    "drive_zero_ms": 187,
     "drive_deadman_ms": null,
-    "events_after_5s": 61,
-    "events_after_fault": 365
+    "events_after_5s": 63,
+    "events_after_fault": 367
    }
   },
   "Freeze telemetryd": {
    "text": "no trip, no state change and no zero-speed command within 6 s; no telemetry events after 5 s; final state not visible in telemetry (single run, QNX under QEMU)",
-   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261202-020104_stack.txt",
-   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261202-020104.jsonl",
+   "source": "docs/results/runtime/qnx_fault_freeze_telemetryd_20261203-021529_stack.txt",
+   "recording": "docs/results/recordings/qnx_fault_freeze_telemetryd_20261203-021529.jsonl",
    "observed": {
     "final_state": null,
     "detect_ms": null,
@@ -539,27 +539,27 @@
   },
   "Stale sensor data": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_sensor_stale_20261202-020125.jsonl",
-   "recording": "docs/results/recordings/qnx_sensor_stale_20261202-020125.jsonl",
+   "source": "docs/results/recordings/qnx_sensor_stale_20261203-021551.jsonl",
+   "recording": "docs/results/recordings/qnx_sensor_stale_20261203-021551.jsonl",
    "observed": {
     "state_changes": [
      [
-      209924,
+      225642,
       "DEGRADED",
       "none"
      ],
      [
-      210398,
+      226119,
       "NORMAL",
       "none"
      ],
      [
-      211418,
+      227139,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      211598,
+      227319,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -569,27 +569,27 @@
   },
   "Sensor dropout": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_dropout_recovery_20261202-020136.jsonl",
-   "recording": "docs/results/recordings/qnx_dropout_recovery_20261202-020136.jsonl",
+   "source": "docs/results/recordings/qnx_dropout_recovery_20261203-021604.jsonl",
+   "recording": "docs/results/recordings/qnx_dropout_recovery_20261203-021604.jsonl",
    "observed": {
     "state_changes": [
      [
-      221149,
+      237932,
       "DEGRADED",
       "none"
      ],
      [
-      221624,
+      238408,
       "NORMAL",
       "none"
      ],
      [
-      222226,
+      239009,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      222406,
+      239187,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -599,37 +599,37 @@
   },
   "Invalid sensor frame": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_invalid_frame_20261202-020147.jsonl",
-   "recording": "docs/results/recordings/qnx_invalid_frame_20261202-020147.jsonl",
+   "source": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
+   "recording": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
    "observed": {
     "state_changes": [
      [
-      232337,
+      250148,
       "DEGRADED",
       "none"
      ],
      [
-      232812,
+      250619,
       "NORMAL",
       "none"
      ],
      [
-      233129,
+      250940,
       "DEGRADED",
       "low confidence"
      ],
      [
-      233711,
+      251520,
       "NORMAL",
       "none"
      ],
      [
-      234431,
+      252240,
       "DEGRADED",
       "sensor silent/stale"
      ],
      [
-      234612,
+      252421,
       "SAFE STOP",
       "sensor silent/stale"
      ]
@@ -639,27 +639,27 @@
   },
   "Low-confidence reading": {
    "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > SAFE STOP(low confidence); scenario run on QNX under QEMU (single run)",
-   "source": "docs/results/recordings/qnx_low_confidence_20261202-020157.jsonl",
-   "recording": "docs/results/recordings/qnx_low_confidence_20261202-020157.jsonl",
+   "source": "docs/results/recordings/qnx_low_confidence_20261203-021626.jsonl",
+   "recording": "docs/results/recordings/qnx_low_confidence_20261203-021626.jsonl",
    "observed": {
     "state_changes": [
      [
-      241544,
+      260431,
       "DEGRADED",
       "none"
      ],
      [
-      242020,
+      260906,
       "NORMAL",
       "none"
      ],
      [
-      243039,
+      261924,
       "DEGRADED",
       "low confidence"
      ],
      [
-      243218,
+      262106,
       "SAFE STOP",
       "low confidence"
      ]
@@ -961,6 +961,6886 @@
     "unexpected_trips": 0,
     "final_states": {
      "SAFE STOP": 30
+    },
+    "distinct_state_sequences": 1
+   }
+  }
+ },
+ "qnx_stress": {
+  "stamp": "20261203-041521",
+  "source": "docs/results/repeats/faults_20261203-041521_summary.txt",
+  "cases": {
+   "fault_kill_motiond_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 59.0,
+     "max": 70
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 50,
+     "median": 61.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 51,
+     "median": 61.0,
+     "max": 71
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 76363,
+     "median": 108291.0,
+     "max": 144565
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_kill_motiond_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 60.0,
+     "max": 70
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 62.0,
+     "max": 74
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 62.0,
+     "max": 75
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 44839,
+     "median": 71931.0,
+     "max": 105093
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_freeze_safetyd_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 37,
+     "median": 187.0,
+     "max": 216
+    },
+    "supervisor_lost_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 96,
+     "max": 110
+    },
+    "zero_speed_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 97,
+     "max": 110
+    },
+    "drive_zero_ms": {
+     "n": 9,
+     "min": 87,
+     "median": 97,
+     "max": 110
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 2.5,
+     "max": 715
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 4562,
+     "median": 7063.0,
+     "max": 239351
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 2843,
+     "median": 5405.5,
+     "max": 10029
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 77029,
+     "median": 106076.5,
+     "max": 143980
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_safetyd_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 174,
+     "median": 186.5,
+     "max": 194
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 90,
+     "median": 97.0,
+     "max": 106
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 90,
+     "median": 97.0,
+     "max": 106
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 91,
+     "median": 97.0,
+     "max": 107
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 3.0,
+     "max": 8
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 2606,
+     "median": 7507.0,
+     "max": 13062
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3012,
+     "median": 5563.0,
+     "max": 7167
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 46544,
+     "median": 49555.5,
+     "max": 103997
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 108,
+     "median": 128.5,
+     "max": 183
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 83,
+     "median": 98.5,
+     "max": 108
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 83,
+     "median": 98.5,
+     "max": 108
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 2.0,
+     "max": 303
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 5614,
+     "median": 9935.5,
+     "max": 29369
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3177,
+     "median": 5370.0,
+     "max": 9293
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 75230,
+     "median": 77866.5,
+     "max": 145045
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 101,
+     "median": 186.5,
+     "max": 192
+    },
+    "watchdog_trip_ms": {
+     "n": 1,
+     "min": 90,
+     "median": 90,
+     "max": 90
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 76,
+     "median": 93.0,
+     "max": 105
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 76,
+     "median": 93.0,
+     "max": 105
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 3.0,
+     "max": 10
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 2203,
+     "median": 10523.0,
+     "max": 75051
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 3252,
+     "median": 5879.5,
+     "max": 89951
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 44808,
+     "median": 49893.0,
+     "max": 103372
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 14,
+     "median": 31.5,
+     "max": 94
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 6127,
+     "median": 6138.5,
+     "max": 6328
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 181,
+     "median": 192.5,
+     "max": 197
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 181,
+     "median": 192.5,
+     "max": 197
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 3.0,
+     "max": 5
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 6279,
+     "median": 7586.0,
+     "max": 21542
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 11763,
+     "median": 12482.0,
+     "max": 14544
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 76250,
+     "median": 78283.0,
+     "max": 142076
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 17,
+     "median": 84.5,
+     "max": 93
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 6133,
+     "median": 6168.5,
+     "max": 6174
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 179,
+     "median": 185.0,
+     "max": 193
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 179,
+     "median": 185.0,
+     "max": 194
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 1,
+     "median": 3.0,
+     "max": 7
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 5547,
+     "median": 9652.0,
+     "max": 19698
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 11844,
+     "median": 13574.0,
+     "max": 17115
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 46610,
+     "median": 51455.5,
+     "max": 102144
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   }
+  }
+ },
+ "qnx_concurrent": {
+  "stamp": "20261203-045716",
+  "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+  "cases": {
+   "fault_combo_riskd_motiond_delay": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 89,
+     "median": 93.0,
+     "max": 100
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 53.5,
+     "max": 65
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 56.0,
+     "max": 67
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 57.0,
+     "max": 68
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 0,
+     "median": 1.0,
+     "max": 3
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_combo_safetyd_actuatord_kill": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 72,
+     "median": 200.0,
+     "max": 223
+    },
+    "drive_zero_ms": {
+     "n": 9,
+     "min": 142,
+     "median": 155,
+     "max": 159
+    },
+    "drive_deadman_ms": {
+     "n": 9,
+     "min": 142,
+     "median": 155,
+     "max": 159
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 52,
+     "median": 55.5,
+     "max": 66
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_combo_safetyd_actuatord_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 179,
+     "median": 208.5,
+     "max": 360
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 145,
+     "median": 158.0,
+     "max": 258
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 145,
+     "median": 158.0,
+     "max": 258
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 53,
+     "median": 57.0,
+     "max": 64
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   }
+  }
+ },
+ "qnx_recovery": {
+  "stamp": "20261203-045716",
+  "source": "docs/results/repeats/faults_20261203-045716_summary.txt",
+  "cases": {
+   "recover_riskd_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
+    "detect_ms": {
+     "n": 10,
+     "min": 22,
+     "median": 31.0,
+     "max": 98
+    },
+    "watchdog_trip_ms": {
+     "n": 1,
+     "min": 1268,
+     "median": 1268,
+     "max": 1268
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 180,
+     "median": 193.0,
+     "max": 198
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 181,
+     "median": 193.5,
+     "max": 199
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 182,
+     "median": 195.0,
+     "max": 199
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2196,
+     "median": 2217.0,
+     "max": 2363
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2257,
+     "median": 2275.5,
+     "max": 2426
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2272,
+     "median": 2293.5,
+     "max": 2430
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2271,
+     "median": 2293.0,
+     "max": 2429
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2773,
+     "median": 2794.0,
+     "max": 2930
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 66,
+     "median": 77.0,
+     "max": 87
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 567,
+     "median": 577.5,
+     "max": 589
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 115,
+     "median": 121.0,
+     "max": 122
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "recover_motiond_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 1106,
+     "median": 1119.0,
+     "max": 1132
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 57.5,
+     "max": 66
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 60.0,
+     "max": 69
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 60.0,
+     "max": 70
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 1104,
+     "median": 1117.5,
+     "max": 1130
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2199,
+     "median": 2216.0,
+     "max": 2261
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2258,
+     "median": 2277.0,
+     "max": 2320
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2272,
+     "median": 2293.0,
+     "max": 2341
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2271,
+     "median": 2292.0,
+     "max": 2339
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2772,
+     "median": 2793.0,
+     "max": 2841
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 60,
+     "median": 76.5,
+     "max": 84
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 561,
+     "median": 578.0,
+     "max": 585
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 112,
+     "median": 118.5,
+     "max": 122
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "recover_safetyd_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 180,
+     "median": 196.0,
+     "max": 220
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 1094,
+     "median": 1101.0,
+     "max": 1117
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 85,
+     "median": 99.0,
+     "max": 116
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 85,
+     "median": 99.0,
+     "max": 116
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 86,
+     "median": 99.5,
+     "max": 117
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 115,
+     "median": 136.5,
+     "max": 140
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2191,
+     "median": 2216.5,
+     "max": 2232
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2250,
+     "median": 2278.0,
+     "max": 2298
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2256,
+     "median": 2287.5,
+     "max": 2316
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2255,
+     "median": 2287.0,
+     "max": 2315
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2755,
+     "median": 2788.5,
+     "max": 2816
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 64,
+     "median": 69.5,
+     "max": 86
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 564,
+     "median": 571.0,
+     "max": 587
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 112,
+     "median": 119.5,
+     "max": 124
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "recover_actuatord_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 122,
+     "median": 146.0,
+     "max": 203
+    },
+    "supervisor_lost_ms": {
+     "n": 9,
+     "min": 1095,
+     "median": 1117,
+     "max": 1134
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 1095,
+     "median": 1115.5,
+     "max": 1134
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 84,
+     "median": 101.0,
+     "max": 110
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 84,
+     "median": 101.0,
+     "max": 110
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 103,
+     "median": 124.0,
+     "max": 132
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2193,
+     "median": 2220.5,
+     "max": 2251
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2251,
+     "median": 2282.5,
+     "max": 2309
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2273,
+     "median": 2300.0,
+     "max": 2327
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2272,
+     "median": 2299.0,
+     "max": 2326
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2773,
+     "median": 2800.0,
+     "max": 2827
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 72,
+     "median": 78.0,
+     "max": 81
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 572,
+     "median": 579.0,
+     "max": 583
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 114,
+     "median": 122.5,
+     "max": 127
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   }
+  }
+ },
+ "qnx_rearm": {
+  "stamp": "20261203-053319",
+  "source": "docs/results/repeats/faults_20261203-053319_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261203-052446_summary.txt",
+   "docs/results/repeats/faults_20261203-053319_summary.txt"
+  ],
+  "cases": {
+   "rearm_double_restart_rearm": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 2436,
+     "median": 2466.0,
+     "max": 2500
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 58.0,
+     "max": 69
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 72
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 2436,
+     "median": 2464.0,
+     "max": 2486
+    },
+    "restart_ms": {
+     "n": 10,
+     "min": 1093,
+     "median": 1116.0,
+     "max": 1131
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 6357,
+     "median": 6384.5,
+     "max": 6406
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 6418,
+     "median": 6447.0,
+     "max": 6484
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 6433,
+     "median": 6456.5,
+     "max": 6502
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 6432,
+     "median": 6455.5,
+     "max": 6500
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 6933,
+     "median": 6957.0,
+     "max": 7000
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 64,
+     "median": 74.0,
+     "max": 98
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 566,
+     "median": 576.0,
+     "max": 601
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 109,
+     "median": 117.0,
+     "max": 147
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "recover_motiond_freeze_rearm": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 1110,
+     "median": 1124.0,
+     "max": 1135
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 52,
+     "median": 60.5,
+     "max": 66
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 53,
+     "median": 62.5,
+     "max": 68
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 54,
+     "median": 62.5,
+     "max": 68
+    },
+    "latch_ms": {
+     "n": 10,
+     "min": 1108,
+     "median": 1122.0,
+     "max": 1133
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 2226,
+     "median": 2238.5,
+     "max": 2249
+    },
+    "reset_accepted_ms": {
+     "n": 10,
+     "min": 2285,
+     "median": 2296.5,
+     "max": 2311
+    },
+    "left_stop_ms": {
+     "n": 10,
+     "min": 2295,
+     "median": 2313.5,
+     "max": 2321
+    },
+    "moving_ms": {
+     "n": 10,
+     "min": 2294,
+     "median": 2312.5,
+     "max": 2320
+    },
+    "normal_ms": {
+     "n": 10,
+     "min": 2795,
+     "median": 2814.0,
+     "max": 2822
+    },
+    "rearm_ms": {
+     "n": 10,
+     "min": 64,
+     "median": 72.5,
+     "max": 80
+    },
+    "normal_after_reset_ms": {
+     "n": 10,
+     "min": 565,
+     "median": 574.0,
+     "max": 582
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 107,
+     "median": 116.0,
+     "max": 126
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   },
+   "rearm_double_restart": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 2461,
+     "median": 2473.5,
+     "max": 2600
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 57.5,
+     "max": 69
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 60.0,
+     "max": 71
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 49,
+     "median": 60.0,
+     "max": 71
+    },
+    "restart_ms": {
+     "n": 10,
+     "min": 1114,
+     "median": 1121.0,
+     "max": 1135
+    },
+    "reset_request_ms": {
+     "n": 10,
+     "min": 6376,
+     "median": 6401.0,
+     "max": 6506
+    },
+    "reset_call_ms": {
+     "n": 10,
+     "min": 114,
+     "median": 116.5,
+     "max": 174
+    },
+    "moved_before_reset": {
+     "n": 10,
+     "min": 1,
+     "median": 1.0,
+     "max": 1
+    },
+    "max_applied_before_reset": {
+     "n": 10,
+     "min": 1000,
+     "median": 1000.0,
+     "max": 1000
+    },
+    "final_states": {
+     "NORMAL": 10
+    }
+   }
+  }
+ },
+ "qnx_timing": {
+  "stamp": "20261203-054532",
+  "source": "docs/results/repeats/faults_20261203-054532_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261203-054532_summary.txt"
+  ],
+  "cases": {
+   "approach_rt": {
+    "n": 20,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 20,
+     "min": 1434,
+     "median": 2369.0,
+     "max": 13307
+    },
+    "max_exec_us": {
+     "n": 20,
+     "min": 3519,
+     "median": 9364.0,
+     "max": 11546
+    },
+    "tele_dropped": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 20,
+      "min": 1419,
+      "median": 1817.0,
+      "max": 3147
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 20,
+      "min": 184,
+      "median": 198.0,
+      "max": 208
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 20,
+      "min": 1652,
+      "median": 3822.0,
+      "max": 11604
+     },
+     "actuatord.command.n": {
+      "n": 20,
+      "min": 475,
+      "median": 476.0,
+      "max": 476
+     },
+     "actuatord.command.period_max_us": {
+      "n": 20,
+      "min": 21223,
+      "median": 21728.5,
+      "max": 31625
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 20,
+      "min": 19986,
+      "median": 19992.0,
+      "max": 20021
+     },
+     "actuatord.command.period_min_us": {
+      "n": 20,
+      "min": 8812,
+      "median": 16202.5,
+      "max": 18349
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 20,
+      "min": 447,
+      "median": 511.0,
+      "max": 887
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 20,
+      "min": 11624,
+      "median": 17777.0,
+      "max": 31147
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 20,
+      "min": 537,
+      "median": 543.5,
+      "max": 548
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 20,
+      "min": 31505,
+      "median": 31923.0,
+      "max": 54580
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 20,
+      "min": 23301,
+      "median": 23519.0,
+      "max": 23821
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 20,
+      "min": 1209,
+      "median": 7768.0,
+      "max": 14126
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 20,
+      "min": 4131,
+      "median": 4311.0,
+      "max": 4464
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 20,
+      "min": 3521,
+      "median": 9379.0,
+      "max": 11560
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 20,
+      "min": 1220,
+      "median": 1269.5,
+      "max": 1481
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 20,
+      "min": 839,
+      "median": 1244.5,
+      "max": 11796
+     },
+     "motiond.cycle.n": {
+      "n": 20,
+      "min": 532,
+      "median": 533.0,
+      "max": 533
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 20,
+      "min": 20736,
+      "median": 21147.0,
+      "max": 31819
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 20,
+      "min": 20000,
+      "median": 20000.5,
+      "max": 20022
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 20,
+      "min": 8825,
+      "median": 18928.0,
+      "max": 19165
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 20,
+      "min": 262,
+      "median": 298.5,
+      "max": 752
+     },
+     "riskd.request.exec_max_us": {
+      "n": 20,
+      "min": 433,
+      "median": 997.0,
+      "max": 1445
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 20,
+      "min": 78,
+      "median": 82.0,
+      "max": 89
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 20,
+      "min": 1091,
+      "median": 1628.0,
+      "max": 11765
+     },
+     "riskd.request.n": {
+      "n": 20,
+      "min": 475,
+      "median": 476.0,
+      "max": 476
+     },
+     "riskd.request.period_max_us": {
+      "n": 20,
+      "min": 20971,
+      "median": 21288.0,
+      "max": 31789
+     },
+     "riskd.request.period_mean_us": {
+      "n": 20,
+      "min": 19990,
+      "median": 19997.5,
+      "max": 20024
+     },
+     "riskd.request.period_min_us": {
+      "n": 20,
+      "min": 8768,
+      "median": 18468.0,
+      "max": 18909
+     },
+     "riskd.request.period_sd_us": {
+      "n": 20,
+      "min": 313,
+      "median": 368.5,
+      "max": 810
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 20,
+      "min": 2368,
+      "median": 9733.5,
+      "max": 11617
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 20,
+      "min": 532,
+      "median": 533.0,
+      "max": 533
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 20,
+      "min": 22370,
+      "median": 29736.0,
+      "max": 31641
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 20,
+      "min": 20001,
+      "median": 20002.0,
+      "max": 20024
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 20,
+      "min": 9010,
+      "median": 12877.0,
+      "max": 17809
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 20,
+      "min": 630,
+      "median": 846.0,
+      "max": 1058
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 20,
+      "min": 394,
+      "median": 717.0,
+      "max": 1046
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 20,
+      "min": 35,
+      "median": 37.5,
+      "max": 39
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 20,
+      "min": 7804,
+      "median": 9933.5,
+      "max": 10921
+     },
+     "safetyd.loop.n": {
+      "n": 20,
+      "min": 1161,
+      "median": 1164.0,
+      "max": 1167
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 20,
+      "min": 12177,
+      "median": 12611.5,
+      "max": 20977
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 20,
+      "min": 10036,
+      "median": 10067.0,
+      "max": 10085
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 20,
+      "min": 39,
+      "median": 141.0,
+      "max": 2272
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 20,
+      "min": 1355,
+      "median": 1428.0,
+      "max": 1586
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 20,
+      "min": 6218,
+      "median": 6688.0,
+      "max": 14361
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 20,
+      "min": 461,
+      "median": 466.0,
+      "max": 470
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 20,
+      "min": 31387,
+      "median": 31873.0,
+      "max": 39617
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 20,
+      "min": 24951,
+      "median": 25186.0,
+      "max": 25459
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 20,
+      "min": 20000,
+      "median": 20001.5,
+      "max": 20012
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 20,
+      "min": 4385,
+      "median": 4454.5,
+      "max": 4509
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 20
+    },
+    "distinct_state_sequences": 1
+   }
+  }
+ },
+ "qnx_stress_kvm": {
+  "accel": "kvm",
+  "stamp": "20261204-011348",
+  "source": "docs/results/repeats/faults_20261204-011348_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261204-011348_summary.txt"
+  ],
+  "cases": {
+   "fault_kill_motiond_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 44,
+     "median": 58.0,
+     "max": 67
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 45,
+     "median": 58.0,
+     "max": 67
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 45,
+     "median": 58.0,
+     "max": 67
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 183995,
+     "median": 186605.5,
+     "max": 388346
+    },
+    "timing": {
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 337,
+      "median": 996.0,
+      "max": 10608
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 450,
+      "median": 451.0,
+      "max": 451
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20323,
+      "median": 20985.0,
+      "max": 30603
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19998,
+      "median": 19999.0,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 9391,
+      "median": 19024.0,
+      "max": 19663
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 55,
+      "median": 98.0,
+      "max": 713
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 67,
+      "median": 125.0,
+      "max": 157
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 2,
+      "median": 2.5,
+      "max": 3
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 5562,
+      "median": 9132.0,
+      "max": 10623
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1539,
+      "median": 1540.0,
+      "max": 1541
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 13709,
+      "median": 17508.5,
+      "max": 21034
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10410,
+      "median": 10415.5,
+      "max": 10419
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 12,
+      "median": 4149.5,
+      "max": 8741
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 892,
+      "median": 938.5,
+      "max": 1045
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 6881,
+      "median": 7141.5,
+      "max": 11834
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 642,
+      "median": 666.5,
+      "max": 675
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31070,
+      "median": 31322.5,
+      "max": 35965
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 23766,
+      "median": 24063.5,
+      "max": 24959
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 3997,
+      "median": 4067.5,
+      "max": 4166
+     }
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_kill_motiond_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 58.0,
+     "max": 68
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 59.0,
+     "max": 68
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 46,
+     "median": 59.0,
+     "max": 68
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 492442,
+     "median": 504050.5,
+     "max": 1049231
+    },
+    "timing": {
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 242,
+      "median": 700.5,
+      "max": 3856
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 450,
+      "median": 451.0,
+      "max": 451
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20241,
+      "median": 20700.5,
+      "max": 23855
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 16280,
+      "median": 19340.0,
+      "max": 19766
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 66,
+      "median": 94.5,
+      "max": 266
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 148,
+      "median": 255.0,
+      "max": 420
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 2,
+      "median": 2.0,
+      "max": 3
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 3513,
+      "median": 9997.0,
+      "max": 11580
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1538,
+      "median": 1540.0,
+      "max": 1543
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 12062,
+      "median": 16486.5,
+      "max": 21999
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10402,
+      "median": 10413.0,
+      "max": 10427
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 13,
+      "median": 1832.5,
+      "max": 7372
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 886,
+      "median": 934.5,
+      "max": 986
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 7052,
+      "median": 7300.0,
+      "max": 14204
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 664,
+      "median": 669.0,
+      "max": 672
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31045,
+      "median": 31222.0,
+      "max": 38232
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 23867,
+      "median": 23982.5,
+      "max": 24153
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 4013,
+      "median": 4052.0,
+      "max": 4087
+     }
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_freeze_safetyd_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 175,
+     "median": 184.0,
+     "max": 190
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 85,
+     "median": 100.5,
+     "max": 106
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 85,
+     "median": 100.5,
+     "max": 106
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 85,
+     "median": 100.5,
+     "max": 106
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 991,
+     "median": 1460.0,
+     "max": 2612
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 111,
+     "median": 186.0,
+     "max": 895
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 185146,
+     "median": 186114.0,
+     "max": 388278
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 112,
+      "median": 186.0,
+      "max": 895
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 20,
+      "median": 39.0,
+      "max": 50
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 306,
+      "median": 799.0,
+      "max": 1840
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 750,
+      "median": 751.0,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20305,
+      "median": 20781.5,
+      "max": 21839
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 18166,
+      "median": 19213.0,
+      "max": 19711
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 47,
+      "median": 70.0,
+      "max": 109
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_safetyd_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 170,
+     "median": 178.0,
+     "max": 184
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 100.5,
+     "max": 111
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 100.5,
+     "max": 111
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 100.5,
+     "max": 111
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 970,
+     "median": 1829.5,
+     "max": 12836
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 270,
+     "median": 428.5,
+     "max": 1276
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 474409,
+     "median": 502215.0,
+     "max": 1045062
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 271,
+      "median": 429.5,
+      "max": 1277
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 29,
+      "median": 62.0,
+      "max": 86
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 288,
+      "median": 1055.5,
+      "max": 12156
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20262,
+      "median": 21028.0,
+      "max": 32148
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 7844,
+      "median": 19106.5,
+      "max": 19712
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 51,
+      "median": 111.5,
+      "max": 632
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_burn": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 174,
+     "median": 183.0,
+     "max": 190
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 78,
+     "median": 99.5,
+     "max": 102
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 78,
+     "median": 99.5,
+     "max": 102
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 748,
+     "median": 1607.0,
+     "max": 13601
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 129,
+     "median": 201.5,
+     "max": 703
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 184030,
+     "median": 186394.5,
+     "max": 389149
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 130,
+      "median": 202.0,
+      "max": 704
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 17,
+      "median": 34.5,
+      "max": 45
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 259,
+      "median": 595.0,
+      "max": 13331
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 750,
+      "median": 751.0,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20259,
+      "median": 20540.5,
+      "max": 33192
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 6668,
+      "median": 19449.5,
+      "max": 19758
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 43,
+      "median": 144.0,
+      "max": 699
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 324,
+      "median": 738.5,
+      "max": 13337
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 750,
+      "median": 751.0,
+      "max": 751
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20308,
+      "median": 20738.0,
+      "max": 33194
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 6663,
+      "median": 19298.0,
+      "max": 19703
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 50,
+      "median": 143.0,
+      "max": 700
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 68,
+      "median": 106.5,
+      "max": 298
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 1,
+      "median": 2.0,
+      "max": 2
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 4975,
+      "median": 9027.0,
+      "max": 12208
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1593,
+      "median": 1595.0,
+      "max": 1596
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 11426,
+      "median": 13476.0,
+      "max": 22268
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10049,
+      "median": 10053.5,
+      "max": 10060
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 14,
+      "median": 1026.5,
+      "max": 5182
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 958,
+      "median": 1011.0,
+      "max": 1099
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 5585,
+      "median": 6218.0,
+      "max": 16658
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 582,
+      "median": 627.5,
+      "max": 635
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31044,
+      "median": 31718.5,
+      "max": 42259
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 25288,
+      "median": 25571.0,
+      "max": 27558
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 4212,
+      "median": 4855.5,
+      "max": 4898
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_flood": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 172,
+     "median": 178.0,
+     "max": 184
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 79,
+     "median": 101.0,
+     "max": 104
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 79,
+     "median": 101.0,
+     "max": 104
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 636,
+     "median": 1386.0,
+     "max": 8926
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 239,
+     "median": 353.0,
+     "max": 836
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 489445,
+     "median": 506141.0,
+     "max": 1048113
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 239,
+      "median": 353.5,
+      "max": 837
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 26,
+      "median": 55.0,
+      "max": 62
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 277,
+      "median": 497.5,
+      "max": 8011
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20277,
+      "median": 20404.5,
+      "max": 27996
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 19999.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 11990,
+      "median": 19505.5,
+      "max": 19810
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 46,
+      "median": 83.5,
+      "max": 432
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 352,
+      "median": 705.5,
+      "max": 8007
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 751
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20352,
+      "median": 20691.5,
+      "max": 28007
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 19999.5,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 12027,
+      "median": 19303.0,
+      "max": 19666
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 64,
+      "median": 100.0,
+      "max": 436
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 33,
+      "median": 82.0,
+      "max": 378
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 1,
+      "median": 2.0,
+      "max": 2
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 3329,
+      "median": 8423.0,
+      "max": 10030
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1594,
+      "median": 1596.0,
+      "max": 1597
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 11646,
+      "median": 13608.0,
+      "max": 19801
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10047,
+      "median": 10052.5,
+      "max": 10063
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 21,
+      "median": 1643.5,
+      "max": 6727
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 963,
+      "median": 995.5,
+      "max": 1068
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 5632,
+      "median": 5812.5,
+      "max": 6134
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 620,
+      "median": 630.5,
+      "max": 638
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31095,
+      "median": 31237.0,
+      "max": 31392
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 25172,
+      "median": 25455.5,
+      "max": 25870
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 4802,
+      "median": 4863.5,
+      "max": 4884
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_burn": {
+    "n": 9,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 9,
+     "min": 79,
+     "median": 83,
+     "max": 86
+    },
+    "supervisor_lost_ms": {
+     "n": 9,
+     "min": 6097,
+     "median": 6106,
+     "max": 6137
+    },
+    "zero_speed_ms": {
+     "n": 9,
+     "min": 180,
+     "median": 184,
+     "max": 199
+    },
+    "drive_zero_ms": {
+     "n": 9,
+     "min": 180,
+     "median": 184,
+     "max": 199
+    },
+    "misses": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 9,
+     "min": 817,
+     "median": 1621,
+     "max": 3753
+    },
+    "max_exec_us": {
+     "n": 9,
+     "min": 11019,
+     "median": 11052,
+     "max": 11162
+    },
+    "tele_dropped": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 9,
+     "min": 182930,
+     "median": 187263,
+     "max": 388492
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 9,
+      "min": 11019,
+      "median": 11053,
+      "max": 11163
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 9,
+      "min": 33,
+      "median": 49,
+      "max": 73
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 9,
+      "min": 393,
+      "median": 774,
+      "max": 3387
+     },
+     "motiond.cycle.n": {
+      "n": 9,
+      "min": 750,
+      "median": 751,
+      "max": 752
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 9,
+      "min": 20291,
+      "median": 20773,
+      "max": 23371
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 9,
+      "min": 19999,
+      "median": 20000,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 9,
+      "min": 16613,
+      "median": 19226,
+      "max": 19632
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 9,
+      "min": 54,
+      "median": 140,
+      "max": 212
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 9,
+      "min": 10987,
+      "median": 11050,
+      "max": 11207
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 9,
+      "min": 750,
+      "median": 751,
+      "max": 752
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 9,
+      "min": 30959,
+      "median": 31039,
+      "max": 31145
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 9,
+      "min": 19999,
+      "median": 20000,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 9,
+      "min": 8793,
+      "median": 8950,
+      "max": 9013
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 9,
+      "min": 574,
+      "median": 591,
+      "max": 615
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 9,
+      "min": 57,
+      "median": 89,
+      "max": 613
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 9,
+      "min": 1,
+      "median": 2,
+      "max": 2
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 9,
+      "min": 4485,
+      "median": 6719,
+      "max": 10042
+     },
+     "safetyd.loop.n": {
+      "n": 9,
+      "min": 1594,
+      "median": 1595,
+      "max": 1598
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 9,
+      "min": 11372,
+      "median": 12134,
+      "max": 15340
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 9,
+      "min": 10039,
+      "median": 10053,
+      "max": 10056
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 9,
+      "min": 8,
+      "median": 3334,
+      "max": 5780
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 9,
+      "min": 954,
+      "median": 1008,
+      "max": 1066
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 9,
+      "min": 5733,
+      "median": 6181,
+      "max": 7867
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 9,
+      "min": 596,
+      "median": 628,
+      "max": 643
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 9,
+      "min": 31119,
+      "median": 31381,
+      "max": 33676
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 9,
+      "min": 24955,
+      "median": 25549,
+      "max": 26914
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 9,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 9,
+      "min": 4508,
+      "median": 4849,
+      "max": 4886
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 9
+    }
+   },
+   "fault_freeze_riskd_flood": {
+    "n": 9,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 9,
+     "min": 68,
+     "median": 78,
+     "max": 82
+    },
+    "supervisor_lost_ms": {
+     "n": 9,
+     "min": 6097,
+     "median": 6104,
+     "max": 6112
+    },
+    "zero_speed_ms": {
+     "n": 9,
+     "min": 181,
+     "median": 192,
+     "max": 199
+    },
+    "drive_zero_ms": {
+     "n": 9,
+     "min": 181,
+     "median": 192,
+     "max": 200
+    },
+    "misses": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 9,
+     "min": 896,
+     "median": 1948,
+     "max": 2759
+    },
+    "max_exec_us": {
+     "n": 9,
+     "min": 10261,
+     "median": 11190,
+     "max": 11536
+    },
+    "tele_dropped": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 9,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 9,
+     "min": 490168,
+     "median": 497128,
+     "max": 1046903
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 9,
+      "min": 10262,
+      "median": 11191,
+      "max": 11536
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 9,
+      "min": 41,
+      "median": 68,
+      "max": 83
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 9,
+      "min": 387,
+      "median": 1027,
+      "max": 2492
+     },
+     "motiond.cycle.n": {
+      "n": 9,
+      "min": 751,
+      "median": 751,
+      "max": 752
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 9,
+      "min": 20337,
+      "median": 21027,
+      "max": 22491
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 9,
+      "min": 19999,
+      "median": 20000,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 9,
+      "min": 17517,
+      "median": 18974,
+      "max": 19613
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 9,
+      "min": 50,
+      "median": 109,
+      "max": 183
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 9,
+      "min": 11122,
+      "median": 11274,
+      "max": 13148
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 9,
+      "min": 751,
+      "median": 751,
+      "max": 752
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 9,
+      "min": 30660,
+      "median": 31158,
+      "max": 33107
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 9,
+      "min": 19999,
+      "median": 20000,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 9,
+      "min": 6852,
+      "median": 8726,
+      "max": 8877
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 9,
+      "min": 573,
+      "median": 598,
+      "max": 690
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 9,
+      "min": 48,
+      "median": 130,
+      "max": 253
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 9,
+      "min": 1,
+      "median": 2,
+      "max": 2
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 9,
+      "min": 5557,
+      "median": 8886,
+      "max": 10022
+     },
+     "safetyd.loop.n": {
+      "n": 9,
+      "min": 1595,
+      "median": 1597,
+      "max": 1597
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 9,
+      "min": 11390,
+      "median": 11829,
+      "max": 12848
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 9,
+      "min": 10042,
+      "median": 10050,
+      "max": 10054
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 9,
+      "min": 23,
+      "median": 1165,
+      "max": 4496
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 9,
+      "min": 975,
+      "median": 1001,
+      "max": 1048
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 9,
+      "min": 5578,
+      "median": 5700,
+      "max": 5964
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 9,
+      "min": 618,
+      "median": 627,
+      "max": 630
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 9,
+      "min": 31091,
+      "median": 31205,
+      "max": 31378
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 9,
+      "min": 25493,
+      "median": 25591,
+      "max": 25964
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 9,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 9,
+      "min": 4795,
+      "median": 4854,
+      "max": 4875
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 9
+    }
+   }
+  }
+ },
+ "qnx_concurrent_kvm": {
+  "accel": "kvm",
+  "stamp": "20261204-011348",
+  "source": "docs/results/repeats/faults_20261204-011348_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261204-011348_summary.txt"
+  ],
+  "cases": {
+   "fault_combo_riskd_motiond_delay": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 82,
+     "median": 85.5,
+     "max": 91
+    },
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 53.0,
+     "max": 66
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 53.0,
+     "max": 66
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 48,
+     "median": 53.0,
+     "max": 66
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_combo_safetyd_actuatord_kill": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 183,
+     "median": 186.0,
+     "max": 191
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 82,
+     "median": 101.5,
+     "max": 111
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 82,
+     "median": 101.5,
+     "max": 111
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 4,
+     "median": 9.0,
+     "max": 11
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_combo_safetyd_actuatord_freeze": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 175,
+     "median": 195.5,
+     "max": 200
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 98,
+     "median": 110.0,
+     "max": 116
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 98,
+     "median": 110.0,
+     "max": 116
+    },
+    "second_inject_ms": {
+     "n": 10,
+     "min": 7,
+     "median": 11.0,
+     "max": 15
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   }
+  }
+ },
+ "qnx_stress_hiprio_kvm": {
+  "accel": "kvm",
+  "stamp": "20261204-030805",
+  "source": "docs/results/repeats/faults_20261204-030805_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261204-030805_summary.txt"
+  ],
+  "cases": {
+   "fault_kill_motiond_burnhi": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 48.0,
+     "max": 69
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 48.0,
+     "max": 69
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 47,
+     "median": 48.0,
+     "max": 69
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 95071,
+     "median": 95562.0,
+     "max": 96408
+    },
+    "timing": {
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 497,
+      "median": 2025.0,
+      "max": 4729
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 450,
+      "median": 450.0,
+      "max": 451
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20489,
+      "median": 22024.0,
+      "max": 24728
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19998,
+      "median": 19999.5,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 15309,
+      "median": 18233.0,
+      "max": 19550
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 98,
+      "median": 249.0,
+      "max": 329
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 102,
+      "median": 122.0,
+      "max": 206
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 3,
+      "median": 3.0,
+      "max": 4
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 10,
+      "min": 0,
+      "median": 0.0,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 10,
+      "min": 18,
+      "median": 20.5,
+      "max": 24
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 7404,
+      "median": 10386.5,
+      "max": 10544
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1537,
+      "median": 1540.0,
+      "max": 1541
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 15030,
+      "median": 17896.0,
+      "max": 20962
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10402,
+      "median": 10411.5,
+      "max": 10434
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 17,
+      "median": 29.5,
+      "max": 6599
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 884,
+      "median": 956.5,
+      "max": 1006
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 7004,
+      "median": 7411.0,
+      "max": 13990
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 659,
+      "median": 667.0,
+      "max": 675
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31122,
+      "median": 31551.5,
+      "max": 38034
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 23775,
+      "median": 24049.5,
+      "max": 24372
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20001.0,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 3972,
+      "median": 4034.5,
+      "max": 4085
+     }
+    },
+    "final_states": {
+     "": 10
+    }
+   },
+   "fault_freeze_safetyd_burnhi": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 150,
+     "median": 184.0,
+     "max": 190
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 94.5,
+     "max": 105
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 94.5,
+     "max": 105
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 81,
+     "median": 94.5,
+     "max": 105
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 1157,
+     "median": 1829.0,
+     "max": 7658
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 178,
+     "median": 236.0,
+     "max": 302
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 94695,
+     "median": 95406.5,
+     "max": 96693
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 179,
+      "median": 236.5,
+      "max": 303
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 46,
+      "median": 49.5,
+      "max": 59
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 10,
+      "min": 38,
+      "median": 40.5,
+      "max": 50
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 10,
+      "min": 122,
+      "median": 147.0,
+      "max": 175
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 606,
+      "median": 1429.5,
+      "max": 6091
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 757
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20439,
+      "median": 21345.5,
+      "max": 26091
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 13921,
+      "median": 18686.5,
+      "max": 19394
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 98,
+      "median": 155.5,
+      "max": 335
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_kill_actuatord_burnhi": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 140,
+     "median": 183.0,
+     "max": 186
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 80,
+     "median": 97.5,
+     "max": 103
+    },
+    "drive_deadman_ms": {
+     "n": 10,
+     "min": 80,
+     "median": 97.5,
+     "max": 103
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 1
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 1265,
+     "median": 2256.0,
+     "max": 14863
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 225,
+     "median": 348.0,
+     "max": 640
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 95018,
+     "median": 96163.0,
+     "max": 122431
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 225,
+      "median": 348.5,
+      "max": 640
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 41,
+      "median": 45.5,
+      "max": 55
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 10,
+      "min": 34,
+      "median": 36.0,
+      "max": 42
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 10,
+      "min": 126,
+      "median": 144.0,
+      "max": 183
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 605,
+      "median": 1639.0,
+      "max": 13801
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 756
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20605,
+      "median": 21520.5,
+      "max": 33801
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 6347,
+      "median": 18500.5,
+      "max": 19496
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 98,
+      "median": 186.0,
+      "max": 717
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 604,
+      "median": 1642.5,
+      "max": 13842
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 751,
+      "median": 751.0,
+      "max": 756
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 20603,
+      "median": 21578.5,
+      "max": 33842
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 6325,
+      "median": 18498.0,
+      "max": 19517
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 100,
+      "median": 192.0,
+      "max": 722
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 25,
+      "median": 96.5,
+      "max": 150
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 2,
+      "median": 2.0,
+      "max": 3
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 10,
+      "min": 0,
+      "median": 0.0,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 10,
+      "min": 17,
+      "median": 20.0,
+      "max": 22
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 2411,
+      "median": 7837.5,
+      "max": 12843
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1595,
+      "median": 1595.5,
+      "max": 1606
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 11650,
+      "median": 12258.5,
+      "max": 22897
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10043,
+      "median": 10053.5,
+      "max": 10062
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 26,
+      "median": 2214.0,
+      "max": 7648
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 950,
+      "median": 999.0,
+      "max": 1079
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 5580,
+      "median": 5864.0,
+      "max": 8331
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 607,
+      "median": 628.0,
+      "max": 635
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31142,
+      "median": 31326.0,
+      "max": 33746
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 25271,
+      "median": 25564.0,
+      "max": 26586
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 4601,
+      "median": 4826.5,
+      "max": 4857
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   },
+   "fault_freeze_riskd_burnhi": {
+    "n": 10,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 10,
+     "min": 40,
+     "median": 85.0,
+     "max": 89
+    },
+    "supervisor_lost_ms": {
+     "n": 10,
+     "min": 6100,
+     "median": 6111.0,
+     "max": 6119
+    },
+    "zero_speed_ms": {
+     "n": 10,
+     "min": 182,
+     "median": 185.0,
+     "max": 200
+    },
+    "drive_zero_ms": {
+     "n": 10,
+     "min": 182,
+     "median": 185.0,
+     "max": 200
+    },
+    "misses": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 10,
+     "min": 1630,
+     "median": 1855.0,
+     "max": 2287
+    },
+    "max_exec_us": {
+     "n": 10,
+     "min": 11015,
+     "median": 11100.0,
+     "max": 11577
+    },
+    "tele_dropped": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 10,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "load_iterations": {
+     "n": 10,
+     "min": 94901,
+     "median": 95797.5,
+     "max": 96575
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 10,
+      "min": 11016,
+      "median": 11100.5,
+      "max": 11578
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 10,
+      "min": 57,
+      "median": 60.0,
+      "max": 68
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 10,
+      "min": 34,
+      "median": 35.0,
+      "max": 41
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 10,
+      "min": 122,
+      "median": 138.0,
+      "max": 212
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 10,
+      "min": 599,
+      "median": 982.0,
+      "max": 1937
+     },
+     "motiond.cycle.n": {
+      "n": 10,
+      "min": 750,
+      "median": 751.0,
+      "max": 753
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 10,
+      "min": 20473,
+      "median": 20965.0,
+      "max": 21935
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 10,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 10,
+      "min": 18436,
+      "median": 19057.5,
+      "max": 19401
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 10,
+      "min": 92,
+      "median": 115.0,
+      "max": 259
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 10,
+      "min": 10918,
+      "median": 11079.5,
+      "max": 12235
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 10,
+      "min": 750,
+      "median": 751.0,
+      "max": 753
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 10,
+      "min": 30918,
+      "median": 31053.0,
+      "max": 32233
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 10,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 10,
+      "min": 7974,
+      "median": 8958.5,
+      "max": 9278
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 10,
+      "min": 571,
+      "median": 582.5,
+      "max": 678
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 10,
+      "min": 95,
+      "median": 137.5,
+      "max": 208
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 10,
+      "min": 2,
+      "median": 2.0,
+      "max": 2
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 10,
+      "min": 0,
+      "median": 0.0,
+      "max": 0
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 10,
+      "min": 18,
+      "median": 20.0,
+      "max": 20
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 10,
+      "min": 6023,
+      "median": 8306.0,
+      "max": 10038
+     },
+     "safetyd.loop.n": {
+      "n": 10,
+      "min": 1594,
+      "median": 1596.0,
+      "max": 1600
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 10,
+      "min": 11390,
+      "median": 11784.5,
+      "max": 13456
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 10,
+      "min": 10046,
+      "median": 10050.5,
+      "max": 10060
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 10,
+      "min": 19,
+      "median": 1743.5,
+      "max": 4030
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 10,
+      "min": 980,
+      "median": 1008.0,
+      "max": 1042
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 10,
+      "min": 5600,
+      "median": 5845.5,
+      "max": 7810
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 10,
+      "min": 623,
+      "median": 628.0,
+      "max": 635
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 10,
+      "min": 31181,
+      "median": 31320.5,
+      "max": 33410
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 10,
+      "min": 25313,
+      "median": 25554.0,
+      "max": 25748
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 10,
+      "min": 20000,
+      "median": 20000.0,
+      "max": 20000
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 10,
+      "min": 4782,
+      "median": 4838.5,
+      "max": 4844
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 10
+    }
+   }
+  }
+ },
+ "qnx_timing_kvm": {
+  "accel": "kvm",
+  "stamp": "20261204-054918",
+  "source": "docs/results/repeats/faults_20261204-054918_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261204-054918_summary.txt"
+  ],
+  "cases": {
+   "approach_rt": {
+    "n": 20,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "late": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 20,
+     "min": 964,
+     "median": 1839.0,
+     "max": 3953
+    },
+    "max_exec_us": {
+     "n": 20,
+     "min": 422,
+     "median": 604.0,
+     "max": 2947
+    },
+    "tele_dropped": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 20,
+     "min": 0,
+     "median": 0.0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 20,
+      "min": 200,
+      "median": 261.5,
+      "max": 1122
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 20,
+      "min": 12,
+      "median": 19.5,
+      "max": 23
+     },
+     "actuatord.command.exec_median_us": {
+      "n": 20,
+      "min": 1,
+      "median": 2.0,
+      "max": 2
+     },
+     "actuatord.command.exec_p99_us": {
+      "n": 20,
+      "min": 120,
+      "median": 172.5,
+      "max": 285
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 20,
+      "min": 531,
+      "median": 864.0,
+      "max": 3609
+     },
+     "actuatord.command.n": {
+      "n": 20,
+      "min": 475,
+      "median": 475.0,
+      "max": 475
+     },
+     "actuatord.command.period_max_us": {
+      "n": 20,
+      "min": 20468,
+      "median": 20828.5,
+      "max": 23534
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 20,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "actuatord.command.period_min_us": {
+      "n": 20,
+      "min": 16391,
+      "median": 19175.0,
+      "max": 19557
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 20,
+      "min": 106,
+      "median": 190.5,
+      "max": 351
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 20,
+      "min": 8273,
+      "median": 14913.0,
+      "max": 18571
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 20,
+      "min": 522,
+      "median": 528.5,
+      "max": 540
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 20,
+      "min": 31079,
+      "median": 31764.0,
+      "max": 40947
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 20,
+      "min": 23413,
+      "median": 23921.5,
+      "max": 24210
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 20,
+      "min": 5404,
+      "median": 9088.5,
+      "max": 19516
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 20,
+      "min": 4450,
+      "median": 4574.5,
+      "max": 4702
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 20,
+      "min": 422,
+      "median": 605.0,
+      "max": 2948
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 20,
+      "min": 80,
+      "median": 106.0,
+      "max": 126
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 20,
+      "min": 58,
+      "median": 74.0,
+      "max": 85
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 20,
+      "min": 313,
+      "median": 405.5,
+      "max": 552
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 20,
+      "min": 340,
+      "median": 917.5,
+      "max": 3586
+     },
+     "motiond.cycle.n": {
+      "n": 20,
+      "min": 530,
+      "median": 530.0,
+      "max": 530
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 20,
+      "min": 20339,
+      "median": 20897.0,
+      "max": 23309
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 20,
+      "min": 19997,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 20,
+      "min": 16414,
+      "median": 19162.5,
+      "max": 19693
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 20,
+      "min": 85,
+      "median": 182.0,
+      "max": 328
+     },
+     "riskd.request.exec_max_us": {
+      "n": 20,
+      "min": 83,
+      "median": 120.5,
+      "max": 223
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 20,
+      "min": 4,
+      "median": 6.5,
+      "max": 9
+     },
+     "riskd.request.exec_median_us": {
+      "n": 20,
+      "min": 1,
+      "median": 2.0,
+      "max": 2
+     },
+     "riskd.request.exec_p99_us": {
+      "n": 20,
+      "min": 41,
+      "median": 94.0,
+      "max": 105
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 20,
+      "min": 382,
+      "median": 862.5,
+      "max": 3581
+     },
+     "riskd.request.n": {
+      "n": 20,
+      "min": 475,
+      "median": 475.0,
+      "max": 475
+     },
+     "riskd.request.period_max_us": {
+      "n": 20,
+      "min": 20382,
+      "median": 20830.0,
+      "max": 23290
+     },
+     "riskd.request.period_mean_us": {
+      "n": 20,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "riskd.request.period_min_us": {
+      "n": 20,
+      "min": 16419,
+      "median": 19174.5,
+      "max": 19651
+     },
+     "riskd.request.period_sd_us": {
+      "n": 20,
+      "min": 87,
+      "median": 184.5,
+      "max": 348
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 20,
+      "min": 604,
+      "median": 1036.5,
+      "max": 3691
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 20,
+      "min": 530,
+      "median": 530.0,
+      "max": 530
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 20,
+      "min": 20604,
+      "median": 20995.0,
+      "max": 23692
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 20,
+      "min": 19997,
+      "median": 20000.0,
+      "max": 20001
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 20,
+      "min": 16359,
+      "median": 19059.5,
+      "max": 19518
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 20,
+      "min": 123,
+      "median": 213.5,
+      "max": 351
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 20,
+      "min": 112,
+      "median": 152.5,
+      "max": 788
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 20,
+      "min": 3,
+      "median": 4.0,
+      "max": 5
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 20,
+      "min": 0,
+      "median": 1.0,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 20,
+      "min": 25,
+      "median": 70.0,
+      "max": 104
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 20,
+      "min": 2065,
+      "median": 7548.5,
+      "max": 10059
+     },
+     "safetyd.loop.n": {
+      "n": 20,
+      "min": 1150,
+      "median": 1153.0,
+      "max": 1155
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 20,
+      "min": 11368,
+      "median": 12334.0,
+      "max": 13776
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 20,
+      "min": 10064,
+      "median": 10074.5,
+      "max": 10110
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 20,
+      "min": 46,
+      "median": 2540.0,
+      "max": 8014
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 20,
+      "min": 936,
+      "median": 1001.5,
+      "max": 1229
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 20,
+      "min": 5645,
+      "median": 5990.5,
+      "max": 6811
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 20,
+      "min": 451,
+      "median": 458.0,
+      "max": 463
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 20,
+      "min": 31085,
+      "median": 31236.5,
+      "max": 32168
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 20,
+      "min": 25107,
+      "median": 25376.0,
+      "max": 25763
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 20,
+      "min": 20000,
+      "median": 20001.0,
+      "max": 20003
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 20,
+      "min": 4606,
+      "median": 4742.0,
+      "max": 4813
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 20
+    },
+    "distinct_state_sequences": 1
+   }
+  }
+ },
+ "qnx_repeats_kvm": {
+  "accel": "kvm",
+  "stamp": "20261204-051351",
+  "source": "docs/results/repeats/faults_20261204-051351_summary.txt",
+  "sources": [
+   "docs/results/repeats/faults_20261204-051351_summary.txt"
+  ],
+  "cases": {
+   "fault_kill_motiond": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 3,
+     "min": 55,
+     "median": 55,
+     "max": 56
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 55,
+     "median": 55,
+     "max": 56
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 55,
+     "median": 55,
+     "max": 56
+    },
+    "final_states": {
+     "": 3
+    }
+   },
+   "fault_freeze_motiond": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "watchdog_trip_ms": {
+     "n": 3,
+     "min": 54,
+     "median": 55,
+     "max": 61
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 54,
+     "median": 55,
+     "max": 61
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 54,
+     "median": 55,
+     "max": 61
+    },
+    "final_states": {
+     "": 3
+    }
+   },
+   "fault_kill_safetyd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 185,
+     "median": 188,
+     "max": 192
+    },
+    "supervisor_lost_ms": {
+     "n": 3,
+     "min": 88,
+     "median": 96,
+     "max": 103
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 88,
+     "median": 96,
+     "max": 103
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 88,
+     "median": 96,
+     "max": 103
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_freeze_safetyd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 189,
+     "median": 192,
+     "max": 195
+    },
+    "supervisor_lost_ms": {
+     "n": 3,
+     "min": 83,
+     "median": 86,
+     "max": 89
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 83,
+     "median": 86,
+     "max": 89
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 83,
+     "median": 86,
+     "max": 89
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_kill_actuatord": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 187,
+     "median": 188,
+     "max": 188
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 89,
+     "median": 99,
+     "max": 99
+    },
+    "drive_deadman_ms": {
+     "n": 3,
+     "min": 89,
+     "median": 99,
+     "max": 99
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_freeze_actuatord": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 188,
+     "median": 201,
+     "max": 203
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 81,
+     "median": 82,
+     "max": 89
+    },
+    "drive_deadman_ms": {
+     "n": 3,
+     "min": 81,
+     "median": 82,
+     "max": 89
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_kill_riskd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 84,
+     "median": 89,
+     "max": 91
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 185,
+     "median": 189,
+     "max": 191
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 185,
+     "median": 189,
+     "max": 191
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_freeze_riskd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "detect_ms": {
+     "n": 3,
+     "min": 88,
+     "median": 88,
+     "max": 88
+    },
+    "zero_speed_ms": {
+     "n": 3,
+     "min": 187,
+     "median": 188,
+     "max": 188
+    },
+    "drive_zero_ms": {
+     "n": 3,
+     "min": 187,
+     "median": 188,
+     "max": 188
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    }
+   },
+   "fault_kill_telemetryd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 767,
+     "median": 2356,
+     "max": 2721
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 528,
+     "median": 559,
+     "max": 643
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 120,
+     "median": 120,
+     "max": 120
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 528,
+      "median": 560,
+      "max": 644
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 89,
+      "median": 92,
+      "max": 101
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 65,
+      "median": 70,
+      "max": 73
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 342,
+      "median": 387,
+      "max": 419
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 382,
+      "median": 1250,
+      "max": 1735
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 751,
+      "median": 751,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20363,
+      "median": 20734,
+      "max": 21735
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 19998,
+      "median": 20000,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 18748,
+      "median": 19008,
+      "max": 19618
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 120,
+      "median": 161,
+      "max": 251
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 841,
+      "median": 1239,
+      "max": 1869
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 751,
+      "median": 751,
+      "max": 751
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20816,
+      "median": 20962,
+      "max": 21868
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 19998,
+      "median": 20000,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 18759,
+      "median": 18861,
+      "max": 19159
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 161,
+      "median": 186,
+      "max": 274
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 140,
+      "median": 140,
+      "max": 141
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 3,
+      "median": 4,
+      "max": 4
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 30,
+      "median": 56,
+      "max": 85
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 3453,
+      "median": 7566,
+      "max": 8248
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 1591,
+      "median": 1591,
+      "max": 1595
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11510,
+      "median": 12276,
+      "max": 12600
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10053,
+      "median": 10079,
+      "max": 10084
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 1805,
+      "median": 2518,
+      "max": 6626
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 952,
+      "median": 1005,
+      "max": 1224
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 5834,
+      "median": 5955,
+      "max": 6620
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 620,
+      "median": 630,
+      "max": 632
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31292,
+      "median": 31857,
+      "max": 32007
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 25386,
+      "median": 25458,
+      "max": 25902
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20003,
+      "max": 20003
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4635,
+      "median": 4785,
+      "max": 4815
+     }
+    },
+    "final_states": {
+     "": 3
+    }
+   },
+   "fault_freeze_telemetryd": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 885,
+     "median": 2162,
+     "max": 2378
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 547,
+     "median": 626,
+     "max": 631
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 118,
+     "median": 120,
+     "max": 120
+    },
+    "timing": {
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 548,
+      "median": 627,
+      "max": 632
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 92,
+      "median": 108,
+      "max": 118
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 66,
+      "median": 75,
+      "max": 77
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 344,
+      "median": 451,
+      "max": 486
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 472,
+      "median": 995,
+      "max": 1298
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 751,
+      "median": 751,
+      "max": 751
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20381,
+      "median": 20976,
+      "max": 21200
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 19998,
+      "median": 20000,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 18700,
+      "median": 19005,
+      "max": 19528
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 133,
+      "median": 264,
+      "max": 270
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 1170,
+      "median": 1233,
+      "max": 1305
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 751,
+      "median": 751,
+      "max": 751
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20910,
+      "median": 21098,
+      "max": 21233
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 19998,
+      "median": 20000,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 18693,
+      "median": 18830,
+      "max": 18923
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 184,
+      "median": 285,
+      "max": 300
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 109,
+      "median": 214,
+      "max": 388
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 3,
+      "median": 4,
+      "max": 5
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 61,
+      "median": 73,
+      "max": 79
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 6756,
+      "median": 8533,
+      "max": 9841
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 1590,
+      "median": 1590,
+      "max": 1595
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11458,
+      "median": 12515,
+      "max": 15682
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10048,
+      "median": 10084,
+      "max": 10088
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 207,
+      "median": 1551,
+      "max": 3332
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 969,
+      "median": 1179,
+      "max": 1294
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 5772,
+      "median": 6312,
+      "max": 6369
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 621,
+      "median": 624,
+      "max": 628
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31303,
+      "median": 32079,
+      "max": 32139
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 25531,
+      "median": 25710,
+      "max": 25828
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20001,
+      "max": 20002
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4630,
+      "median": 4646,
+      "max": 4804
+     }
+    },
+    "final_states": {
+     "": 3
+    }
+   },
+   "sensor_stale": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 837,
+     "median": 1485,
+     "max": 1505
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 435,
+     "median": 484,
+     "max": 765
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 3,
+      "min": 189,
+      "median": 258,
+      "max": 561
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 3,
+      "min": 19,
+      "median": 22,
+      "max": 28
+     },
+     "actuatord.command.exec_median_us": {
+      "n": 3,
+      "min": 2,
+      "median": 2,
+      "max": 2
+     },
+     "actuatord.command.exec_p99_us": {
+      "n": 3,
+      "min": 164,
+      "median": 166,
+      "max": 194
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 3,
+      "min": 541,
+      "median": 636,
+      "max": 1294
+     },
+     "actuatord.command.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "actuatord.command.period_max_us": {
+      "n": 3,
+      "min": 20460,
+      "median": 20586,
+      "max": 21293
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 20000,
+      "max": 20001
+     },
+     "actuatord.command.period_min_us": {
+      "n": 3,
+      "min": 18788,
+      "median": 19365,
+      "max": 19459
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 3,
+      "min": 170,
+      "median": 183,
+      "max": 217
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 3,
+      "min": 8107,
+      "median": 11862,
+      "max": 12293
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 3,
+      "min": 368,
+      "median": 368,
+      "max": 372
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 3,
+      "min": 31101,
+      "median": 31616,
+      "max": 31845
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 3,
+      "min": 23234,
+      "median": 23509,
+      "max": 23511
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 3,
+      "min": 11218,
+      "median": 11371,
+      "max": 17941
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 3,
+      "min": 4192,
+      "median": 4261,
+      "max": 4271
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 436,
+      "median": 485,
+      "max": 765
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 102,
+      "median": 108,
+      "max": 125
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 68,
+      "median": 75,
+      "max": 80
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 382,
+      "median": 425,
+      "max": 428
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 495,
+      "median": 616,
+      "max": 1165
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20463,
+      "median": 20558,
+      "max": 21165
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 18892,
+      "median": 19384,
+      "max": 19505
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 145,
+      "median": 168,
+      "max": 193
+     },
+     "riskd.request.exec_max_us": {
+      "n": 3,
+      "min": 91,
+      "median": 119,
+      "max": 152
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 3,
+      "min": 5,
+      "median": 5,
+      "max": 7
+     },
+     "riskd.request.exec_median_us": {
+      "n": 3,
+      "min": 2,
+      "median": 2,
+      "max": 2
+     },
+     "riskd.request.exec_p99_us": {
+      "n": 3,
+      "min": 81,
+      "median": 88,
+      "max": 95
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 3,
+      "min": 494,
+      "median": 625,
+      "max": 1255
+     },
+     "riskd.request.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "riskd.request.period_max_us": {
+      "n": 3,
+      "min": 20462,
+      "median": 20542,
+      "max": 21254
+     },
+     "riskd.request.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 20000,
+      "max": 20001
+     },
+     "riskd.request.period_min_us": {
+      "n": 3,
+      "min": 18821,
+      "median": 19376,
+      "max": 19506
+     },
+     "riskd.request.period_sd_us": {
+      "n": 3,
+      "min": 155,
+      "median": 176,
+      "max": 211
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 687,
+      "median": 710,
+      "max": 1342
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20550,
+      "median": 20710,
+      "max": 21342
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 18744,
+      "median": 19314,
+      "max": 19397
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 193,
+      "median": 195,
+      "max": 231
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 102,
+      "median": 113,
+      "max": 125
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 4,
+      "median": 4,
+      "max": 5
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 34,
+      "median": 77,
+      "max": 90
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 2331,
+      "median": 6168,
+      "max": 8656
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 753,
+      "median": 754,
+      "max": 754
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11312,
+      "median": 11535,
+      "max": 11537
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10111,
+      "median": 10113,
+      "max": 10120
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 1456,
+      "median": 3943,
+      "max": 7789
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 950,
+      "median": 956,
+      "max": 992
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 5873,
+      "median": 6260,
+      "max": 6380
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 302,
+      "median": 305,
+      "max": 307
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31067,
+      "median": 31146,
+      "max": 31424
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 24807,
+      "median": 25044,
+      "max": 25273
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20003,
+      "max": 20005
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4681,
+      "median": 4686,
+      "max": 4699
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    },
+    "distinct_state_sequences": 1
+   },
+   "dropout_recovery": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 780,
+     "median": 899,
+     "max": 1213
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 299,
+     "median": 455,
+     "max": 459
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 3,
+      "min": 179,
+      "median": 186,
+      "max": 191
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 3,
+      "min": 12,
+      "median": 15,
+      "max": 23
+     },
+     "actuatord.command.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 2,
+      "max": 2
+     },
+     "actuatord.command.exec_p99_us": {
+      "n": 3,
+      "min": 150,
+      "median": 155,
+      "max": 176
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 3,
+      "min": 615,
+      "median": 620,
+      "max": 659
+     },
+     "actuatord.command.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "actuatord.command.period_max_us": {
+      "n": 3,
+      "min": 20568,
+      "median": 20607,
+      "max": 20659
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 19999,
+      "max": 20000
+     },
+     "actuatord.command.period_min_us": {
+      "n": 3,
+      "min": 19379,
+      "median": 19384,
+      "max": 19471
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 3,
+      "min": 143,
+      "median": 144,
+      "max": 177
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 3,
+      "min": 12531,
+      "median": 14565,
+      "max": 14663
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 3,
+      "min": 364,
+      "median": 366,
+      "max": 366
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 3,
+      "min": 31123,
+      "median": 31206,
+      "max": 31408
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 3,
+      "min": 23592,
+      "median": 23636,
+      "max": 23743
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 3,
+      "min": 9071,
+      "median": 9080,
+      "max": 11061
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 3,
+      "min": 4275,
+      "median": 4425,
+      "max": 4434
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 299,
+      "median": 455,
+      "max": 460
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 75,
+      "median": 84,
+      "max": 103
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 47,
+      "median": 66,
+      "max": 71
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 285,
+      "median": 383,
+      "max": 392
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 571,
+      "median": 591,
+      "max": 663
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20570,
+      "median": 20580,
+      "max": 20663
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 19999,
+      "max": 20000
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 19408,
+      "median": 19504,
+      "max": 19534
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 129,
+      "median": 136,
+      "max": 163
+     },
+     "riskd.request.exec_max_us": {
+      "n": 3,
+      "min": 78,
+      "median": 82,
+      "max": 111
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 3,
+      "min": 4,
+      "median": 5,
+      "max": 7
+     },
+     "riskd.request.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 2,
+      "max": 2
+     },
+     "riskd.request.exec_p99_us": {
+      "n": 3,
+      "min": 58,
+      "median": 79,
+      "max": 91
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 3,
+      "min": 544,
+      "median": 605,
+      "max": 660
+     },
+     "riskd.request.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "riskd.request.period_max_us": {
+      "n": 3,
+      "min": 20544,
+      "median": 20596,
+      "max": 20659
+     },
+     "riskd.request.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 19999,
+      "max": 20000
+     },
+     "riskd.request.period_min_us": {
+      "n": 3,
+      "min": 19394,
+      "median": 19481,
+      "max": 19503
+     },
+     "riskd.request.period_sd_us": {
+      "n": 3,
+      "min": 135,
+      "median": 140,
+      "max": 172
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 623,
+      "median": 659,
+      "max": 708
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20615,
+      "median": 20659,
+      "max": 20706
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 19998,
+      "median": 19999,
+      "max": 20000
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 19364,
+      "median": 19376,
+      "max": 19468
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 156,
+      "median": 163,
+      "max": 180
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 77,
+      "median": 122,
+      "max": 138
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 3,
+      "median": 4,
+      "max": 5
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 0,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 22,
+      "median": 29,
+      "max": 63
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 2231,
+      "median": 4647,
+      "max": 9290
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 753,
+      "median": 754,
+      "max": 754
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11375,
+      "median": 11421,
+      "max": 11643
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10112,
+      "median": 10114,
+      "max": 10117
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 822,
+      "median": 5467,
+      "max": 7886
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 962,
+      "median": 975,
+      "max": 1005
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 5931,
+      "median": 6138,
+      "max": 6283
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 301,
+      "median": 302,
+      "max": 307
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31165,
+      "median": 31254,
+      "max": 31414
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 24882,
+      "median": 25276,
+      "max": 25323
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20001,
+      "median": 20002,
+      "max": 20003
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4679,
+      "median": 4700,
+      "max": 4713
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    },
+    "distinct_state_sequences": 1
+   },
+   "invalid_frame": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 1324,
+     "median": 1385,
+     "max": 1563
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 387,
+     "median": 579,
+     "max": 637
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 3,
+      "min": 184,
+      "median": 214,
+      "max": 229
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 3,
+      "min": 23,
+      "median": 34,
+      "max": 37
+     },
+     "actuatord.command.exec_median_us": {
+      "n": 3,
+      "min": 3,
+      "median": 5,
+      "max": 6
+     },
+     "actuatord.command.exec_p99_us": {
+      "n": 3,
+      "min": 157,
+      "median": 187,
+      "max": 190
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 3,
+      "min": 468,
+      "median": 538,
+      "max": 917
+     },
+     "actuatord.command.n": {
+      "n": 3,
+      "min": 175,
+      "median": 175,
+      "max": 175
+     },
+     "actuatord.command.period_max_us": {
+      "n": 3,
+      "min": 20399,
+      "median": 20538,
+      "max": 20903
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "actuatord.command.period_min_us": {
+      "n": 3,
+      "min": 19084,
+      "median": 19512,
+      "max": 19532
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 3,
+      "min": 146,
+      "median": 160,
+      "max": 208
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 3,
+      "min": 13508,
+      "median": 13821,
+      "max": 18037
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 3,
+      "min": 289,
+      "median": 290,
+      "max": 293
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 3,
+      "min": 31123,
+      "median": 31197,
+      "max": 40920
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 3,
+      "min": 22681,
+      "median": 22883,
+      "max": 22912
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 3,
+      "min": 8981,
+      "median": 9091,
+      "max": 9173
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 3,
+      "min": 3866,
+      "median": 4024,
+      "max": 4177
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 387,
+      "median": 580,
+      "max": 638
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 107,
+      "median": 127,
+      "max": 154
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 83,
+      "median": 93,
+      "max": 110
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 359,
+      "median": 554,
+      "max": 614
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 456,
+      "median": 486,
+      "max": 487
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 230,
+      "median": 230,
+      "max": 230
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20349,
+      "median": 20375,
+      "max": 20488
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 19514,
+      "median": 19524,
+      "max": 19544
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 128,
+      "median": 142,
+      "max": 163
+     },
+     "riskd.request.exec_max_us": {
+      "n": 3,
+      "min": 76,
+      "median": 101,
+      "max": 116
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 3,
+      "min": 4,
+      "median": 5,
+      "max": 10
+     },
+     "riskd.request.exec_median_us": {
+      "n": 3,
+      "min": 2,
+      "median": 2,
+      "max": 3
+     },
+     "riskd.request.exec_p99_us": {
+      "n": 3,
+      "min": 73,
+      "median": 81,
+      "max": 101
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 3,
+      "min": 463,
+      "median": 496,
+      "max": 643
+     },
+     "riskd.request.n": {
+      "n": 3,
+      "min": 175,
+      "median": 175,
+      "max": 175
+     },
+     "riskd.request.period_max_us": {
+      "n": 3,
+      "min": 20369,
+      "median": 20406,
+      "max": 20644
+     },
+     "riskd.request.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "riskd.request.period_min_us": {
+      "n": 3,
+      "min": 19359,
+      "median": 19504,
+      "max": 19536
+     },
+     "riskd.request.period_sd_us": {
+      "n": 3,
+      "min": 138,
+      "median": 150,
+      "max": 180
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 643,
+      "median": 733,
+      "max": 1040
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 230,
+      "median": 230,
+      "max": 230
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20595,
+      "median": 20733,
+      "max": 21013
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20001,
+      "max": 20002
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 18962,
+      "median": 19293,
+      "max": 19358
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 170,
+      "median": 181,
+      "max": 253
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 93,
+      "median": 120,
+      "max": 146
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 4,
+      "median": 5,
+      "max": 6
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 63,
+      "median": 67,
+      "max": 86
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 5150,
+      "median": 7147,
+      "max": 8091
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 553,
+      "median": 553,
+      "max": 554
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11376,
+      "median": 11701,
+      "max": 12084
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10148,
+      "median": 10150,
+      "max": 10153
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 2057,
+      "median": 3003,
+      "max": 5002
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 975,
+      "median": 983,
+      "max": 990
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 6047,
+      "median": 6209,
+      "max": 6221
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 223,
+      "median": 224,
+      "max": 225
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31132,
+      "median": 31201,
+      "max": 31386
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 24980,
+      "median": 25086,
+      "max": 25176
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20001,
+      "median": 20002,
+      "max": 20003
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4593,
+      "median": 4613,
+      "max": 4634
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 3
+    },
+    "distinct_state_sequences": 1
+   },
+   "low_confidence": {
+    "n": 3,
+    "runs_with_problems": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 0,
+    "misses": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "late": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "max_late_us": {
+     "n": 3,
+     "min": 806,
+     "median": 1290,
+     "max": 1614
+    },
+    "max_exec_us": {
+     "n": 3,
+     "min": 481,
+     "median": 548,
+     "max": 708
+    },
+    "tele_dropped": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "tele_failed": {
+     "n": 3,
+     "min": 0,
+     "median": 0,
+     "max": 0
+    },
+    "timing": {
+     "actuatord.command.exec_max_us": {
+      "n": 3,
+      "min": 258,
+      "median": 282,
+      "max": 387
+     },
+     "actuatord.command.exec_mean_us": {
+      "n": 3,
+      "min": 22,
+      "median": 25,
+      "max": 25
+     },
+     "actuatord.command.exec_median_us": {
+      "n": 3,
+      "min": 2,
+      "median": 2,
+      "max": 2
+     },
+     "actuatord.command.exec_p99_us": {
+      "n": 3,
+      "min": 147,
+      "median": 209,
+      "max": 213
+     },
+     "actuatord.command.jitter_max_us": {
+      "n": 3,
+      "min": 458,
+      "median": 737,
+      "max": 831
+     },
+     "actuatord.command.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "actuatord.command.period_max_us": {
+      "n": 3,
+      "min": 20403,
+      "median": 20737,
+      "max": 20832
+     },
+     "actuatord.command.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "actuatord.command.period_min_us": {
+      "n": 3,
+      "min": 19351,
+      "median": 19446,
+      "max": 19543
+     },
+     "actuatord.command.period_sd_us": {
+      "n": 3,
+      "min": 134,
+      "median": 181,
+      "max": 183
+     },
+     "actuatord.drive_refresh.jitter_max_us": {
+      "n": 3,
+      "min": 11850,
+      "median": 12171,
+      "max": 12656
+     },
+     "actuatord.drive_refresh.n": {
+      "n": 3,
+      "min": 366,
+      "median": 371,
+      "max": 371
+     },
+     "actuatord.drive_refresh.period_max_us": {
+      "n": 3,
+      "min": 31063,
+      "median": 31084,
+      "max": 34180
+     },
+     "actuatord.drive_refresh.period_mean_us": {
+      "n": 3,
+      "min": 23303,
+      "median": 23311,
+      "max": 23580
+     },
+     "actuatord.drive_refresh.period_min_us": {
+      "n": 3,
+      "min": 10924,
+      "median": 11132,
+      "max": 11462
+     },
+     "actuatord.drive_refresh.period_sd_us": {
+      "n": 3,
+      "min": 4175,
+      "median": 4231,
+      "max": 4328
+     },
+     "motiond.cycle.exec_max_us": {
+      "n": 3,
+      "min": 482,
+      "median": 548,
+      "max": 708
+     },
+     "motiond.cycle.exec_mean_us": {
+      "n": 3,
+      "min": 110,
+      "median": 110,
+      "max": 117
+     },
+     "motiond.cycle.exec_median_us": {
+      "n": 3,
+      "min": 76,
+      "median": 77,
+      "max": 84
+     },
+     "motiond.cycle.exec_p99_us": {
+      "n": 3,
+      "min": 326,
+      "median": 533,
+      "max": 554
+     },
+     "motiond.cycle.jitter_max_us": {
+      "n": 3,
+      "min": 418,
+      "median": 458,
+      "max": 536
+     },
+     "motiond.cycle.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "motiond.cycle.period_max_us": {
+      "n": 3,
+      "min": 20311,
+      "median": 20460,
+      "max": 20536
+     },
+     "motiond.cycle.period_mean_us": {
+      "n": 3,
+      "min": 19999,
+      "median": 20000,
+      "max": 20001
+     },
+     "motiond.cycle.period_min_us": {
+      "n": 3,
+      "min": 19565,
+      "median": 19568,
+      "max": 19582
+     },
+     "motiond.cycle.period_sd_us": {
+      "n": 3,
+      "min": 111,
+      "median": 149,
+      "max": 158
+     },
+     "riskd.request.exec_max_us": {
+      "n": 3,
+      "min": 81,
+      "median": 97,
+      "max": 215
+     },
+     "riskd.request.exec_mean_us": {
+      "n": 3,
+      "min": 6,
+      "median": 7,
+      "max": 7
+     },
+     "riskd.request.exec_median_us": {
+      "n": 3,
+      "min": 2,
+      "median": 2,
+      "max": 2
+     },
+     "riskd.request.exec_p99_us": {
+      "n": 3,
+      "min": 69,
+      "median": 75,
+      "max": 87
+     },
+     "riskd.request.jitter_max_us": {
+      "n": 3,
+      "min": 434,
+      "median": 549,
+      "max": 554
+     },
+     "riskd.request.n": {
+      "n": 3,
+      "min": 275,
+      "median": 275,
+      "max": 275
+     },
+     "riskd.request.period_max_us": {
+      "n": 3,
+      "min": 20334,
+      "median": 20548,
+      "max": 20555
+     },
+     "riskd.request.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "riskd.request.period_min_us": {
+      "n": 3,
+      "min": 19530,
+      "median": 19548,
+      "max": 19566
+     },
+     "riskd.request.period_sd_us": {
+      "n": 3,
+      "min": 120,
+      "median": 162,
+      "max": 168
+     },
+     "safetyd.heartbeat_rx.jitter_max_us": {
+      "n": 3,
+      "min": 518,
+      "median": 958,
+      "max": 1103
+     },
+     "safetyd.heartbeat_rx.n": {
+      "n": 3,
+      "min": 330,
+      "median": 330,
+      "max": 330
+     },
+     "safetyd.heartbeat_rx.period_max_us": {
+      "n": 3,
+      "min": 20425,
+      "median": 20959,
+      "max": 21104
+     },
+     "safetyd.heartbeat_rx.period_mean_us": {
+      "n": 3,
+      "min": 20000,
+      "median": 20000,
+      "max": 20001
+     },
+     "safetyd.heartbeat_rx.period_min_us": {
+      "n": 3,
+      "min": 19132,
+      "median": 19394,
+      "max": 19482
+     },
+     "safetyd.heartbeat_rx.period_sd_us": {
+      "n": 3,
+      "min": 151,
+      "median": 200,
+      "max": 208
+     },
+     "safetyd.loop.exec_max_us": {
+      "n": 3,
+      "min": 97,
+      "median": 127,
+      "max": 197
+     },
+     "safetyd.loop.exec_mean_us": {
+      "n": 3,
+      "min": 3,
+      "median": 4,
+      "max": 5
+     },
+     "safetyd.loop.exec_median_us": {
+      "n": 3,
+      "min": 1,
+      "median": 1,
+      "max": 1
+     },
+     "safetyd.loop.exec_p99_us": {
+      "n": 3,
+      "min": 21,
+      "median": 72,
+      "max": 76
+     },
+     "safetyd.loop.jitter_max_us": {
+      "n": 3,
+      "min": 2513,
+      "median": 4163,
+      "max": 8166
+     },
+     "safetyd.loop.n": {
+      "n": 3,
+      "min": 753,
+      "median": 753,
+      "max": 754
+     },
+     "safetyd.loop.period_max_us": {
+      "n": 3,
+      "min": 11383,
+      "median": 11505,
+      "max": 11571
+     },
+     "safetyd.loop.period_mean_us": {
+      "n": 3,
+      "min": 10105,
+      "median": 10116,
+      "max": 10119
+     },
+     "safetyd.loop.period_min_us": {
+      "n": 3,
+      "min": 1939,
+      "median": 5953,
+      "max": 7606
+     },
+     "safetyd.loop.period_sd_us": {
+      "n": 3,
+      "min": 955,
+      "median": 961,
+      "max": 1008
+     },
+     "safetyd.supervisor_tx.jitter_max_us": {
+      "n": 3,
+      "min": 6073,
+      "median": 6183,
+      "max": 6284
+     },
+     "safetyd.supervisor_tx.n": {
+      "n": 3,
+      "min": 305,
+      "median": 306,
+      "max": 306
+     },
+     "safetyd.supervisor_tx.period_max_us": {
+      "n": 3,
+      "min": 31096,
+      "median": 31132,
+      "max": 31166
+     },
+     "safetyd.supervisor_tx.period_mean_us": {
+      "n": 3,
+      "min": 24882,
+      "median": 24950,
+      "max": 25023
+     },
+     "safetyd.supervisor_tx.period_min_us": {
+      "n": 3,
+      "min": 20001,
+      "median": 20001,
+      "max": 20002
+     },
+     "safetyd.supervisor_tx.period_sd_us": {
+      "n": 3,
+      "min": 4673,
+      "median": 4681,
+      "max": 4711
+     }
+    },
+    "final_states": {
+     "SAFE STOP": 3
     },
     "distinct_state_sequences": 1
    }
