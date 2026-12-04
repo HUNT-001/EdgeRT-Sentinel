@@ -2,8 +2,8 @@
 // pseudo-terminal that QEMU can use as the guest's second serial port, so the guest-side link, the run script and the
 // runner can be tried without hardware. Nothing measured with it is evidence about the board.
 // Build: g++ -std=gnu++11 -O2 -Wall -Wextra -I../include -I../../../qnx/common/include -o esp32_sim esp32_sim.cpp
-// Usage: esp32_sim LINK_PATH   (creates a symlink to the pty). It "presses BOOT" by itself 0.5 s after a keepalive stream
-// appears while latched, once per stream; the real board needs a person.
+// Usage: esp32_sim LINK_PATH   (creates a symlink to the pty). It "presses BOOT" by itself once for each new sender run (the
+// sequence starts over); a stream that resumes after a pause gets no press. The real board needs a person.
 #include <fcntl.h>
 #include <poll.h>
 #include <stdio.h>
@@ -32,6 +32,7 @@ int main(int argc, char** argv) {
     const uint64_t t0 = now_us();
     deadman::Deadman dm;
     uint64_t status_us = 0, stream_since = 0, press_done = 0;
+    uint32_t seen_seq = 0;
     char out[320];
     auto say = [&](int n) { if (n > 0 && write(m, out, n) < 0) {} };
     auto report = [&](deadman::Event e, uint64_t now) {
@@ -54,8 +55,9 @@ int main(int argc, char** argv) {
         const ssize_t n = read(m, in, sizeof in);
         for (ssize_t i = 0; i < n; ++i) { now = now_us(); report(dm.on_byte(in[i], now), now); }
         // stand-in for the person: one press per keepalive stream (a stream ends when keepalives stop for 1 s)
-        if (dm.stream_alive(now)) { if (!stream_since) stream_since = now; }
-        else if (stream_since && now - dm.last_us() > 1000000) { stream_since = 0; press_done = 0; }
+        if (dm.last_seq() < seen_seq) { stream_since = 0; press_done = 0; }   // the sender restarted: a new run
+        seen_seq = dm.last_seq();
+        if (!stream_since && dm.stream_alive(now)) stream_since = now;
         if (!dm.armed() && stream_since && !press_done && now - stream_since > 500000) {
             dm.button_press(now);
             press_done = 1;

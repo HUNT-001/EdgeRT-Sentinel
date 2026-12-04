@@ -257,7 +257,7 @@ def main():
             print("QEMU acceleration:", accel, flush=True)
             os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
             if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
-            if a.kvm or a.esp32 or any(j[0].startswith("soak") for j in jobs):
+            if (a.kvm or a.esp32 or any(j[0].startswith("soak") for j in jobs)) and not (a.esp32 or "").startswith("/dev/pts/"):   # a pty = rehearsal: nothing under docs/
                 (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
         print("closing the SSH session ..." if a.ssh else "shutting QEMU down ...", flush=True)
     finally:
