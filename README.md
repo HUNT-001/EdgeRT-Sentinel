@@ -44,7 +44,8 @@ Captures land in `docs/results/{recordings,runtime}`.
 
 | Document | Content |
 |---|---|
-| [docs/writeup.md](docs/writeup.md) | project write-up (draft) |
+| [docs/writeup.md](docs/writeup.md) | project write-up |
+| [docs/architecture.md](docs/architecture.md), [docs/fmea.md](docs/fmea.md) | process and IPC diagram, deadman layers, failure modes |
 | [docs/contracts.md](docs/contracts.md) | per-process contracts, state transitions, reset rules |
 | [docs/safety_policy.md](docs/safety_policy.md) | why the policy is what it is, fault results, known limits |
 | [docs/ipc_protocol.md](docs/ipc_protocol.md), [docs/risk_spec.md](docs/risk_spec.md) | wire protocol and bit-exact risk specification |
