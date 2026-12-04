@@ -1,4 +1,16 @@
-# Work plan after Tier B (replaces the old Tier C, which is not to be started)
+# Engineering plan until the Dec 10 IST freeze (maintainer, 2026-12-04)
+
+Rules: one commit per step; no push; no attribution lines; claims from captured logs, in evidence.json; after the freeze only reruns and fixes.
+
+1. Open work from the IPC tier: final-build reruns, TimedCaller growth check, docs/ipc_optimisation.md. DONE 2026-12-04.
+2. ESP32-S3 external deadman, time-boxed to Dec 8. Software DONE (firmware compiles; guest side rehearsed with a software stand-in). WAITING FOR HARDWARE: attach with usbipd, flash, 4 x 10 runs
+   (hw/esp32_deadman/README.md). If passthrough fails: WSL relay, labelled weaker evidence.
+3. Pi readiness without hardware. DONE 2026-12-04 (aarch64le cross-build, SSH target mode smoke-tested against a local shell only, docs/rpi_bringup.md).
+4. Runtime-assurance 'planner' demo: ONLY if 1-3 are done by Dec 9. NOT STARTED.
+
+---
+
+# Earlier: work plan after Tier B (replaces the old Tier C, which is not to be started)
 
 Rules: one commit per change; call out safety-logic changes; no push; no attribution lines; every claim from a captured QNX log, in evidence.json with source and match.
 Feature freeze Dec 10 (maintainer's calendar, IST; corrected from Dec 12 on 2026-12-04).
