@@ -3991,2299 +3991,2299 @@
  },
  "qnx_repeats_kvm": {
   "accel": "kvm",
-  "stamp": "20261204-192511",
-  "source": "docs/results/repeats/faults_20261204-192511_summary.txt",
+  "stamp": "20261205-final30",
+  "source": "docs/results/repeats/faults_20261205-final30_summary.txt",
   "sources": [
-   "docs/results/repeats/faults_20261204-192511_summary.txt"
+   "docs/results/repeats/faults_20261205-final30_summary.txt"
   ],
   "cases": {
    "fault_kill_motiond": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "watchdog_trip_ms": {
-     "n": 3,
-     "min": 55,
-     "median": 55,
-     "max": 56
+     "n": 30,
+     "min": 44,
+     "median": 56.0,
+     "max": 67
     },
     "zero_speed_ms": {
-     "n": 3,
-     "min": 55,
-     "median": 55,
-     "max": 56
+     "n": 30,
+     "min": 44,
+     "median": 56.0,
+     "max": 67
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 55,
-     "median": 55,
-     "max": 56
+     "n": 30,
+     "min": 44,
+     "median": 56.0,
+     "max": 67
     },
     "final_states": {
-     "": 3
+     "": 30
     }
    },
    "fault_freeze_motiond": {
-    "n": 2,
+    "n": 30,
     "runs_with_problems": 0,
-    "guest_failures": 1,
-    "unexpected_trips": 0,
+    "guest_failures": 0,
+    "unexpected_trips": 1,
     "watchdog_trip_ms": {
-     "n": 2,
-     "min": 56,
-     "median": 56.0,
-     "max": 56
+     "n": 29,
+     "min": 47,
+     "median": 51,
+     "max": 60
     },
     "zero_speed_ms": {
-     "n": 2,
-     "min": 56,
-     "median": 56.0,
-     "max": 56
+     "n": 29,
+     "min": 47,
+     "median": 51,
+     "max": 60
     },
     "drive_zero_ms": {
-     "n": 2,
-     "min": 56,
-     "median": 56.0,
-     "max": 56
+     "n": 29,
+     "min": 47,
+     "median": 51,
+     "max": 60
     },
     "final_states": {
-     "": 2
+     "": 30
     }
    },
    "fault_kill_safetyd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
-     "min": 183,
-     "median": 189,
-     "max": 195
+     "n": 30,
+     "min": 176,
+     "median": 185.0,
+     "max": 196
     },
     "supervisor_lost_ms": {
-     "n": 3,
-     "min": 86,
-     "median": 94,
-     "max": 109
+     "n": 30,
+     "min": 82,
+     "median": 94.5,
+     "max": 106
     },
     "zero_speed_ms": {
-     "n": 3,
-     "min": 86,
-     "median": 94,
-     "max": 109
+     "n": 30,
+     "min": 82,
+     "median": 94.5,
+     "max": 106
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 86,
-     "median": 94,
-     "max": 109
+     "n": 30,
+     "min": 82,
+     "median": 94.5,
+     "max": 106
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_freeze_safetyd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
-     "min": 184,
-     "median": 189,
-     "max": 193
+     "n": 30,
+     "min": 163,
+     "median": 185.0,
+     "max": 196
     },
     "supervisor_lost_ms": {
-     "n": 3,
-     "min": 93,
-     "median": 95,
-     "max": 100
+     "n": 30,
+     "min": 82,
+     "median": 93.5,
+     "max": 111
     },
     "zero_speed_ms": {
-     "n": 3,
-     "min": 93,
-     "median": 95,
-     "max": 100
+     "n": 30,
+     "min": 82,
+     "median": 93.5,
+     "max": 111
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 93,
-     "median": 95,
-     "max": 100
+     "n": 30,
+     "min": 82,
+     "median": 93.5,
+     "max": 111
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_kill_actuatord": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
-     "min": 186,
-     "median": 191,
-     "max": 191
+     "n": 30,
+     "min": 181,
+     "median": 187.0,
+     "max": 194
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 89,
-     "median": 99,
-     "max": 99
+     "n": 30,
+     "min": 77,
+     "median": 88.5,
+     "max": 111
     },
     "drive_deadman_ms": {
-     "n": 3,
-     "min": 89,
-     "median": 99,
-     "max": 99
+     "n": 30,
+     "min": 77,
+     "median": 88.5,
+     "max": 111
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_freeze_actuatord": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
+     "n": 30,
      "min": 181,
-     "median": 184,
-     "max": 205
+     "median": 186.5,
+     "max": 204
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 91,
-     "median": 95,
-     "max": 105
+     "n": 30,
+     "min": 81,
+     "median": 94.0,
+     "max": 111
     },
     "drive_deadman_ms": {
-     "n": 3,
-     "min": 91,
-     "median": 95,
-     "max": 105
+     "n": 30,
+     "min": 81,
+     "median": 94.0,
+     "max": 111
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_kill_riskd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
-     "min": 84,
-     "median": 87,
-     "max": 90
+     "n": 30,
+     "min": 80,
+     "median": 84.0,
+     "max": 94
     },
     "zero_speed_ms": {
-     "n": 3,
-     "min": 184,
-     "median": 187,
-     "max": 190
+     "n": 30,
+     "min": 182,
+     "median": 184.0,
+     "max": 200
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 184,
-     "median": 187,
-     "max": 190
+     "n": 30,
+     "min": 182,
+     "median": 184.0,
+     "max": 200
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_freeze_riskd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "detect_ms": {
-     "n": 3,
-     "min": 86,
-     "median": 87,
-     "max": 91
+     "n": 30,
+     "min": 80,
+     "median": 85.0,
+     "max": 95
     },
     "zero_speed_ms": {
-     "n": 3,
-     "min": 186,
-     "median": 187,
-     "max": 190
+     "n": 30,
+     "min": 180,
+     "median": 186.0,
+     "max": 200
     },
     "drive_zero_ms": {
-     "n": 3,
-     "min": 186,
-     "median": 187,
-     "max": 190
+     "n": 30,
+     "min": 180,
+     "median": 186.0,
+     "max": 200
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     }
    },
    "fault_kill_telemetryd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 2409,
-     "median": 2417,
-     "max": 3838
+     "n": 30,
+     "min": 912,
+     "median": 1469.5,
+     "max": 3324
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 653,
-     "median": 785,
-     "max": 903
+     "n": 30,
+     "min": 425,
+     "median": 711.5,
+     "max": 3589
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
+     "n": 30,
      "min": 120,
-     "median": 120,
+     "median": 120.0,
      "max": 120
     },
     "timing": {
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 654,
-      "median": 785,
-      "max": 904
+      "n": 30,
+      "min": 426,
+      "median": 712.0,
+      "max": 3589
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 107,
-      "median": 109,
-      "max": 146
+      "n": 30,
+      "min": 72,
+      "median": 111.0,
+      "max": 195
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 77,
-      "median": 82,
-      "max": 141
+      "n": 30,
+      "min": 52,
+      "median": 78.0,
+      "max": 91
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 405,
-      "median": 427,
-      "max": 454
+      "n": 30,
+      "min": 317,
+      "median": 427.0,
+      "max": 1848
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 1293,
-      "median": 1567,
-      "max": 3583
+      "n": 30,
+      "min": 308,
+      "median": 657.5,
+      "max": 2824
      },
      "motiond.cycle.n": {
-      "n": 3,
-      "min": 751,
-      "median": 751,
+      "n": 30,
+      "min": 750,
+      "median": 751.0,
       "max": 751
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 21293,
-      "median": 21566,
-      "max": 23583
+      "n": 30,
+      "min": 20303,
+      "median": 20580.0,
+      "max": 22824
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20000,
-      "max": 20000
+      "median": 20000.0,
+      "max": 20001
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 16627,
-      "median": 18691,
-      "max": 18836
+      "n": 30,
+      "min": 17259,
+      "median": 19352.0,
+      "max": 19692
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 138,
-      "median": 181,
-      "max": 246
+      "n": 30,
+      "min": 89,
+      "median": 135.0,
+      "max": 207
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
-      "min": 1930,
-      "median": 2953,
-      "max": 3592
+      "n": 30,
+      "min": 606,
+      "median": 1129.5,
+      "max": 3724
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
-      "min": 751,
-      "median": 751,
+      "n": 30,
+      "min": 750,
+      "median": 751.0,
       "max": 751
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 21930,
-      "median": 22953,
-      "max": 23592
+      "n": 30,
+      "min": 20526,
+      "median": 21051.0,
+      "max": 23724
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20000,
-      "max": 20000
+      "median": 20000.0,
+      "max": 20001
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 16619,
-      "median": 17308,
-      "max": 18212
+      "n": 30,
+      "min": 16490,
+      "median": 18947.5,
+      "max": 19415
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 227,
-      "median": 228,
-      "max": 272
+      "n": 30,
+      "min": 124,
+      "median": 197.0,
+      "max": 372
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 144,
-      "median": 179,
-      "max": 286
+      "n": 30,
+      "min": 104,
+      "median": 142.0,
+      "max": 464
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
-      "min": 3,
-      "median": 4,
-      "max": 5
+      "n": 30,
+      "min": 2,
+      "median": 4.0,
+      "max": 7
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
       "max": 1
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 33,
-      "median": 84,
-      "max": 89
+      "n": 30,
+      "min": 44,
+      "median": 81.5,
+      "max": 133
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 4045,
-      "median": 9932,
-      "max": 10044
+      "n": 30,
+      "min": 1796,
+      "median": 8573.5,
+      "max": 10047
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 1595,
-      "median": 1596,
+      "n": 30,
+      "min": 1590,
+      "median": 1595.0,
       "max": 1598
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 12302,
-      "median": 12370,
-      "max": 13148
+      "n": 30,
+      "min": 11371,
+      "median": 12044.5,
+      "max": 20092
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10048,
-      "median": 10050,
-      "max": 10056
+      "n": 30,
+      "min": 10022,
+      "median": 10052.0,
+      "max": 10059
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
+      "n": 30,
       "min": 6,
-      "median": 116,
-      "max": 6011
+      "median": 1874.0,
+      "max": 8261
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 899,
-      "median": 970,
-      "max": 1007
+      "n": 30,
+      "min": 904,
+      "median": 976.5,
+      "max": 1148
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 5638,
-      "median": 5911,
-      "max": 6325
+      "n": 30,
+      "min": 5576,
+      "median": 5939.0,
+      "max": 14407
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 631,
-      "median": 635,
-      "max": 636
+      "n": 30,
+      "min": 624,
+      "median": 631.0,
+      "max": 638
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31070,
-      "median": 31160,
-      "max": 31584
+      "n": 30,
+      "min": 31063,
+      "median": 31333.0,
+      "max": 39878
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 25249,
-      "median": 25259,
-      "max": 25432
+      "n": 30,
+      "min": 25159,
+      "median": 25443.0,
+      "max": 25727
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20000,
-      "max": 20002
+      "median": 20001.0,
+      "max": 20003
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4787,
-      "median": 4800,
-      "max": 4804
+      "n": 30,
+      "min": 4764,
+      "median": 4801.0,
+      "max": 4848
      }
     },
     "final_states": {
-     "": 3
+     "": 30
     }
    },
    "fault_freeze_telemetryd": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 1849,
-     "median": 1855,
-     "max": 2341
+     "n": 30,
+     "min": 764,
+     "median": 1668.5,
+     "max": 2861
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 654,
-     "median": 1021,
-     "max": 2063
+     "n": 30,
+     "min": 407,
+     "median": 720.5,
+     "max": 8062
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
-     "min": 120,
-     "median": 120,
-     "max": 120
+     "n": 30,
+     "min": 0,
+     "median": 120.0,
+     "max": 122
     },
     "timing": {
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 655,
-      "median": 1022,
-      "max": 2064
+      "n": 30,
+      "min": 408,
+      "median": 721.0,
+      "max": 8062
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 94,
-      "median": 97,
-      "max": 124
+      "n": 30,
+      "min": 78,
+      "median": 104.5,
+      "max": 199
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 70,
-      "median": 77,
-      "max": 86
+      "n": 30,
+      "min": 51,
+      "median": 75.5,
+      "max": 89
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 405,
-      "median": 448,
-      "max": 500
+      "n": 30,
+      "min": 290,
+      "median": 421.0,
+      "max": 1793
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 603,
-      "median": 1334,
-      "max": 1447
+      "n": 30,
+      "min": 372,
+      "median": 691.5,
+      "max": 1904
      },
      "motiond.cycle.n": {
-      "n": 3,
-      "min": 751,
-      "median": 751,
+      "n": 30,
+      "min": 750,
+      "median": 751.0,
       "max": 751
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 20603,
-      "median": 21334,
-      "max": 21447
+      "n": 30,
+      "min": 20340,
+      "median": 20669.0,
+      "max": 21904
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
       "max": 20000
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 18689,
-      "median": 18840,
-      "max": 19467
+      "n": 30,
+      "min": 18106,
+      "median": 19381.0,
+      "max": 19628
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 145,
-      "median": 169,
-      "max": 177
+      "n": 30,
+      "min": 111,
+      "median": 148.0,
+      "max": 214
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
-      "min": 1000,
-      "median": 1840,
-      "max": 3471
+      "n": 30,
+      "min": 639,
+      "median": 1045.0,
+      "max": 9767
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
-      "min": 751,
-      "median": 751,
+      "n": 30,
+      "min": 750,
+      "median": 751.0,
       "max": 751
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 20825,
-      "median": 21840,
-      "max": 23471
+      "n": 30,
+      "min": 20552,
+      "median": 20990.0,
+      "max": 29767
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 16694,
-      "median": 18337,
-      "max": 19000
+      "n": 30,
+      "min": 11805,
+      "median": 18995.5,
+      "max": 19369
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 214,
-      "median": 217,
-      "max": 241
+      "n": 30,
+      "min": 133,
+      "median": 196.0,
+      "max": 541
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 109,
-      "median": 180,
-      "max": 238
+      "n": 30,
+      "min": 99,
+      "median": 162.5,
+      "max": 885
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 3,
-      "median": 4,
-      "max": 4
+      "median": 4.0,
+      "max": 8
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
       "max": 1
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 71,
-      "median": 74,
-      "max": 98
+      "n": 30,
+      "min": 25,
+      "median": 74.5,
+      "max": 108
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 5968,
-      "median": 8887,
-      "max": 9979
+      "n": 30,
+      "min": 2094,
+      "median": 8027.5,
+      "max": 9976
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 1596,
-      "median": 1596,
-      "max": 1596
+      "n": 30,
+      "min": 1594,
+      "median": 1596.0,
+      "max": 1602
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 11473,
-      "median": 11728,
-      "max": 11761
+      "n": 30,
+      "min": 11430,
+      "median": 11796.0,
+      "max": 18329
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10046,
-      "median": 10049,
-      "max": 10054
+      "n": 30,
+      "min": 10002,
+      "median": 10052.0,
+      "max": 10057
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
-      "min": 71,
-      "median": 1159,
-      "max": 4086
+      "n": 30,
+      "min": 26,
+      "median": 2209.5,
+      "max": 7964
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 973,
-      "median": 975,
-      "max": 987
+      "n": 30,
+      "min": 898,
+      "median": 966.0,
+      "max": 1246
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 5662,
-      "median": 5851,
-      "max": 6301
+      "n": 30,
+      "min": 5634,
+      "median": 5799.0,
+      "max": 8503
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 625,
-      "median": 635,
-      "max": 635
+      "n": 30,
+      "min": 621,
+      "median": 628.5,
+      "max": 633
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31125,
-      "median": 31311,
-      "max": 31581
+      "n": 30,
+      "min": 31152,
+      "median": 31286.0,
+      "max": 33869
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 25275,
-      "median": 25280,
-      "max": 25663
+      "n": 30,
+      "min": 25348,
+      "median": 25537.0,
+      "max": 25844
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20000,
-      "max": 20001
+      "median": 20000.0,
+      "max": 20002
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4762,
-      "median": 4801,
-      "max": 4825
+      "n": 30,
+      "min": 4747,
+      "median": 4795.0,
+      "max": 4826
      }
     },
     "final_states": {
-     "": 3
+     "": 30
     }
    },
    "sensor_stale": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 1245,
-     "median": 1341,
-     "max": 1375
+     "n": 30,
+     "min": 733,
+     "median": 1381.5,
+     "max": 2626
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 565,
-     "median": 674,
-     "max": 728
+     "n": 30,
+     "min": 370,
+     "median": 613.5,
+     "max": 2002
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "timing": {
      "actuatord.command.exec_max_us": {
-      "n": 3,
-      "min": 218,
-      "median": 223,
-      "max": 284
+      "n": 30,
+      "min": 150,
+      "median": 250.0,
+      "max": 560
      },
      "actuatord.command.exec_mean_us": {
-      "n": 3,
-      "min": 19,
-      "median": 20,
-      "max": 26
+      "n": 30,
+      "min": 15,
+      "median": 23.0,
+      "max": 34
      },
      "actuatord.command.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 1,
+      "median": 2.0,
+      "max": 3
      },
      "actuatord.command.exec_p99_us": {
-      "n": 3,
-      "min": 170,
-      "median": 186,
-      "max": 195
+      "n": 30,
+      "min": 141,
+      "median": 177.5,
+      "max": 265
      },
      "actuatord.command.jitter_max_us": {
-      "n": 3,
-      "min": 459,
-      "median": 657,
-      "max": 742
+      "n": 30,
+      "min": 373,
+      "median": 612.5,
+      "max": 2651
      },
      "actuatord.command.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "actuatord.command.period_max_us": {
-      "n": 3,
-      "min": 20447,
-      "median": 20656,
-      "max": 20741
+      "n": 30,
+      "min": 20365,
+      "median": 20560.0,
+      "max": 22627
      },
      "actuatord.command.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 19999,
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
       "max": 20001
      },
      "actuatord.command.period_min_us": {
-      "n": 3,
-      "min": 19314,
-      "median": 19542,
-      "max": 19603
+      "n": 30,
+      "min": 17348,
+      "median": 19418.0,
+      "max": 19654
      },
      "actuatord.command.period_sd_us": {
-      "n": 3,
-      "min": 119,
-      "median": 165,
-      "max": 191
+      "n": 30,
+      "min": 106,
+      "median": 168.0,
+      "max": 252
      },
      "actuatord.drive_refresh.jitter_max_us": {
-      "n": 3,
-      "min": 14059,
-      "median": 14444,
-      "max": 14696
+      "n": 30,
+      "min": 7672,
+      "median": 14142.0,
+      "max": 16448
      },
      "actuatord.drive_refresh.n": {
-      "n": 3,
-      "min": 367,
-      "median": 369,
-      "max": 371
+      "n": 30,
+      "min": 365,
+      "median": 369.0,
+      "max": 374
      },
      "actuatord.drive_refresh.period_max_us": {
-      "n": 3,
-      "min": 31089,
-      "median": 31101,
-      "max": 31958
+      "n": 30,
+      "min": 31076,
+      "median": 31194.5,
+      "max": 36878
      },
      "actuatord.drive_refresh.period_mean_us": {
-      "n": 3,
-      "min": 23305,
-      "median": 23472,
-      "max": 23566
+      "n": 30,
+      "min": 23159,
+      "median": 23425.0,
+      "max": 23698
      },
      "actuatord.drive_refresh.period_min_us": {
-      "n": 3,
-      "min": 8870,
-      "median": 9028,
-      "max": 9247
+      "n": 30,
+      "min": 7128,
+      "median": 9198.0,
+      "max": 19699
      },
      "actuatord.drive_refresh.period_sd_us": {
-      "n": 3,
-      "min": 4223,
-      "median": 4331,
-      "max": 4375
+      "n": 30,
+      "min": 4169,
+      "median": 4292.5,
+      "max": 4516
      },
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 566,
-      "median": 675,
-      "max": 729
+      "n": 30,
+      "min": 371,
+      "median": 613.5,
+      "max": 2003
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 112,
-      "median": 113,
-      "max": 132
+      "n": 30,
+      "min": 85,
+      "median": 119.5,
+      "max": 151
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 78,
-      "median": 80,
-      "max": 84
+      "n": 30,
+      "min": 55,
+      "median": 80.0,
+      "max": 128
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 427,
-      "median": 442,
-      "max": 497
+      "n": 30,
+      "min": 330,
+      "median": 443.5,
+      "max": 681
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 452,
-      "median": 512,
-      "max": 714
+      "n": 30,
+      "min": 325,
+      "median": 517.5,
+      "max": 1397
      },
      "motiond.cycle.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 20453,
-      "median": 20512,
-      "max": 20714
+      "n": 30,
+      "min": 20280,
+      "median": 20486.0,
+      "max": 21391
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
       "max": 20001
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 19351,
-      "median": 19608,
-      "max": 19693
+      "n": 30,
+      "min": 18603,
+      "median": 19504.5,
+      "max": 19708
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 99,
-      "median": 144,
-      "max": 169
+      "n": 30,
+      "min": 86,
+      "median": 137.5,
+      "max": 223
      },
      "riskd.request.exec_max_us": {
-      "n": 3,
-      "min": 105,
-      "median": 115,
-      "max": 141
+      "n": 30,
+      "min": 78,
+      "median": 122.0,
+      "max": 487
      },
      "riskd.request.exec_mean_us": {
-      "n": 3,
-      "min": 6,
-      "median": 8,
-      "max": 9
+      "n": 30,
+      "min": 4,
+      "median": 7.0,
+      "max": 14
      },
      "riskd.request.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 1,
+      "median": 2.0,
+      "max": 3
      },
      "riskd.request.exec_p99_us": {
-      "n": 3,
-      "min": 91,
-      "median": 100,
-      "max": 127
+      "n": 30,
+      "min": 60,
+      "median": 94.5,
+      "max": 144
      },
      "riskd.request.jitter_max_us": {
-      "n": 3,
-      "min": 335,
-      "median": 506,
-      "max": 732
+      "n": 30,
+      "min": 340,
+      "median": 511.0,
+      "max": 1394
      },
      "riskd.request.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "riskd.request.period_max_us": {
-      "n": 3,
-      "min": 20336,
-      "median": 20506,
-      "max": 20731
+      "n": 30,
+      "min": 20292,
+      "median": 20500.5,
+      "max": 21394
      },
      "riskd.request.period_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 19999,
-      "median": 19999,
+      "median": 20000.0,
       "max": 20001
      },
      "riskd.request.period_min_us": {
-      "n": 3,
-      "min": 19324,
-      "median": 19616,
-      "max": 19700
+      "n": 30,
+      "min": 18617,
+      "median": 19494.0,
+      "max": 19711
      },
      "riskd.request.period_sd_us": {
-      "n": 3,
-      "min": 99,
-      "median": 155,
-      "max": 178
+      "n": 30,
+      "min": 94,
+      "median": 147.5,
+      "max": 241
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
-      "min": 675,
-      "median": 751,
-      "max": 769
+      "n": 30,
+      "min": 481,
+      "median": 764.0,
+      "max": 2942
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 20657,
-      "median": 20676,
-      "max": 20752
+      "n": 30,
+      "min": 20456,
+      "median": 20713.5,
+      "max": 22925
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
-      "max": 20001
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20002
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 19231,
-      "median": 19249,
-      "max": 19448
+      "n": 30,
+      "min": 17058,
+      "median": 19274.0,
+      "max": 19587
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 156,
-      "median": 180,
-      "max": 225
+      "n": 30,
+      "min": 122,
+      "median": 186.0,
+      "max": 267
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 100,
-      "median": 144,
-      "max": 155
+      "n": 30,
+      "min": 65,
+      "median": 136.0,
+      "max": 623
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 3,
-      "median": 4,
-      "max": 5
+      "median": 5.0,
+      "max": 7
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
       "max": 1
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 24,
-      "median": 33,
-      "max": 83
+      "n": 30,
+      "min": 20,
+      "median": 81.5,
+      "max": 121
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 5172,
-      "median": 8493,
-      "max": 9918
+      "n": 30,
+      "min": 2040,
+      "median": 8067.0,
+      "max": 10046
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 754,
-      "median": 754,
-      "max": 754
+      "n": 30,
+      "min": 749,
+      "median": 754.0,
+      "max": 755
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 11537,
-      "median": 11605,
-      "max": 11731
+      "n": 30,
+      "min": 11371,
+      "median": 11592.0,
+      "max": 13419
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10111,
-      "median": 10111,
-      "max": 10117
+      "n": 30,
+      "min": 10099,
+      "median": 10111.0,
+      "max": 10121
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
-      "min": 193,
-      "median": 1618,
-      "max": 4945
+      "n": 30,
+      "min": 63,
+      "median": 2041.0,
+      "max": 8081
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 932,
-      "median": 991,
-      "max": 1006
+      "n": 30,
+      "min": 916,
+      "median": 986.5,
+      "max": 1113
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 5872,
-      "median": 6051,
-      "max": 6398
+      "n": 30,
+      "min": 5616,
+      "median": 6119.0,
+      "max": 6756
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 301,
-      "median": 302,
-      "max": 304
+      "n": 30,
+      "min": 297,
+      "median": 304.0,
+      "max": 307
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31141,
-      "median": 31209,
-      "max": 31690
+      "n": 30,
+      "min": 31057,
+      "median": 31194.5,
+      "max": 31813
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 25090,
-      "median": 25293,
-      "max": 25338
+      "n": 30,
+      "min": 24868,
+      "median": 25122.5,
+      "max": 25720
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20001,
-      "max": 20001
+      "median": 20001.0,
+      "max": 20004
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4671,
-      "median": 4685,
-      "max": 4717
+      "n": 30,
+      "min": 4609,
+      "median": 4689.5,
+      "max": 4731
      }
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     },
     "distinct_state_sequences": 1
    },
    "dropout_recovery": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 1126,
-     "median": 1247,
-     "max": 1577
+     "n": 30,
+     "min": 898,
+     "median": 1479.5,
+     "max": 3219
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 461,
-     "median": 539,
-     "max": 540
+     "n": 30,
+     "min": 250,
+     "median": 656.0,
+     "max": 4547
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "timing": {
      "actuatord.command.exec_max_us": {
-      "n": 3,
-      "min": 178,
-      "median": 188,
-      "max": 456
+      "n": 30,
+      "min": 59,
+      "median": 214.0,
+      "max": 516
      },
      "actuatord.command.exec_mean_us": {
-      "n": 3,
-      "min": 14,
-      "median": 15,
-      "max": 25
+      "n": 30,
+      "min": 4,
+      "median": 20.0,
+      "max": 35
      },
      "actuatord.command.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 0,
+      "median": 2.0,
+      "max": 3
      },
      "actuatord.command.exec_p99_us": {
-      "n": 3,
-      "min": 145,
-      "median": 154,
-      "max": 172
+      "n": 30,
+      "min": 39,
+      "median": 173.5,
+      "max": 238
      },
      "actuatord.command.jitter_max_us": {
-      "n": 3,
-      "min": 394,
-      "median": 539,
-      "max": 654
+      "n": 30,
+      "min": 331,
+      "median": 728.0,
+      "max": 6493
      },
      "actuatord.command.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "actuatord.command.period_max_us": {
-      "n": 3,
-      "min": 20385,
-      "median": 20414,
-      "max": 20470
+      "n": 30,
+      "min": 20302,
+      "median": 20662.5,
+      "max": 26492
      },
      "actuatord.command.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20001
      },
      "actuatord.command.period_min_us": {
-      "n": 3,
-      "min": 19346,
-      "median": 19460,
-      "max": 19606
+      "n": 30,
+      "min": 13517,
+      "median": 19286.0,
+      "max": 19668
      },
      "actuatord.command.period_sd_us": {
-      "n": 3,
-      "min": 129,
-      "median": 149,
-      "max": 159
+      "n": 30,
+      "min": 95,
+      "median": 167.0,
+      "max": 578
      },
      "actuatord.drive_refresh.jitter_max_us": {
-      "n": 3,
-      "min": 14385,
-      "median": 14615,
-      "max": 14967
+      "n": 30,
+      "min": 7359,
+      "median": 14466.0,
+      "max": 23003
      },
      "actuatord.drive_refresh.n": {
-      "n": 3,
+      "n": 30,
       "min": 361,
-      "median": 364,
-      "max": 367
+      "median": 365.0,
+      "max": 370
      },
      "actuatord.drive_refresh.period_max_us": {
-      "n": 3,
-      "min": 31142,
-      "median": 31158,
-      "max": 32202
+      "n": 30,
+      "min": 31016,
+      "median": 31227.5,
+      "max": 38949
      },
      "actuatord.drive_refresh.period_mean_us": {
-      "n": 3,
-      "min": 23568,
-      "median": 23771,
-      "max": 23959
+      "n": 30,
+      "min": 23322,
+      "median": 23686.0,
+      "max": 23948
      },
      "actuatord.drive_refresh.period_min_us": {
-      "n": 3,
-      "min": 8953,
-      "median": 8991,
-      "max": 9387
+      "n": 30,
+      "min": 371,
+      "median": 9166.0,
+      "max": 19830
      },
      "actuatord.drive_refresh.period_sd_us": {
-      "n": 3,
-      "min": 4322,
-      "median": 4481,
-      "max": 4538
+      "n": 30,
+      "min": 4182,
+      "median": 4387.0,
+      "max": 4549
      },
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 462,
-      "median": 540,
-      "max": 540
+      "n": 30,
+      "min": 251,
+      "median": 656.5,
+      "max": 4548
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 89,
-      "median": 97,
-      "max": 127
+      "n": 30,
+      "min": 32,
+      "median": 110.5,
+      "max": 147
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 66,
-      "median": 71,
-      "max": 80
+      "n": 30,
+      "min": 23,
+      "median": 77.0,
+      "max": 91
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 387,
-      "median": 392,
-      "max": 432
+      "n": 30,
+      "min": 117,
+      "median": 471.5,
+      "max": 754
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 381,
-      "median": 466,
-      "max": 485
+      "n": 30,
+      "min": 309,
+      "median": 553.0,
+      "max": 2429
      },
      "motiond.cycle.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 20368,
-      "median": 20381,
-      "max": 20466
+      "n": 30,
+      "min": 20281,
+      "median": 20489.0,
+      "max": 22429
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 19515,
-      "median": 19534,
-      "max": 19633
+      "n": 30,
+      "min": 17637,
+      "median": 19501.5,
+      "max": 19709
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 108,
-      "median": 141,
-      "max": 149
+      "n": 30,
+      "min": 91,
+      "median": 133.5,
+      "max": 277
      },
      "riskd.request.exec_max_us": {
-      "n": 3,
-      "min": 83,
-      "median": 111,
-      "max": 244
+      "n": 30,
+      "min": 69,
+      "median": 111.0,
+      "max": 362
      },
      "riskd.request.exec_mean_us": {
-      "n": 3,
-      "min": 4,
-      "median": 6,
-      "max": 10
+      "n": 30,
+      "min": 2,
+      "median": 7.5,
+      "max": 12
      },
      "riskd.request.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 0,
+      "median": 2.0,
+      "max": 3
      },
      "riskd.request.exec_p99_us": {
-      "n": 3,
-      "min": 61,
-      "median": 99,
-      "max": 101
+      "n": 30,
+      "min": 28,
+      "median": 90.0,
+      "max": 114
      },
      "riskd.request.jitter_max_us": {
-      "n": 3,
-      "min": 386,
-      "median": 484,
-      "max": 501
+      "n": 30,
+      "min": 310,
+      "median": 595.0,
+      "max": 3494
      },
      "riskd.request.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "riskd.request.period_max_us": {
-      "n": 3,
-      "min": 20386,
-      "median": 20409,
-      "max": 20462
+      "n": 30,
+      "min": 20254,
+      "median": 20521.0,
+      "max": 23424
      },
      "riskd.request.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20001
      },
      "riskd.request.period_min_us": {
-      "n": 3,
-      "min": 19499,
-      "median": 19515,
-      "max": 19627
+      "n": 30,
+      "min": 16505,
+      "median": 19464.0,
+      "max": 19709
      },
      "riskd.request.period_sd_us": {
-      "n": 3,
-      "min": 108,
-      "median": 139,
-      "max": 152
+      "n": 30,
+      "min": 88,
+      "median": 149.0,
+      "max": 327
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
+      "n": 30,
       "min": 525,
-      "median": 716,
-      "max": 721
+      "median": 847.0,
+      "max": 6761
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 20439,
-      "median": 20461,
-      "max": 20529
+      "n": 30,
+      "min": 20458,
+      "median": 20813.0,
+      "max": 26761
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
       "max": 20001
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 19279,
-      "median": 19284,
-      "max": 19476
+      "n": 30,
+      "min": 13248,
+      "median": 19166.5,
+      "max": 19489
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 155,
-      "median": 166,
-      "max": 172
+      "n": 30,
+      "min": 104,
+      "median": 191.5,
+      "max": 558
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 117,
-      "median": 147,
-      "max": 177
+      "n": 30,
+      "min": 28,
+      "median": 137.5,
+      "max": 740
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
-      "min": 4,
-      "median": 4,
-      "max": 5
+      "n": 30,
+      "min": 2,
+      "median": 5.0,
+      "max": 12
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
       "max": 1
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 24,
-      "median": 28,
-      "max": 85
+      "n": 30,
+      "min": 22,
+      "median": 74.5,
+      "max": 135
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 9943,
-      "median": 10052,
-      "max": 10052
+      "n": 30,
+      "min": 2277,
+      "median": 8499.5,
+      "max": 10062
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 755,
-      "median": 755,
-      "max": 755
+      "n": 30,
+      "min": 749,
+      "median": 754.0,
+      "max": 756
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 11341,
-      "median": 11487,
-      "max": 11599
+      "n": 30,
+      "min": 11288,
+      "median": 11696.0,
+      "max": 14692
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10098,
-      "median": 10100,
-      "max": 10100
+      "n": 30,
+      "min": 10089,
+      "median": 10109.0,
+      "max": 10121
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
-      "min": 48,
-      "median": 48,
-      "max": 156
+      "n": 30,
+      "min": 38,
+      "median": 1605.5,
+      "max": 7841
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 1030,
-      "median": 1071,
-      "max": 1085
+      "n": 30,
+      "min": 944,
+      "median": 1001.0,
+      "max": 1095
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 5829,
-      "median": 6025,
-      "max": 6530
+      "n": 30,
+      "min": 5611,
+      "median": 6137.0,
+      "max": 9383
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 301,
-      "median": 304,
+      "n": 30,
+      "min": 298,
+      "median": 304.0,
       "max": 310
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31117,
-      "median": 31170,
-      "max": 31172
+      "n": 30,
+      "min": 31081,
+      "median": 31240.5,
+      "max": 34615
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 24640,
-      "median": 25092,
-      "max": 25344
+      "n": 30,
+      "min": 24624,
+      "median": 25053.0,
+      "max": 25575
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
-      "min": 20001,
-      "median": 20001,
-      "max": 20001
+      "n": 30,
+      "min": 20000,
+      "median": 20001.0,
+      "max": 20005
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4683,
-      "median": 4706,
-      "max": 4727
+      "n": 30,
+      "min": 4649,
+      "median": 4697.0,
+      "max": 4748
      }
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     },
     "distinct_state_sequences": 1
    },
    "invalid_frame": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 945,
-     "median": 1003,
-     "max": 1739
+     "n": 30,
+     "min": 698,
+     "median": 1429.0,
+     "max": 2550
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 657,
-     "median": 692,
-     "max": 998
+     "n": 30,
+     "min": 179,
+     "median": 581.5,
+     "max": 1275
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "timing": {
      "actuatord.command.exec_max_us": {
-      "n": 3,
-      "min": 246,
-      "median": 353,
-      "max": 357
+      "n": 30,
+      "min": 94,
+      "median": 227.5,
+      "max": 760
      },
      "actuatord.command.exec_mean_us": {
-      "n": 3,
-      "min": 32,
-      "median": 41,
-      "max": 46
+      "n": 30,
+      "min": 10,
+      "median": 33.0,
+      "max": 56
      },
      "actuatord.command.exec_median_us": {
-      "n": 3,
-      "min": 3,
-      "median": 3,
-      "max": 21
+      "n": 30,
+      "min": 1,
+      "median": 3.0,
+      "max": 37
      },
      "actuatord.command.exec_p99_us": {
-      "n": 3,
-      "min": 234,
-      "median": 266,
-      "max": 290
+      "n": 30,
+      "min": 65,
+      "median": 192.0,
+      "max": 311
      },
      "actuatord.command.jitter_max_us": {
-      "n": 3,
-      "min": 385,
-      "median": 595,
-      "max": 732
+      "n": 30,
+      "min": 269,
+      "median": 594.0,
+      "max": 1821
      },
      "actuatord.command.n": {
-      "n": 3,
+      "n": 30,
       "min": 175,
-      "median": 175,
+      "median": 175.0,
       "max": 175
      },
      "actuatord.command.period_max_us": {
-      "n": 3,
-      "min": 20314,
-      "median": 20529,
-      "max": 20681
+      "n": 30,
+      "min": 20268,
+      "median": 20579.0,
+      "max": 21823
      },
      "actuatord.command.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 19999,
-      "max": 20002
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20005
      },
      "actuatord.command.period_min_us": {
-      "n": 3,
-      "min": 19267,
-      "median": 19404,
-      "max": 19617
+      "n": 30,
+      "min": 18376,
+      "median": 19449.0,
+      "max": 19757
      },
      "actuatord.command.period_sd_us": {
-      "n": 3,
-      "min": 155,
-      "median": 161,
-      "max": 184
+      "n": 30,
+      "min": 90,
+      "median": 164.5,
+      "max": 242
      },
      "actuatord.drive_refresh.jitter_max_us": {
-      "n": 3,
-      "min": 11777,
-      "median": 11805,
-      "max": 13617
+      "n": 30,
+      "min": 8618,
+      "median": 13803.0,
+      "max": 16298
      },
      "actuatord.drive_refresh.n": {
-      "n": 3,
-      "min": 290,
-      "median": 290,
-      "max": 292
+      "n": 30,
+      "min": 288,
+      "median": 291.0,
+      "max": 295
      },
      "actuatord.drive_refresh.period_max_us": {
-      "n": 3,
-      "min": 31071,
-      "median": 31103,
-      "max": 32061
+      "n": 30,
+      "min": 30998,
+      "median": 31450.0,
+      "max": 38953
      },
      "actuatord.drive_refresh.period_mean_us": {
-      "n": 3,
-      "min": 22806,
-      "median": 22906,
-      "max": 22941
+      "n": 30,
+      "min": 22548,
+      "median": 22821.0,
+      "max": 23049
      },
      "actuatord.drive_refresh.period_min_us": {
-      "n": 3,
-      "min": 9289,
-      "median": 11001,
-      "max": 11163
+      "n": 30,
+      "min": 6911,
+      "median": 9032.0,
+      "max": 18313
      },
      "actuatord.drive_refresh.period_sd_us": {
-      "n": 3,
-      "min": 3832,
-      "median": 3934,
-      "max": 3988
+      "n": 30,
+      "min": 3782,
+      "median": 3944.5,
+      "max": 4256
      },
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 658,
-      "median": 693,
-      "max": 999
+      "n": 30,
+      "min": 180,
+      "median": 582.0,
+      "max": 1276
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 134,
-      "median": 161,
-      "max": 171
+      "n": 30,
+      "min": 46,
+      "median": 135.5,
+      "max": 186
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 99,
-      "median": 124,
-      "max": 136
+      "n": 30,
+      "min": 36,
+      "median": 101.5,
+      "max": 159
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 532,
-      "median": 681,
-      "max": 710
+      "n": 30,
+      "min": 155,
+      "median": 512.0,
+      "max": 807
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 405,
-      "median": 541,
-      "max": 542
+      "n": 30,
+      "min": 248,
+      "median": 549.0,
+      "max": 1685
      },
      "motiond.cycle.n": {
-      "n": 3,
+      "n": 30,
       "min": 230,
-      "median": 230,
+      "median": 230.0,
       "max": 230
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 20289,
-      "median": 20295,
-      "max": 20527
+      "n": 30,
+      "min": 20209,
+      "median": 20549.0,
+      "max": 21685
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20003
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 19457,
-      "median": 19460,
-      "max": 19595
+      "n": 30,
+      "min": 18523,
+      "median": 19524.0,
+      "max": 19776
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 113,
-      "median": 143,
-      "max": 162
+      "n": 30,
+      "min": 79,
+      "median": 141.5,
+      "max": 202
      },
      "riskd.request.exec_max_us": {
-      "n": 3,
-      "min": 124,
-      "median": 150,
-      "max": 163
+      "n": 30,
+      "min": 27,
+      "median": 110.5,
+      "max": 244
      },
      "riskd.request.exec_mean_us": {
-      "n": 3,
-      "min": 7,
-      "median": 10,
-      "max": 11
+      "n": 30,
+      "min": 3,
+      "median": 8.0,
+      "max": 14
      },
      "riskd.request.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 0,
+      "median": 2.0,
+      "max": 3
      },
      "riskd.request.exec_p99_us": {
-      "n": 3,
-      "min": 83,
-      "median": 98,
-      "max": 101
+      "n": 30,
+      "min": 26,
+      "median": 94.5,
+      "max": 165
      },
      "riskd.request.jitter_max_us": {
-      "n": 3,
-      "min": 380,
-      "median": 414,
-      "max": 543
+      "n": 30,
+      "min": 254,
+      "median": 567.0,
+      "max": 1790
      },
      "riskd.request.n": {
-      "n": 3,
+      "n": 30,
       "min": 175,
-      "median": 175,
+      "median": 175.0,
       "max": 175
      },
      "riskd.request.period_max_us": {
-      "n": 3,
-      "min": 20305,
-      "median": 20334,
-      "max": 20529
+      "n": 30,
+      "min": 20214,
+      "median": 20560.0,
+      "max": 21791
      },
      "riskd.request.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 19999,
-      "max": 20001
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
+      "max": 20004
      },
      "riskd.request.period_min_us": {
-      "n": 3,
-      "min": 19455,
-      "median": 19586,
-      "max": 19621
+      "n": 30,
+      "min": 18406,
+      "median": 19500.5,
+      "max": 19784
      },
      "riskd.request.period_sd_us": {
-      "n": 3,
-      "min": 123,
-      "median": 152,
-      "max": 166
+      "n": 30,
+      "min": 82,
+      "median": 149.0,
+      "max": 232
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
-      "min": 598,
-      "median": 608,
-      "max": 1139
+      "n": 30,
+      "min": 336,
+      "median": 813.5,
+      "max": 1818
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
+      "n": 30,
       "min": 230,
-      "median": 230,
+      "median": 230.0,
       "max": 230
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 20599,
-      "median": 20609,
-      "max": 21139
+      "n": 30,
+      "min": 20314,
+      "median": 20766.5,
+      "max": 21818
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
-      "min": 20000,
-      "median": 20001,
-      "max": 20001
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20003
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 18902,
-      "median": 19397,
-      "max": 19422
+      "n": 30,
+      "min": 18374,
+      "median": 19308.0,
+      "max": 19690
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 181,
-      "median": 211,
-      "max": 221
+      "n": 30,
+      "min": 94,
+      "median": 190.0,
+      "max": 242
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 92,
-      "median": 135,
-      "max": 191
+      "n": 30,
+      "min": 27,
+      "median": 116.0,
+      "max": 337
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
-      "min": 5,
-      "median": 5,
-      "max": 6
+      "n": 30,
+      "min": 1,
+      "median": 5.0,
+      "max": 8
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
-      "max": 1
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
+      "max": 2
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 75,
-      "median": 87,
-      "max": 93
+      "n": 30,
+      "min": 22,
+      "median": 73.5,
+      "max": 111
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 6218,
-      "median": 6538,
-      "max": 10069
+      "n": 30,
+      "min": 1990,
+      "median": 9148.5,
+      "max": 10155
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 554,
-      "median": 554,
+      "n": 30,
+      "min": 553,
+      "median": 554.0,
       "max": 555
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 11457,
-      "median": 11688,
-      "max": 12550
+      "n": 30,
+      "min": 11250,
+      "median": 11517.0,
+      "max": 15177
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10140,
-      "median": 10154,
-      "max": 10155
+      "n": 30,
+      "min": 10135,
+      "median": 10146.0,
+      "max": 10172
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
-      "min": 71,
-      "median": 3617,
-      "max": 3936
+      "n": 30,
+      "min": 17,
+      "median": 997.0,
+      "max": 8176
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 977,
-      "median": 984,
-      "max": 1051
+      "n": 30,
+      "min": 918,
+      "median": 1029.5,
+      "max": 1111
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 5984,
-      "median": 6303,
-      "max": 6398
+      "n": 30,
+      "min": 6000,
+      "median": 6280.5,
+      "max": 6946
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 224,
-      "median": 225,
+      "n": 30,
+      "min": 223,
+      "median": 226.0,
       "max": 228
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31100,
-      "median": 31110,
-      "max": 31308
+      "n": 30,
+      "min": 30993,
+      "median": 31177.0,
+      "max": 31887
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 24702,
-      "median": 25006,
-      "max": 25126
+      "n": 30,
+      "min": 24640,
+      "median": 24962.0,
+      "max": 25244
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
-      "min": 20002,
-      "median": 20002,
-      "max": 20004
+      "n": 30,
+      "min": 20000,
+      "median": 20001.0,
+      "max": 20007
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4533,
-      "median": 4610,
-      "max": 4622
+      "n": 30,
+      "min": 4557,
+      "median": 4611.5,
+      "max": 4661
      }
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     },
     "distinct_state_sequences": 1
    },
    "low_confidence": {
-    "n": 3,
+    "n": 30,
     "runs_with_problems": 0,
     "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "late": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "max_late_us": {
-     "n": 3,
-     "min": 816,
-     "median": 1653,
-     "max": 1703
+     "n": 30,
+     "min": 879,
+     "median": 1504.5,
+     "max": 3471
     },
     "max_exec_us": {
-     "n": 3,
-     "min": 395,
-     "median": 695,
-     "max": 806
+     "n": 30,
+     "min": 389,
+     "median": 639.5,
+     "max": 2604
     },
     "tele_dropped": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "tele_failed": {
-     "n": 3,
+     "n": 30,
      "min": 0,
-     "median": 0,
+     "median": 0.0,
      "max": 0
     },
     "timing": {
      "actuatord.command.exec_max_us": {
-      "n": 3,
-      "min": 170,
-      "median": 306,
-      "max": 352
+      "n": 30,
+      "min": 147,
+      "median": 256.0,
+      "max": 552
      },
      "actuatord.command.exec_mean_us": {
-      "n": 3,
-      "min": 19,
-      "median": 25,
-      "max": 28
+      "n": 30,
+      "min": 14,
+      "median": 25.0,
+      "max": 35
      },
      "actuatord.command.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 1,
+      "median": 2.0,
+      "max": 9
      },
      "actuatord.command.exec_p99_us": {
-      "n": 3,
-      "min": 165,
-      "median": 173,
-      "max": 273
+      "n": 30,
+      "min": 122,
+      "median": 180.5,
+      "max": 297
      },
      "actuatord.command.jitter_max_us": {
-      "n": 3,
-      "min": 531,
-      "median": 695,
-      "max": 697
+      "n": 30,
+      "min": 354,
+      "median": 736.5,
+      "max": 4152
      },
      "actuatord.command.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "actuatord.command.period_max_us": {
-      "n": 3,
-      "min": 20400,
-      "median": 20556,
-      "max": 20693
+      "n": 30,
+      "min": 20355,
+      "median": 20682.0,
+      "max": 24029
      },
      "actuatord.command.period_mean_us": {
-      "n": 3,
-      "min": 19998,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
      },
      "actuatord.command.period_min_us": {
-      "n": 3,
-      "min": 19303,
-      "median": 19438,
-      "max": 19469
+      "n": 30,
+      "min": 15848,
+      "median": 19324.0,
+      "max": 19652
      },
      "actuatord.command.period_sd_us": {
-      "n": 3,
-      "min": 140,
-      "median": 173,
-      "max": 197
+      "n": 30,
+      "min": 86,
+      "median": 165.5,
+      "max": 466
      },
      "actuatord.drive_refresh.jitter_max_us": {
-      "n": 3,
-      "min": 7741,
-      "median": 7794,
-      "max": 13664
+      "n": 30,
+      "min": 7617,
+      "median": 15510.0,
+      "max": 16399
      },
      "actuatord.drive_refresh.n": {
-      "n": 3,
-      "min": 369,
-      "median": 370,
-      "max": 372
+      "n": 30,
+      "min": 363,
+      "median": 369.0,
+      "max": 374
      },
      "actuatord.drive_refresh.period_max_us": {
-      "n": 3,
-      "min": 31157,
-      "median": 31167,
-      "max": 31243
+      "n": 30,
+      "min": 31010,
+      "median": 31238.5,
+      "max": 35956
      },
      "actuatord.drive_refresh.period_mean_us": {
-      "n": 3,
-      "min": 23249,
-      "median": 23373,
-      "max": 23416
+      "n": 30,
+      "min": 23126,
+      "median": 23419.0,
+      "max": 23823
      },
      "actuatord.drive_refresh.period_min_us": {
-      "n": 3,
-      "min": 9585,
-      "median": 18061,
-      "max": 19311
+      "n": 30,
+      "min": 6875,
+      "median": 7830.0,
+      "max": 19534
      },
      "actuatord.drive_refresh.period_sd_us": {
-      "n": 3,
-      "min": 4187,
-      "median": 4224,
-      "max": 4255
+      "n": 30,
+      "min": 4139,
+      "median": 4347.5,
+      "max": 4459
      },
      "motiond.cycle.exec_max_us": {
-      "n": 3,
-      "min": 395,
-      "median": 695,
-      "max": 806
+      "n": 30,
+      "min": 389,
+      "median": 640.5,
+      "max": 2605
      },
      "motiond.cycle.exec_mean_us": {
-      "n": 3,
-      "min": 102,
-      "median": 123,
-      "max": 146
+      "n": 30,
+      "min": 58,
+      "median": 125.5,
+      "max": 207
      },
      "motiond.cycle.exec_median_us": {
-      "n": 3,
-      "min": 74,
-      "median": 89,
-      "max": 97
+      "n": 30,
+      "min": 47,
+      "median": 82.0,
+      "max": 132
      },
      "motiond.cycle.exec_p99_us": {
-      "n": 3,
-      "min": 360,
-      "median": 546,
-      "max": 592
+      "n": 30,
+      "min": 299,
+      "median": 463.5,
+      "max": 1334
      },
      "motiond.cycle.jitter_max_us": {
-      "n": 3,
-      "min": 386,
-      "median": 529,
-      "max": 555
+      "n": 30,
+      "min": 378,
+      "median": 557.0,
+      "max": 3014
      },
      "motiond.cycle.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "motiond.cycle.period_max_us": {
-      "n": 3,
-      "min": 20387,
-      "median": 20529,
-      "max": 20537
+      "n": 30,
+      "min": 20374,
+      "median": 20540.0,
+      "max": 22957
      },
      "motiond.cycle.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 20000,
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
       "max": 20001
      },
      "motiond.cycle.period_min_us": {
-      "n": 3,
-      "min": 19444,
-      "median": 19476,
-      "max": 19619
+      "n": 30,
+      "min": 16985,
+      "median": 19517.0,
+      "max": 19724
      },
      "motiond.cycle.period_sd_us": {
-      "n": 3,
-      "min": 128,
-      "median": 161,
-      "max": 176
+      "n": 30,
+      "min": 74,
+      "median": 141.0,
+      "max": 265
      },
      "riskd.request.exec_max_us": {
-      "n": 3,
-      "min": 84,
-      "median": 138,
-      "max": 217
+      "n": 30,
+      "min": 67,
+      "median": 112.0,
+      "max": 767
      },
      "riskd.request.exec_mean_us": {
-      "n": 3,
+      "n": 30,
       "min": 5,
-      "median": 6,
-      "max": 10
+      "median": 7.0,
+      "max": 26
      },
      "riskd.request.exec_median_us": {
-      "n": 3,
-      "min": 2,
-      "median": 2,
-      "max": 2
+      "n": 30,
+      "min": 1,
+      "median": 2.0,
+      "max": 3
      },
      "riskd.request.exec_p99_us": {
-      "n": 3,
-      "min": 79,
-      "median": 99,
-      "max": 154
+      "n": 30,
+      "min": 61,
+      "median": 89.0,
+      "max": 174
      },
      "riskd.request.jitter_max_us": {
-      "n": 3,
-      "min": 395,
-      "median": 546,
-      "max": 551
+      "n": 30,
+      "min": 311,
+      "median": 567.0,
+      "max": 3018
      },
      "riskd.request.n": {
-      "n": 3,
+      "n": 30,
       "min": 275,
-      "median": 275,
+      "median": 275.0,
       "max": 275
      },
      "riskd.request.period_max_us": {
-      "n": 3,
-      "min": 20393,
-      "median": 20546,
-      "max": 20548
+      "n": 30,
+      "min": 20311,
+      "median": 20560.5,
+      "max": 22961
      },
      "riskd.request.period_mean_us": {
-      "n": 3,
-      "min": 19998,
-      "median": 20000,
-      "max": 20000
+      "n": 30,
+      "min": 19999,
+      "median": 20000.0,
+      "max": 20001
      },
      "riskd.request.period_min_us": {
-      "n": 3,
-      "min": 19447,
-      "median": 19463,
-      "max": 19605
+      "n": 30,
+      "min": 16982,
+      "median": 19497.5,
+      "max": 19711
      },
      "riskd.request.period_sd_us": {
-      "n": 3,
-      "min": 131,
-      "median": 165,
-      "max": 184
+      "n": 30,
+      "min": 76,
+      "median": 150.0,
+      "max": 332
      },
      "safetyd.heartbeat_rx.jitter_max_us": {
-      "n": 3,
-      "min": 575,
-      "median": 797,
-      "max": 848
+      "n": 30,
+      "min": 570,
+      "median": 880.0,
+      "max": 4547
      },
      "safetyd.heartbeat_rx.n": {
-      "n": 3,
+      "n": 30,
       "min": 330,
-      "median": 330,
+      "median": 330.0,
       "max": 330
      },
      "safetyd.heartbeat_rx.period_max_us": {
-      "n": 3,
-      "min": 20497,
-      "median": 20708,
-      "max": 20796
+      "n": 30,
+      "min": 20469,
+      "median": 20841.0,
+      "max": 24200
      },
      "safetyd.heartbeat_rx.period_mean_us": {
-      "n": 3,
-      "min": 19999,
-      "median": 20001,
+      "n": 30,
+      "min": 19998,
+      "median": 20000.0,
       "max": 20001
      },
      "safetyd.heartbeat_rx.period_min_us": {
-      "n": 3,
-      "min": 19152,
-      "median": 19237,
-      "max": 19426
+      "n": 30,
+      "min": 15453,
+      "median": 19207.0,
+      "max": 19535
      },
      "safetyd.heartbeat_rx.period_sd_us": {
-      "n": 3,
-      "min": 156,
-      "median": 203,
-      "max": 231
+      "n": 30,
+      "min": 106,
+      "median": 188.0,
+      "max": 461
      },
      "safetyd.loop.exec_max_us": {
-      "n": 3,
-      "min": 112,
-      "median": 123,
-      "max": 141
+      "n": 30,
+      "min": 69,
+      "median": 130.0,
+      "max": 389
      },
      "safetyd.loop.exec_mean_us": {
-      "n": 3,
-      "min": 4,
-      "median": 4,
-      "max": 5
+      "n": 30,
+      "min": 2,
+      "median": 5.0,
+      "max": 8
      },
      "safetyd.loop.exec_median_us": {
-      "n": 3,
-      "min": 1,
-      "median": 1,
+      "n": 30,
+      "min": 0,
+      "median": 1.0,
       "max": 1
      },
      "safetyd.loop.exec_p99_us": {
-      "n": 3,
-      "min": 21,
-      "median": 35,
-      "max": 76
+      "n": 30,
+      "min": 23,
+      "median": 75.0,
+      "max": 115
      },
      "safetyd.loop.jitter_max_us": {
-      "n": 3,
-      "min": 8985,
-      "median": 10010,
-      "max": 10070
+      "n": 30,
+      "min": 2049,
+      "median": 8450.5,
+      "max": 10080
      },
      "safetyd.loop.n": {
-      "n": 3,
-      "min": 754,
-      "median": 755,
+      "n": 30,
+      "min": 748,
+      "median": 754.0,
       "max": 755
      },
      "safetyd.loop.period_max_us": {
-      "n": 3,
-      "min": 11483,
-      "median": 11543,
-      "max": 11729
+      "n": 30,
+      "min": 11291,
+      "median": 11689.0,
+      "max": 14192
      },
      "safetyd.loop.period_mean_us": {
-      "n": 3,
-      "min": 10098,
-      "median": 10102,
-      "max": 10109
+      "n": 30,
+      "min": 10091,
+      "median": 10110.0,
+      "max": 10127
      },
      "safetyd.loop.period_min_us": {
-      "n": 3,
-      "min": 29,
-      "median": 98,
-      "max": 1117
+      "n": 30,
+      "min": 11,
+      "median": 1657.5,
+      "max": 8078
      },
      "safetyd.loop.period_sd_us": {
-      "n": 3,
-      "min": 1004,
-      "median": 1037,
-      "max": 1059
+      "n": 30,
+      "min": 923,
+      "median": 993.5,
+      "max": 1100
      },
      "safetyd.supervisor_tx.jitter_max_us": {
-      "n": 3,
-      "min": 6133,
-      "median": 6225,
-      "max": 6332
+      "n": 30,
+      "min": 5713,
+      "median": 6149.5,
+      "max": 8723
      },
      "safetyd.supervisor_tx.n": {
-      "n": 3,
-      "min": 305,
-      "median": 307,
+      "n": 30,
+      "min": 296,
+      "median": 303.5,
       "max": 307
      },
      "safetyd.supervisor_tx.period_max_us": {
-      "n": 3,
-      "min": 31076,
-      "median": 31149,
-      "max": 31179
+      "n": 30,
+      "min": 31105,
+      "median": 31255.5,
+      "max": 33970
      },
      "safetyd.supervisor_tx.period_mean_us": {
-      "n": 3,
-      "min": 24816,
-      "median": 24851,
-      "max": 25045
+      "n": 30,
+      "min": 24813,
+      "median": 25149.0,
+      "max": 25773
      },
      "safetyd.supervisor_tx.period_min_us": {
-      "n": 3,
+      "n": 30,
       "min": 20000,
-      "median": 20000,
-      "max": 20002
+      "median": 20001.0,
+      "max": 20006
      },
      "safetyd.supervisor_tx.period_sd_us": {
-      "n": 3,
-      "min": 4660,
-      "median": 4671,
-      "max": 4712
+      "n": 30,
+      "min": 4622,
+      "median": 4693.0,
+      "max": 4740
      }
     },
     "final_states": {
-     "SAFE STOP": 3
+     "SAFE STOP": 30
     },
     "distinct_state_sequences": 1
    }

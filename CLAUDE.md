@@ -20,6 +20,8 @@ Work in this repo directly (WSL `~/EdgeRT-Sentinel`). There is no other copy tha
 - Commits and PRs: written as the maintainer (first person). No AI attribution lines, no "generated with", no session links.
 - Keep outputs concise.
 
+Headline fault timings: the 30-pass set on the final build under KVM (docs/results/repeats/faults_20261205-final30_summary.txt, docs/safety_policy.md); the single-run figures above are history.
+
 Tier B (2026-12-03): stress variants, concurrent faults, recovery timing, REARM_PENDING (`--state-dir`, on by default in the stack scripts, `REARM=0` disables; a safety-logic change) and per-process timing statistics are in docs/safety_policy.md; QNX data in docs/results/repeats/. About 1 in 100 captures shows a fail-safe trip the injected fault does not explain (guest stall suspected, not proven).
 
 KVM (2026-12-04, `--kvm` works; still a VM): soaks, stress, concurrent and burnhi runs are in docs/safety_policy.md. Two jobs were lost right after SIGSTOP of riskd under load (one guest hang, one QNX kernel shutdown, cause unknown). IPC tier: only batched telemetry kept; the one-way actuator path and the direct riskd call were faster but detected faults 10-20 ms later and were reverted (git history has both).
