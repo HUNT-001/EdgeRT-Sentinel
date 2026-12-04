@@ -335,3 +335,21 @@ Kept: batched telemetry only. Reverted: one-way actuator path, riskd direct call
 detection became 10-20 ms slower. Final configuration, 10-minute KVM soak (`qnx_soak_ram_20261203-185504_stack.txt`): 30075 cycles, 0 deadline misses, 1 late cycle, max lateness 5.6 ms,
 motiond execution median 66 us, p99 431 us, max 4849 us. Not rerun on the final configuration: stress, concurrent, burnhi, recovery, re-arm and reset-refusal cases (the kept change touches
 telemetry only, which the flood stress cases load).
+
+## Reruns on the final build (2026-12-04, KVM, REARM on)
+| set | captures / jobs lost | unexplained trips | summary |
+|---|---|---|---|
+| stress: burner prio 5, telemetry flood | 78 / 2 | 0 | `faults_20261204-123147` |
+| concurrent faults + burner prio 49 | 69 / 1 | 0 | `faults_20261204-131331` |
+| recovery, restart pair, reset refusal | 60 / 0 | 0 | `faults_20261204-140610` |
+| restart pair with REARM off | 10 / 0 | 0 | `faults_20261204-142742` |
+
+Restart pair: drives again with no operator reset in 10/10 runs without REARM_PENDING, 0/10 with it. Recovery: NORMAL again 506-537 ms after the reset request. Reset with safetyd dead: refused in
+10/10 (`opctl` exit 3), no non-zero actuator speed later than 200 ms after the kill.
+
+### QNX kernel shutdown on SIGSTOP (open, serious)
+Four kernel shutdowns so far (1 TCG, 3 KVM), **all at the same instruction, `0xffff80000006c37e` in `nto_process`, each within the lines after the injector sent SIGSTOP** (to motiond, riskd,
+safetyd twice): `docs/results/repeats/kernel_shutdowns_to_20261204.txt`. Console logs show about 620 SIGSTOP and 610 SIGKILL injections; no shutdown followed a SIGKILL. Silent guest hangs have
+also occurred, mostly around SIGSTOP (once in a job before any injection). The same address under both TCG and KVM points at the QNX kernel or this system's use of it rather than at the
+hypervisor, but the cause has not been investigated and no minimal reproduction exists. Our "freeze" faults are made with SIGSTOP, so a freeze run can kill the guest. Nothing in this stack
+survives a kernel shutdown.

@@ -1,0 +1,105 @@
+# QNX repeated fault run 20261204-131331: 69 complete captures, 1 jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU (kvm), guest clock. source: faults_20261204-131331.csv
+fault_combo_riskd_motiond_delay: n=9 | detect_ms n=9 min=85 median=88 max=93 | watchdog_trip_ms n=9 min=48 median=52 max=59 | zero_speed_ms n=9 min=49 median=52 max=59 | drive_zero_ms n=9 min=49 median=52 max=59 | second_inject_ms n=9 min=0 median=1 max=1 | final=SAFE STOP:9
+fault_combo_safetyd_actuatord_kill: n=10 | detect_ms n=10 min=179 median=185.5 max=191 | drive_zero_ms n=10 min=87 median=104.5 max=123 | drive_deadman_ms n=10 min=87 median=104.5 max=123 | second_inject_ms n=10 min=9 median=11.5 max=13 | final=SAFE STOP:10
+fault_combo_safetyd_actuatord_freeze: n=10 | detect_ms n=10 min=189 median=197.5 max=201 | drive_zero_ms n=10 min=90 median=110.5 max=120 | drive_deadman_ms n=10 min=90 median=110.5 max=120 | second_inject_ms n=10 min=7 median=10.5 max=13 | final=SAFE STOP:10
+fault_kill_motiond_burnhi: n=10 | watchdog_trip_ms n=10 min=47 median=58 max=59 | zero_speed_ms n=10 min=47 median=58 max=59 | drive_zero_ms n=10 min=47 median=58 max=59 | load_iterations n=10 min=93100 median=94313 max=94748 | final=none:10
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.jitter_max_us: n=10 min=292 median=769.5 max=2739
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.n: n=10 min=450 median=450 max=450
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.period_max_us: n=10 min=20280 median=20734.5 max=22630
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.period_min_us: n=10 min=17261 median=19275 max=19707
+  timing fault_kill_motiond_burnhi safetyd.heartbeat_rx.period_sd_us: n=10 min=87 median=122.5 max=227
+  timing fault_kill_motiond_burnhi safetyd.loop.exec_max_us: n=10 min=86 median=123.5 max=186
+  timing fault_kill_motiond_burnhi safetyd.loop.exec_mean_us: n=10 min=3 median=3 max=4
+  timing fault_kill_motiond_burnhi safetyd.loop.exec_median_us: n=10 min=0 median=0 max=1
+  timing fault_kill_motiond_burnhi safetyd.loop.exec_p99_us: n=10 min=14 median=19 max=22
+  timing fault_kill_motiond_burnhi safetyd.loop.jitter_max_us: n=10 min=2664 median=7612 max=11392
+  timing fault_kill_motiond_burnhi safetyd.loop.n: n=10 min=1539 median=1539.5 max=1541
+  timing fault_kill_motiond_burnhi safetyd.loop.period_max_us: n=10 min=11935 median=16140 max=21808
+  timing fault_kill_motiond_burnhi safetyd.loop.period_mean_us: n=10 min=10405 median=10414 max=10418
+  timing fault_kill_motiond_burnhi safetyd.loop.period_min_us: n=10 min=20 median=5908 max=7942
+  timing fault_kill_motiond_burnhi safetyd.loop.period_sd_us: n=10 min=882 median=921.5 max=964
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.jitter_max_us: n=10 min=7052 median=7318 max=15986
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.n: n=10 min=665 median=670 max=672
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.period_max_us: n=10 min=31067 median=31250 max=39855
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.period_mean_us: n=10 min=23861 median=23921.5 max=24095
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.period_min_us: n=10 min=20000 median=20001 max=20001
+  timing fault_kill_motiond_burnhi safetyd.supervisor_tx.period_sd_us: n=10 min=4007 median=4024.5 max=4063
+fault_freeze_safetyd_burnhi: n=10 | detect_ms n=10 min=181 median=184.5 max=191 | supervisor_lost_ms n=10 min=81 median=102 max=108 | zero_speed_ms n=10 min=81 median=102 max=108 | drive_zero_ms n=10 min=81 median=102 max=108 | misses n=10 min=0 median=0 max=0 | late n=10 min=0 median=0 max=1 | max_late_us n=10 min=1296 median=1688 max=6326 | max_exec_us n=10 min=143 median=245.5 max=618 | tele_dropped n=10 min=0 median=0 max=0 | tele_failed n=10 min=0 median=0 max=0 | load_iterations n=10 min=94192 median=94385.5 max=102378 | final=SAFE STOP:10
+  timing fault_freeze_safetyd_burnhi motiond.cycle.exec_max_us: n=10 min=143 median=246 max=618
+  timing fault_freeze_safetyd_burnhi motiond.cycle.exec_mean_us: n=10 min=46 median=55 max=59
+  timing fault_freeze_safetyd_burnhi motiond.cycle.exec_median_us: n=10 min=41 median=44.5 max=53
+  timing fault_freeze_safetyd_burnhi motiond.cycle.exec_p99_us: n=10 min=109 median=131 max=196
+  timing fault_freeze_safetyd_burnhi motiond.cycle.jitter_max_us: n=10 min=301 median=811 max=5805
+  timing fault_freeze_safetyd_burnhi motiond.cycle.n: n=10 min=750 median=751 max=751
+  timing fault_freeze_safetyd_burnhi motiond.cycle.period_max_us: n=10 min=20301 median=20783.5 max=25805
+  timing fault_freeze_safetyd_burnhi motiond.cycle.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_freeze_safetyd_burnhi motiond.cycle.period_min_us: n=10 min=14237 median=19189.5 max=19721
+  timing fault_freeze_safetyd_burnhi motiond.cycle.period_sd_us: n=10 min=86 median=107.5 max=366
+fault_kill_actuatord_burnhi: n=10 | detect_ms n=10 min=182 median=185 max=191 | drive_zero_ms n=10 min=81 median=92 max=103 | drive_deadman_ms n=10 min=81 median=92 max=103 | misses n=10 min=0 median=0 max=0 | late n=10 min=0 median=0 max=0 | max_late_us n=10 min=942 median=1263.5 max=2783 | max_exec_us n=10 min=151 median=408 max=1509 | tele_dropped n=10 min=0 median=0 max=0 | tele_failed n=10 min=0 median=0 max=0 | load_iterations n=10 min=93382 median=94466.5 max=95182 | final=SAFE STOP:10
+  timing fault_kill_actuatord_burnhi motiond.cycle.exec_max_us: n=10 min=152 median=408.5 max=1509
+  timing fault_kill_actuatord_burnhi motiond.cycle.exec_mean_us: n=10 min=42 median=47 max=91
+  timing fault_kill_actuatord_burnhi motiond.cycle.exec_median_us: n=10 min=37 median=39 max=59
+  timing fault_kill_actuatord_burnhi motiond.cycle.exec_p99_us: n=10 min=99 median=141 max=528
+  timing fault_kill_actuatord_burnhi motiond.cycle.jitter_max_us: n=10 min=274 median=1030 max=2289
+  timing fault_kill_actuatord_burnhi motiond.cycle.n: n=10 min=750 median=751 max=751
+  timing fault_kill_actuatord_burnhi motiond.cycle.period_max_us: n=10 min=20274 median=20948.5 max=22288
+  timing fault_kill_actuatord_burnhi motiond.cycle.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_kill_actuatord_burnhi motiond.cycle.period_min_us: n=10 min=17711 median=18970 max=19746
+  timing fault_kill_actuatord_burnhi motiond.cycle.period_sd_us: n=10 min=93 median=117 max=186
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.jitter_max_us: n=10 min=334 median=1030 max=2284
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.n: n=10 min=750 median=751 max=751
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.period_max_us: n=10 min=20298 median=20941.5 max=22284
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.period_min_us: n=10 min=17716 median=18970 max=19680
+  timing fault_kill_actuatord_burnhi safetyd.heartbeat_rx.period_sd_us: n=10 min=97 median=130.5 max=188
+  timing fault_kill_actuatord_burnhi safetyd.loop.exec_max_us: n=10 min=25 median=79 max=1066
+  timing fault_kill_actuatord_burnhi safetyd.loop.exec_mean_us: n=10 min=1 median=2 max=6
+  timing fault_kill_actuatord_burnhi safetyd.loop.exec_median_us: n=10 min=0 median=0 max=1
+  timing fault_kill_actuatord_burnhi safetyd.loop.exec_p99_us: n=10 min=15 median=19 max=55
+  timing fault_kill_actuatord_burnhi safetyd.loop.jitter_max_us: n=10 min=5574 median=9949.5 max=10034
+  timing fault_kill_actuatord_burnhi safetyd.loop.n: n=10 min=1594 median=1596 max=1596
+  timing fault_kill_actuatord_burnhi safetyd.loop.period_max_us: n=10 min=11341 median=11804.5 max=19855
+  timing fault_kill_actuatord_burnhi safetyd.loop.period_mean_us: n=10 min=10044 median=10048.5 max=10054
+  timing fault_kill_actuatord_burnhi safetyd.loop.period_min_us: n=10 min=12 median=97 max=4480
+  timing fault_kill_actuatord_burnhi safetyd.loop.period_sd_us: n=10 min=964 median=994 max=1052
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.jitter_max_us: n=10 min=5569 median=5689.5 max=6320
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.n: n=10 min=625 median=628 max=635
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.period_max_us: n=10 min=31081 median=31218 max=31895
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.period_mean_us: n=10 min=25258 median=25526.5 max=25665
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.period_min_us: n=10 min=20000 median=20000 max=20001
+  timing fault_kill_actuatord_burnhi safetyd.supervisor_tx.period_sd_us: n=10 min=4798 median=4845.5 max=4865
+fault_freeze_riskd_burnhi: n=10 | detect_ms n=10 min=83 median=88 max=89 | supervisor_lost_ms n=10 min=6093 median=6101.5 max=6116 | zero_speed_ms n=10 min=183 median=188 max=189 | drive_zero_ms n=10 min=183 median=188 max=189 | misses n=10 min=0 median=0 max=0 | late n=10 min=0 median=0 max=0 | max_late_us n=10 min=863 median=1611 max=4221 | max_exec_us n=10 min=10894 median=11080 max=11226 | tele_dropped n=10 min=0 median=0 max=0 | tele_failed n=10 min=0 median=0 max=0 | load_iterations n=10 min=93502 median=94644.5 max=95317 | final=SAFE STOP:10
+  timing fault_freeze_riskd_burnhi motiond.cycle.exec_max_us: n=10 min=10894 median=11080.5 max=11227
+  timing fault_freeze_riskd_burnhi motiond.cycle.exec_mean_us: n=10 min=58 median=63 max=74
+  timing fault_freeze_riskd_burnhi motiond.cycle.exec_median_us: n=10 min=36 median=37.5 max=49
+  timing fault_freeze_riskd_burnhi motiond.cycle.exec_p99_us: n=10 min=120 median=133.5 max=170
+  timing fault_freeze_riskd_burnhi motiond.cycle.jitter_max_us: n=10 min=328 median=973 max=3706
+  timing fault_freeze_riskd_burnhi motiond.cycle.n: n=10 min=750 median=750 max=751
+  timing fault_freeze_riskd_burnhi motiond.cycle.period_max_us: n=10 min=20327 median=20973 max=23695
+  timing fault_freeze_riskd_burnhi motiond.cycle.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_freeze_riskd_burnhi motiond.cycle.period_min_us: n=10 min=16294 median=19125 max=19733
+  timing fault_freeze_riskd_burnhi motiond.cycle.period_sd_us: n=10 min=73 median=110.5 max=223
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.jitter_max_us: n=10 min=10992 median=11044.5 max=11219
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.n: n=10 min=750 median=750 max=751
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.period_max_us: n=10 min=30922 median=31019 max=31219
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.period_mean_us: n=10 min=19999 median=20000 max=20000
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.period_min_us: n=10 min=8866 median=8980.5 max=9067
+  timing fault_freeze_riskd_burnhi safetyd.heartbeat_rx.period_sd_us: n=10 min=575 median=582 max=615
+  timing fault_freeze_riskd_burnhi safetyd.loop.exec_max_us: n=10 min=29 median=80 max=151
+  timing fault_freeze_riskd_burnhi safetyd.loop.exec_mean_us: n=10 min=2 median=2 max=2
+  timing fault_freeze_riskd_burnhi safetyd.loop.exec_median_us: n=10 min=0 median=0 max=1
+  timing fault_freeze_riskd_burnhi safetyd.loop.exec_p99_us: n=10 min=17 median=21 max=22
+  timing fault_freeze_riskd_burnhi safetyd.loop.jitter_max_us: n=10 min=2860 median=8514.5 max=9986
+  timing fault_freeze_riskd_burnhi safetyd.loop.n: n=10 min=1594 median=1595 max=1596
+  timing fault_freeze_riskd_burnhi safetyd.loop.period_max_us: n=10 min=11357 median=12005.5 max=13943
+  timing fault_freeze_riskd_burnhi safetyd.loop.period_mean_us: n=10 min=10046 median=10052 max=10056
+  timing fault_freeze_riskd_burnhi safetyd.loop.period_min_us: n=10 min=60 median=1537 max=7196
+  timing fault_freeze_riskd_burnhi safetyd.loop.period_sd_us: n=10 min=950 median=985 max=1018
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.jitter_max_us: n=10 min=5606 median=5942.5 max=8395
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.n: n=10 min=621 median=630 max=635
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.period_max_us: n=10 min=31124 median=31293.5 max=33890
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.period_mean_us: n=10 min=25273 median=25464 max=25805
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.period_min_us: n=10 min=20000 median=20000 max=20000
+  timing fault_freeze_riskd_burnhi safetyd.supervisor_tx.period_sd_us: n=10 min=4811 median=4845 max=4864
+unexpected safety trips: 0 of 69 captures (fail-safe direction; the injected fault does not explain them)
