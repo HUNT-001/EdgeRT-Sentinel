@@ -1,0 +1,9 @@
+job 64/70 combo:riskd_motiond_delay: TimeoutError: timed out after 120s waiting for end of capture fault_combo_riskd_motiond_delay. Last console text:
+ x86_64
+@@INFO target_clock=2026-12-04T02:37:37Z (guest clock, not verified)
+@@INFO scenario=hold_far.csv rt=1 case=riskd_motiond_delay fault_at_s=8 observe_until_s=14 rearm=1
+@@STACKLOG-BEGIN
+INJECT t_ms=1456077 action=stop target=motiond pid=19935254 rc=0
+INJECT t_ms=1456077 action=kill target=riskd pid=19914775 rc=0
+INJECT t_ms=1456158 action=cont target=motiond pid=19935254 rc=0
+

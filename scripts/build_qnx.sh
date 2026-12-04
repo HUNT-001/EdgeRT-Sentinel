@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Gate 1 probes for QNX 8.0 x86_64. Run inside the Ubuntu VM.
+# Build the QNX 8.0 binaries (x86_64 by default). Run inside the Ubuntu VM.
 set -euo pipefail
 
 QNX_SDP="${QNX_SDP:-$HOME/qnx800}"
@@ -12,6 +12,7 @@ if [[ -z "${QNX_TARGET:-}" ]]; then
 fi
 command -v q++ >/dev/null || { echo "error: q++ not on PATH after sourcing SDP env"; exit 2; }
 
-make -C "$ROOT/qnx/gate1"
-make -C "$ROOT/qnx/runtime"
-file "$ROOT"/qnx/build/qnx-x86_64/* 2>/dev/null || ls -l "$ROOT"/qnx/build/qnx-x86_64/
+ARCH="${ARCH:-x86_64}"   # ARCH=aarch64le cross-builds for a Raspberry Pi into qnx/build/qnx-aarch64le
+make -C "$ROOT/qnx/gate1" ARCH="$ARCH"
+make -C "$ROOT/qnx/runtime" ARCH="$ARCH"
+file "$ROOT"/qnx/build/qnx-"$ARCH"/* 2>/dev/null || ls -l "$ROOT"/qnx/build/qnx-"$ARCH"/

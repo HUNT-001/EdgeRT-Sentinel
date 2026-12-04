@@ -90,6 +90,13 @@ int main() {
     }
     CHECK(good >= 45, "recovered: calls did not resume");
 
+    {   // counters: one request outstanding at most, none left over, every call accounted for
+        sleep_ms(300);
+        const TimedCaller::Counters k = tc->counters();
+        CHECK(k.in_flight == 0 && k.max_in_flight == 1, "never more than one request outstanding");
+        CHECK(k.calls == k.completed + k.busy_rejected, "every call was either handed over and returned, or refused");
+        CHECK(k.busy_rejected > 0 && k.timed_out > 0, "stalled server: callers gave up and later calls were refused");
+    }
     g_done = 1;
     pthread_join(th, nullptr);
     server_close(g_srv);

@@ -25,6 +25,7 @@ SNIP="$IMG/local/snippets/data_files.custom"; mkdir -p "$(dirname "$SNIP")"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_faultcase.sh=$ROOT/scripts/qnx_faultcase.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_resetcase.sh=$ROOT/scripts/qnx_resetcase.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_combo.sh=$ROOT/scripts/qnx_combo.sh"
+  echo "[uid=0 gid=0 perms=755] home/root/qnx_esp32case.sh=$ROOT/scripts/qnx_esp32case.sh"
   for c in "$STAGE"/*.csv; do echo "[uid=0 gid=0 perms=644] home/root/$(basename "$c")=$c"; done
 } > "$SNIP"
 echo "snippet:"; cat "$SNIP"

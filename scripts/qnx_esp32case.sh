@@ -1,0 +1,65 @@
+#!/bin/sh
+# External deadman (ESP32-S3) runs. The board must be attached to the guest as a serial port (qnx_autorun.py --esp32 DEV).
+#   sh ./qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop
+# The stack starts without sensor input; someone presses BOOT on the board (LED blinking blue). The case starts once the
+# board reports "ESP armed". The ESP32's own timestamps (t_us) are the evidence; ESPRX t_ms is the guest time the line was READ.
+# healthy: approach scenario. freeze_actuatord / kill_drive: hold_far.csv, fault at 5 s. guest_stop: prints @@ESP-STOP-NOW and
+# the runner on the host stops the whole virtual machine through the QEMU monitor.
+# Env: ESPDEV (default /dev/ser2)  ARM_WAIT_S (default 90)  BIN  LOGDIR  RT  REARM
+CASE=$1
+case "$CASE" in healthy) CSV=approach_stop.csv;; freeze_actuatord|kill_drive|guest_stop) CSV=hold_far.csv;; *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop"; exit 2;; esac
+BIN=${BIN:-.}; ESPDEV=${ESPDEV:-/dev/ser2}; ARM_WAIT_S=${ARM_WAIT_S:-90}
+[ -x "$BIN/motiond" ] && [ -x "$BIN/faultinj" ] && [ -f "$CSV" ] || { echo "missing binaries or $CSV"; exit 2; }
+[ -e "$ESPDEV" ] || { echo "ESP32-NO-PORT $ESPDEV"; echo "@@EDGERT-CAPTURE-END name=esp32_$CASE"; exit 2; }
+if [ "$(uname -s)" = "QNX" ]; then RT=${RT:-1}; LOGDIR=${LOGDIR:-/dev/shmem/edgert}; else LOGDIR=${LOGDIR:-/tmp/edgert_fault}; fi
+export RT LOGDIR
+mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
+REARM=${REARM:-1}; SD=""
+rm -f "$LOGDIR/state/actuatord.started" "$LOGDIR/state/safetyd.started" "$LOGDIR/state/motiond.started"
+if [ "$REARM" != 0 ]; then mkdir -p "$LOGDIR/state" 2>/dev/null; SD="--state-dir $LOGDIR/state"; fi
+if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
+NAME="esp32_$CASE"; RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
+echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
+echo "@@INFO uname=$(uname -a)"
+echo "@@INFO target_clock=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) (guest clock, not verified)"
+echo "@@INFO scenario=$CSV rt=${RT:-0} case=$CASE espdev=$ESPDEV rearm=$REARM"
+echo "@@STACKLOG-BEGIN"
+"$BIN/telemetryd" $P_TELE > "$LOGDIR/telemetry.jsonl" 2> "$LOGDIR/telemetryd.log" & PT=$!
+sleep 1
+"$BIN/drive_sim" $P_DRIVE --esp32 "$ESPDEV" > "$LOGDIR/drive_sim.log" 2>&1 & PD=$!
+sleep 1
+"$BIN/actuatord" --drive $SD $P_ACT > "$LOGDIR/actuatord.log" 2>&1 & PA=$!
+"$BIN/safetyd" $SD $P_SAFE --grace-ms 4000 > "$LOGDIR/safetyd.log" 2>&1 & PS=$!
+"$BIN/riskd" $P_RISK --persist > "$LOGDIR/riskd.log" 2>&1 & PR=$!
+sleep 1
+"$BIN/motiond" $SD $P_MOT > "$LOGDIR/motiond.log" 2>&1 & PM=$!
+sleep 1
+echo "@@ESP-ARM-NOW case=$CASE (press BOOT while the LED blinks blue)"
+i=0; ARMED=0
+while [ $i -lt "$ARM_WAIT_S" ]; do
+  if grep -q "ESP armed" "$LOGDIR/drive_sim.log"; then ARMED=1; break; fi
+  sleep 1; i=$((i + 1))
+done
+echo "ESP-ARMED-WAIT armed=$ARMED waited_s=$i"
+PX=""
+if [ "$ARMED" = 1 ]; then
+  "$BIN/sensor_replayd" $P_SENS --csv "$CSV" --tail-ms 1500 > "$LOGDIR/sensor.log" 2>&1 & PX=$!
+  case "$CASE" in
+    healthy) wait $PX; "$BIN/faultinj" mark scenario_done;;
+    freeze_actuatord) sleep 5; "$BIN/faultinj" stop $PA actuatord; sleep 3;;
+    kill_drive) sleep 5; "$BIN/faultinj" kill $PD drive_sim; sleep 2
+                echo "--- esp reports after drive_sim was killed" ; "$BIN/drive_sim" --esp32 "$ESPDEV" --listen-ms 1500;;
+    guest_stop) sleep 5; "$BIN/faultinj" mark before_guest_stop; echo "@@ESP-STOP-NOW"; sleep 8; "$BIN/faultinj" mark after_guest_stop;;
+  esac
+fi
+kill $PM $PS 2>/dev/null; sleep 1
+kill $PD $PA 2>/dev/null; sleep 1
+for p in $PX $PM $PR $PS $PA $PD $PT; do kill -9 $p 2>/dev/null; done
+sleep 1
+for f in actuatord drive_sim safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log" 2>/dev/null; done
+echo "--- telemetry ($(wc -l < "$LOGDIR/telemetry.jsonl") events)"; cat "$LOGDIR/telemetryd.log"
+echo "@@STACKLOG-END rc=0"
+echo "@@TELEMETRY-BEGIN"
+cat "$LOGDIR/telemetry.jsonl"
+echo "@@TELEMETRY-END lines=$(wc -l < "$LOGDIR/telemetry.jsonl") bytes=$(wc -c < "$LOGDIR/telemetry.jsonl")"
+echo "@@EDGERT-CAPTURE-END name=$NAME"

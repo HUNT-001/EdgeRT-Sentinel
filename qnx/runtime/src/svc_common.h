@@ -2,6 +2,12 @@
 #pragma once
 
 #include <errno.h>
+#ifdef __QNX__
+#include <devctl.h>
+#include <fcntl.h>
+#include <sys/procfs.h>
+#include <unistd.h>
+#endif
 #include <pthread.h>
 #include <signal.h>
 #include <stdint.h>
@@ -43,6 +49,27 @@ inline Client* connect_retry(const char* name, int total_ms) {
 }
 
 
+// Number of threads in this process, or -1 if it cannot be read.
+inline int thread_count() {
+#ifdef __QNX__
+    const int fd = open("/proc/self/as", O_RDONLY);
+    if (fd < 0) return -1;
+    debug_process_t info;
+    memset(&info, 0, sizeof info);
+    const int rc = devctl(fd, DCMD_PROC_INFO, &info, sizeof info, nullptr);
+    close(fd);
+    return rc == EOK ? static_cast<int>(info.num_threads) : -1;
+#else
+    FILE* f = fopen("/proc/self/status", "r");
+    if (!f) return -1;
+    char line[128];
+    int n = -1;
+    while (fgets(line, sizeof line, f)) if (sscanf(line, "Threads: %d", &n) == 1) break;
+    fclose(f);
+    return n;
+#endif
+}
+
 // Deadline-bounded request/reply that survives a SIGSTOP'd server. On QNX a client blocked in REPLY state
 // stays blocked until the server replies (name_attach() channels are created with _NTO_CHF_UNBLOCK, so a
 // TimerTimeout only sends the server an unblock pulse), and a frozen server never replies. TimedCaller
@@ -74,7 +101,9 @@ public:
         if (!started_) return client_call(c_, req, req_len, rep, rep_cap, timeout_ms);
         if (req_len > sizeof req_ || rep_cap > sizeof rep_) { errno = EMSGSIZE; return -1; }
         pthread_mutex_lock(&mu_);
+        ++calls_;
         if (busy_) { pthread_mutex_unlock(&mu_); ++stuck_; errno = ETIMEDOUT; return -1; }  // worker still in an old call
+        if (++in_flight_ > max_in_flight_) max_in_flight_ = in_flight_;   // handed to the worker, not yet returned
         memcpy(req_, req, req_len);
         req_len_ = req_len;
         rep_cap_ = rep_cap;
@@ -107,6 +136,23 @@ public:
         return n;
     }
     uint64_t missed_deadlines() const { return timed_out_ + stuck_; }
+    // Counters: calls made, requests that came back from the kernel (completed), callers that gave up at the deadline,
+    // calls refused because a request was still outstanding, and requests outstanding now / at most.
+    struct Counters { uint64_t calls, completed, timed_out, busy_rejected; unsigned in_flight, max_in_flight; };
+    Counters counters() {
+        if (!started_) return Counters{0, 0, 0, 0, 0, 0};
+        pthread_mutex_lock(&mu_);
+        const Counters c{calls_, completed_, timed_out_, stuck_, in_flight_, max_in_flight_};
+        pthread_mutex_unlock(&mu_);
+        return c;
+    }
+    void print_counters(const char* proc, const char* peer) {
+        const Counters c = counters();
+        printf("TIMEDCALL proc=%s peer=%s calls=%llu completed=%llu timed_out=%llu busy_rejected=%llu in_flight=%u max_in_flight=%u\n", proc, peer,
+               (unsigned long long)c.calls, (unsigned long long)c.completed, (unsigned long long)c.timed_out,
+               (unsigned long long)c.busy_rejected, c.in_flight, c.max_in_flight);
+        fflush(stdout);
+    }
 
 private:
     static void* run(void* p) {
@@ -129,6 +175,8 @@ private:
             t->rerr_ = err;
             t->done_ = true;
             t->busy_ = false;  // a caller that already gave up simply finds the worker idle again
+            --t->in_flight_;
+            ++t->completed_;
             pthread_cond_signal(&t->done_cv_);
         }
         return nullptr;
@@ -142,7 +190,8 @@ private:
     uint8_t req_[128], rep_[128];
     size_t req_len_ = 0, rep_cap_ = 0;
     int timeout_ms_ = 0, rn_ = -1, rerr_ = 0;
-    uint64_t timed_out_ = 0, stuck_ = 0;
+    uint64_t timed_out_ = 0, stuck_ = 0, calls_ = 0, completed_ = 0;
+    unsigned in_flight_ = 0, max_in_flight_ = 0;
 };
 
 constexpr const char* NAME_RISKD = "edgert_riskd";

@@ -3481,6 +3481,225 @@
       "SCHED_FIFO (RT=1)",
       "10-minute soak, final configuration, 2026-12-04"
      ]
+    },
+    {
+     "label": "Final build, stress (burn, flood): complete captures / jobs lost",
+     "value": "78 / 2",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-123147_summary.txt",
+     "match": "78 complete captures, 2 jobs lost",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, stress (burn, flood): safety trips the injected fault does not explain",
+     "value": "0",
+     "unit": "of 78",
+     "source": "docs/results/repeats/faults_20261204-123147_summary.txt",
+     "match": "unexpected safety trips: 0 of 78 captures",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, concurrent + burnhi: complete captures / jobs lost",
+     "value": "69 / 1",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-131331_summary.txt",
+     "match": "69 complete captures, 1 jobs lost",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, concurrent + burnhi: safety trips the injected fault does not explain",
+     "value": "0",
+     "unit": "of 69",
+     "source": "docs/results/repeats/faults_20261204-131331_summary.txt",
+     "match": "unexpected safety trips: 0 of 69 captures",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, recovery, re-arm, reset refusal: complete captures / jobs lost",
+     "value": "60 / 0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-140610_summary.txt",
+     "match": "60 complete captures, 0 jobs lost",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, recovery, re-arm, reset refusal: safety trips the injected fault does not explain",
+     "value": "0",
+     "unit": "of 60",
+     "source": "docs/results/repeats/faults_20261204-140610_summary.txt",
+     "match": "unexpected safety trips: 0 of 60 captures",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, restart pair with REARM_PENDING: drives before an operator reset (0/1 per run, 10 runs, median)",
+     "value": "0",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-140610_summary.txt",
+     "match": "moved_before_reset n=10 min=0 median=0 max=0",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Final build, restart pair without REARM_PENDING: drives before an operator reset (0/1 per run, 10 runs, median)",
+     "value": "1",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261204-142742_summary.txt",
+     "match": "moved_before_reset n=10 min=1 median=1 max=1",
+     "run": "qnx_autorun.py --kvm reruns on the final build. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX kernel shutdowns right after a SIGSTOP, all at the same kernel instruction (all runs to 2026-12-04)",
+     "value": "4",
+     "unit": "events",
+     "source": "docs/results/repeats/kernel_shutdowns_to_20261204.txt",
+     "match": [
+      "instruction[ffff80000006c37e] (nto_process@1132):"
+     ],
+     "run": "console logs of TCG and KVM runs",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "final-build reruns, REARM on, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Frozen riskd under load: motiond threads at start / at exit while still frozen",
+     "value": "6 / 6",
+     "unit": "threads",
+     "source": "docs/results/repeats/faults_20261204-143831_timedcall.txt",
+     "match": "captures=30 threads_start=[6] threads_exit=[6]",
+     "run": "qnx_autorun.py --kvm, 30 jobs. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "freeze riskd under burn, flood, burnhi x10, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Frozen riskd under load: most requests ever outstanding from motiond to riskd",
+     "value": "1",
+     "unit": "request",
+     "source": "docs/results/repeats/faults_20261204-143831_timedcall.txt",
+     "match": [
+      "riskd max_in_flight: min=1 max=1",
+      "riskd busy_rejected: min=299 max=300",
+      "riskd timed_out: min=1 max=1"
+     ],
+     "run": "qnx_autorun.py --kvm, 30 jobs. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "freeze riskd under burn, flood, burnhi x10, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Frozen riskd under load: complete captures / jobs lost",
+     "value": "29 / 1",
+     "unit": "of 30",
+     "source": "docs/results/repeats/faults_20261204-143831_summary.txt",
+     "match": "29 complete captures, 1 jobs lost",
+     "run": "qnx_autorun.py --kvm, 30 jobs. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "freeze riskd under burn, flood, burnhi x10, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Current build, fault set x3: complete captures / jobs lost",
+     "value": "41 / 1",
+     "unit": "of 42",
+     "source": "docs/results/repeats/faults_20261204-192511_summary.txt",
+     "match": "41 complete captures, 1 jobs lost",
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Current build, fault set x3: unexplained safety trips",
+     "value": "0",
+     "unit": "of 41",
+     "source": "docs/results/repeats/faults_20261204-192511_summary.txt",
+     "match": "unexpected safety trips: 0 of 41 captures",
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX kernel shutdown, fifth occurrence, same instruction, after SIGSTOP of motiond",
+     "value": "1",
+     "unit": "event",
+     "source": "docs/results/repeats/kernel_shutdown_20261204-192511.txt",
+     "match": [
+      "instruction[ffff80000006c37e] (nto_process@1132):",
+      "action=stop target=motiond"
+     ],
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
@@ -3636,17 +3855,17 @@
      "label": "Control checks",
      "value": "294",
      "unit": "checks passed",
-     "source": "docs/results/host/run_tests_loopstats_pct.txt",
+     "source": "docs/results/host/run_tests_20261204_deadman.txt",
      "match": "CONTROL TEST: PASS (294 checks)",
      "run": "run_tests.sh",
      "date": "2026-12-04"
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "76",
+     "value": "77",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_loopstats_pct.txt",
-     "match": "76 passed in",
+     "source": "docs/results/host/run_tests_20261204_deadman.txt",
+     "match": "77 passed in",
      "run": "run_tests.sh (pytest)",
      "date": "2026-12-04",
      "detail": "The earlier 19 are the golden-model property tests."

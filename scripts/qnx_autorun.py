@@ -12,7 +12,7 @@ Jobs: faults (10 process faults + 3 sensor-fault scenarios, about 6 min; updates
 Console log: ~/qnx_autorun_<time>.log. Results are imported into docs/results/{recordings,runtime}.
 Soak mode writes no telemetry dump (too large for the console); after it the telemetry file on the target is
 summarised (deadline misses, gaps, trips) into docs/results/runtime/qnx_soak_diag_<time>.txt."""
-import argparse, getpass, os, pty, re, select, subprocess, sys, time
+import argparse, atexit, shlex, tempfile, getpass, os, pty, re, select, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,6 +39,9 @@ REARM_JOBS = ["combo:rearm_double_restart", "combo:recover_motiond_freeze"]  # i
 DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.jsonl",
         "grep deadline_miss telemetry.jsonl | head -40", "grep '\"ev\":\"gap\"' telemetry.jsonl | head -20",
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
+
+
+TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh")
 
 
 class Console:
@@ -90,6 +93,19 @@ class Console:
         os.write(self.master, s if isinstance(s, bytes) else s.encode())
 
 
+def deploy(host, rdir, arch):
+    """Copy binaries, target scripts and expanded scenario CSVs to the target (scp, key login)."""
+    bins = ROOT / "qnx" / "build" / f"qnx-{arch}"
+    if not (bins / "motiond").exists(): sys.exit(f"--deploy: {bins}/motiond is missing; run ARCH={arch} bash scripts/build_qnx.sh")
+    with tempfile.TemporaryDirectory() as td:
+        for y in sorted((ROOT / "scenarios").glob("*.yaml")):
+            subprocess.run([sys.executable, "-m", "edgert.cli", "scenario", "expand", str(y), "--format", "csv", "--out", f"{td}/{y.stem}.csv"], check=True, stdout=subprocess.DEVNULL)
+        files = [p for p in bins.iterdir() if p.is_file()] + list(Path(td).glob("*.csv")) + [ROOT / "scripts" / n for n in TARGET_SCRIPTS]
+        subprocess.run(["ssh", "-o", "BatchMode=yes", host, f"mkdir -p {shlex.quote(rdir)}"], check=True)
+        subprocess.run(["scp", "-o", "BatchMode=yes", "-q", *map(str, files), f"{host}:{rdir}/"], check=True)
+    print(f"deployed {len(files)} files to {host}:{rdir}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("jobs", nargs="+"); ap.add_argument("--build", action="store_true", help="build_qnx.sh + bake_runtime.sh first")
@@ -98,7 +114,19 @@ def main():
     ap.add_argument("--kvm", action="store_true", help="require KVM: abort unless /dev/kvm is writable (mkqnximage then passes --enable-kvm itself); the QEMU command line is recorded for soak runs")
     ap.add_argument("--no-rearm", action="store_true", help="all jobs: REARM=0, no --state-dir (REARM_PENDING is on by default in the target scripts, item 9)")
     ap.add_argument("--repeat", type=int, default=1, help="run the whole job list N times in ONE boot (N>1: results go to docs/results/repeats/ as a CSV + summary, not as per-run files)")
+    ap.add_argument("--ssh", metavar="USER@HOST", help="drive a running QNX target over SSH instead of booting QEMU (key login; docs/rpi_bringup.md)")
+    ap.add_argument("--ssh-dir", default="/data/home/root/edgert", help="directory on the SSH target holding the binaries, scripts and CSVs")
+    ap.add_argument("--ssh-arch", default="aarch64le", help="which qnx/build/qnx-ARCH to copy with --deploy")
+    ap.add_argument("--deploy", action="store_true", help="--ssh: copy binaries, scripts and scenario CSVs to --ssh-dir first")
+    ap.add_argument("--target-label", default="ssh", help="--ssh: name recorded in the results instead of kvm/tcg (letters and digits)")
+    ap.add_argument("--ssh-cmd", help="--ssh: command that opens the target shell (testing the driver with a local shell)")
+    ap.add_argument("--esp32", metavar="DEV", help="host serial device of the ESP32 deadman board, given to the guest as its second serial port (/dev/ser2); for esp32:<case> jobs")
     a = ap.parse_args()
+    if a.ssh_cmd and not a.ssh: a.ssh = "local-test"
+    if a.ssh:
+        if a.kvm or a.build: sys.exit("--ssh drives an existing target: --kvm and --build do not apply (cross-build with ARCH=aarch64le scripts/build_qnx.sh)")
+        if not re.fullmatch(r"[A-Za-z0-9]+", a.target_label) or a.target_label in ("kvm", "tcg"): sys.exit("--target-label: letters and digits, not kvm/tcg")
+        if a.repeat <= 1: a.no_import = True   # single runs are never imported over the QEMU recordings; only the console log is kept
     jobs = []
     names = []
     for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
@@ -108,12 +136,16 @@ def main():
             _, act, svc = j.split(":"); jobs.append((j, f"fault_{act}_{svc}", f"sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j.startswith("combo:"):
             c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
+        elif j.startswith("esp32:"):
+            c = j[6:]
+            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop>")
+            jobs.append((j, f"esp32_{c}", f"sh ./qnx_esp32case.sh {c}", 200))
         elif j.startswith("stress:"):
             _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
         elif j.startswith("csv:"):
             f = j[4:]; n = Path(f).stem; jobs.append((j, n, f"sh ./qnx_capture.sh {n} {f}", 180))
-        else: sys.exit(f"unknown job {j!r}; use faults, stress, stresshi, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
+        else: sys.exit(f"unknown job {j!r}; use esp32:<case>, faults, stress, stresshi, concurrent, recovery, rearm, approach, crash, wedge, soak, soakdisk or csv:<file>")
     if a.no_rearm:   # one switch for every target script (they default to REARM=1)
         jobs = [(k, n, f"export REARM=0; {c}; unset REARM", t) for k, n, c, t in jobs]
     jobs = jobs * max(1, a.repeat)
@@ -130,17 +162,20 @@ def main():
     if a.kvm and not os.access("/dev/kvm", os.W_OK):
         sys.exit("--kvm: /dev/kvm is not writable for this user (ls -l /dev/kvm; id). Without it mkqnximage falls back to TCG emulation. "
                  "Add the user to the kvm group (sudo adduser $USER kvm, then restart the WSL session) or grant access, then retry. Nothing was booted.")
-    if not a.qemu_cmd:
+    if not a.qemu_cmd and not a.ssh:
         run = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
         if run:
             sys.exit("QEMU is already running:\n" + run + "\nquit it first (pkill -f qemu-system)")
     stamp = time.strftime("%Y%m%d-%H%M%S"); logf = Path.home() / f"qnx_autorun_{stamp}.log"
-    cmd = a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
+    if a.deploy:
+        if not a.ssh or a.ssh_cmd: sys.exit("--deploy needs --ssh")
+        deploy(a.ssh, a.ssh_dir, a.ssh_arch)
+    cmd = (a.ssh_cmd or f"exec ssh -tt -o BatchMode=yes -o ServerAliveInterval=5 {shlex.quote(a.ssh)}") if a.ssh else a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
     diag = []; logs = [logf]; failures = []; MAX_RESTARTS = 6
 
     def stop(con):
         try:
-            con.send(b"\x01x"); con.proc.wait(timeout=15)
+            con.send("exit\r" if a.ssh else b"\x01x"); con.proc.wait(timeout=15)
         except Exception:
             try: con.proc.kill()
             except Exception: pass
@@ -151,24 +186,52 @@ def main():
         if k: logs.append(lf)
         con = Console(cmd, lf)
         try:
-            print("booting QNX ..." if k == 0 else f"booting QNX again (restart {k}) ...", flush=True)
-            con.expect(r"Startup complete", 180, "'Startup complete' (is the image built? run with --build)")
-            time.sleep(1); con.send("\r"); con.sync(30, "the QNX shell")
-            con.send("cd /data/home/root\r"); con.sync(20, "prompt after cd")
+            if a.ssh:
+                print(f"connecting to {a.ssh} ..." if k == 0 else f"connecting again (retry {k}) ...", flush=True)
+                time.sleep(1); con.send("\r"); con.sync(30, "the target shell")
+                con.send(f"cd {shlex.quote(a.ssh_dir)}\r"); con.sync(20, "prompt after cd")
+                if not a.ssh_cmd:   # a retry must not meet processes left over from the failed job
+                    con.send("slay -f -s SIGKILL motiond safetyd actuatord riskd telemetryd drive_sim sensor_replayd loadgen 2>/dev/null\r"); con.sync(20, "slay")
+            else:
+                print("booting QNX ..." if k == 0 else f"booting QNX again (restart {k}) ...", flush=True)
+                con.expect(r"Startup complete", 180, "'Startup complete' (is the image built? run with --build)")
+                time.sleep(1); con.send("\r"); con.sync(30, "the QNX shell")
+                con.send("cd /data/home/root\r"); con.sync(20, "prompt after cd")
             con.send("ls\r"); out = con.sync(20, "ls output")
             for need in ("qnx_capture.sh", "stack_run.sh"):
-                if need not in out: raise RuntimeError(f"{need} is not in the image. Re-run with --build (the image is stale).")
+                if need not in out: raise RuntimeError(f"{need} is not on the target. Re-run with " + ("--deploy." if a.ssh else "--build (the image is stale)."))
         except BaseException:
             stop(con); raise
         return con
 
+    if any(j[0].startswith("esp32:") for j in jobs):
+        if not a.esp32: sys.exit("esp32 jobs need --esp32 DEV")
+        if a.ssh: sys.exit("--esp32 passes a host device into QEMU; on an SSH target give the case script ESPDEV instead")
+        if not all(j[0].startswith("esp32:") for j in jobs): sys.exit("run esp32 jobs on their own")
+    if a.esp32:
+        if not os.access(a.esp32, os.R_OK | os.W_OK): sys.exit(f"--esp32: {a.esp32} is not readable and writable (attached with usbipd? user in the dialout group?)")
+        qopt = Path(vm) / "local" / "qemu-options"
+        if qopt.exists(): sys.exit(f"{qopt} already exists; not overwriting it")
+        qopt.write_text(f"-serial {a.esp32}\n"); atexit.register(qopt.unlink)
+    def qemu_line():
+        return subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
+
     con = boot(0); restarts = 0; idx = 0
+    qline = "" if a.ssh else qemu_line()   # read while the guest is certainly up: a lost last job leaves no QEMU to ask
     try:
         while idx < len(jobs):
             key, name, cmdline, tmo = jobs[idx]
             t0 = time.time(); print(f"[{key}] running ... ({idx + 1}/{len(jobs)})", flush=True)
             try:
                 con.send(cmdline + "\r")
+                if key.startswith("esp32:"):
+                    print(f"[{key}] >>> PRESS BOOT on the board when its LED blinks blue (run {idx + 1}/{len(jobs)}) <<<", flush=True)
+                if key == "esp32:guest_stop":
+                    got = con.expect(r"@@ESP-STOP-NOW[\r\n]|ESP-ARMED-WAIT armed=0|ESP32-NO-PORT", tmo, "the stop marker")
+                    if "@@ESP-STOP-NOW" in got:   # freeze the whole guest from outside, through the QEMU monitor
+                        time.sleep(0.5)
+                        for text, pause in (("\x01c", 0.3), ("stop\r", 0.2), ("info status\r", 3.0), ("cont\r", 0.3), ("\x01c", 0.3)):
+                            con.send(text); time.sleep(pause)
                 con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
                 con.sync(30, "prompt after the capture")
             except (TimeoutError, OSError) as e:
@@ -186,14 +249,17 @@ def main():
                 for c in DIAG:
                     c = c.replace("$LD", ld)
                     con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
-        qline = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
-        accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
-        print("QEMU acceleration:", accel, flush=True)
-        os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
-        if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
-        if a.kvm or any(j[0].startswith("soak") for j in jobs):
-            (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
-        print("shutting QEMU down ...", flush=True)
+        if a.ssh:
+            os.environ["EDGERT_ACCEL"] = a.target_label
+            print("target over SSH, label:", a.target_label, flush=True)
+        else:
+            accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
+            print("QEMU acceleration:", accel, flush=True)
+            os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
+            if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
+            if (a.kvm or a.esp32 or any(j[0].startswith("soak") for j in jobs)) and not (a.esp32 or "").startswith("/dev/pts/"):   # a pty = rehearsal: nothing under docs/
+                (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
+        print("closing the SSH session ..." if a.ssh else "shutting QEMU down ...", flush=True)
     finally:
         stop(con)
     if failures:
@@ -203,6 +269,8 @@ def main():
         p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
     print("console log:", logf)
+    if jobs[0][0].startswith("esp32:"):
+        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_esp32_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
     if not a.no_import and a.repeat > 1:
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
     if not a.no_import:

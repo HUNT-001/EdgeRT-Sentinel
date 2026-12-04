@@ -381,3 +381,45 @@ def test_stack_run_enables_rearm_by_default(tmp_path, rearm):
     assert "REARM_PENDING" not in r.stdout                    # a first start, not a restart
     markers = [(state / f"{n}.started").exists() for n in ("actuatord", "safetyd", "motiond")]
     assert markers == ([True] * 3 if rearm is None else [False] * 3), markers
+
+
+# ---- external deadman link: drive_sim's keepalives (the board itself is not in this test; a pseudo-terminal stands in) ----
+def test_drive_sim_sends_keepalives_only_while_its_deadman_is_healthy(tmp_path):
+    import pty
+    logs = tmp_path / "logs"; logs.mkdir()
+    master, slave = pty.openpty()
+    os.set_blocking(master, False)
+    got = bytearray()
+
+    def drain(seconds):
+        end = time.time() + seconds
+        while time.time() < end:
+            try:
+                got.extend(os.read(master, 4096))
+            except BlockingIOError:
+                time.sleep(0.005)
+        return len(got) // 14
+
+    procs = []
+    try:
+        procs.append(_spawn(logs, "drive_sim", "--esp32", os.ttyname(slave))); time.sleep(0.3)
+        assert drain(0.3) == 0                                   # never refreshed: no keepalive at all
+        act = _spawn(logs, "actuatord", "--drive"); procs.append(act)
+        time.sleep(0.5); drain(0.1)
+        before = drain(1.0)
+        got.clear()
+        n = drain(1.0)
+        assert 25 <= n <= 55, (before, n)                        # about one per 20 ms
+        frames = [bytes(got[i:i + 14]) for i in range(0, len(got) - 13, 14)]
+        assert all(f[0] == 0xA5 and f[1] == 0x5A and f[2] == 1 and f[3] == 1 for f in frames)
+        seqs = [int.from_bytes(f[4:8], "little") for f in frames]
+        assert all(b == a + 1 for a, b in zip(seqs, seqs[1:]))
+        os.write(master, b"ESP status t_us=1 state=LATCHED\n")
+        act.kill(); act.wait()
+        drain(0.4); got.clear()
+        assert drain(0.5) == 0                                   # actuatord gone: drive_sim's own deadman lapsed, keepalives stop
+        assert re.search(r"ESPRX t_ms=\d+ ESP status t_us=1 state=LATCHED", (logs / "drive_sim.log").read_text())
+    finally:
+        for p in procs:
+            p.kill(); p.wait()
+        os.close(master); os.close(slave)
