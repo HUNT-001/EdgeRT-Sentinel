@@ -2,7 +2,8 @@
 // Rules:
 //   - starts LATCHED (enable off);
 //   - ARMED -> LATCHED when no valid keepalive has arrived for more than timeout_us (a late frame does not rescue it);
-//   - a valid keepalive is a well-formed frame (magic, version, CRC) whose sequence is higher than the last one accepted;
+//   - a valid keepalive is a well-formed frame (magic, version, CRC); while ARMED its sequence must also be higher than the last one accepted
+//     (while LATCHED any sequence is taken, so that a restarted sender can begin again at 1);
 //   - LATCHED -> ARMED only after a button press followed by arm_frames consecutive keepalives (sequence +1 each, spaced
 //     at most timeout_us apart), all within button_window_us of the press. Nothing else re-arms it.
 #pragma once

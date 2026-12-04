@@ -1,13 +1,13 @@
 # ESP32-S3 external deadman
 
-An independent board that holds an enable output high only while the QNX side keeps proving it is alive. **Status: firmware compiles; it has not run on a board.** No result about the hardware
-exists yet.
+An independent board that holds an enable output high only while the QNX side keeps proving it is alive. **Status (2026-12-05): flashed to an ESP32-S3 N16R8; it boots latched, receives keepalives through QEMU serial passthrough and rejects corrupted frames. No arm or trip has been
+observed on the board yet, so no result about its timing exists.**
 
 ## Behaviour (logic in `include/deadman_core.h`, host-tested: `tests/unit/test_esp32_deadman.cpp`)
 
 - Starts LATCHED, enable (GPIO4) low.
 - ARMED to LATCHED when no valid keepalive arrived for more than 100 ms. A late keepalive does not rescue it.
-- Valid keepalive: 14 bytes with magic, version, CRC-16 and a sequence number higher than the last accepted one (`qnx/common/include/edgert_ka.h`).
+- Valid keepalive: 14 bytes with magic, version, CRC-16 and a sequence number (`qnx/common/include/edgert_ka.h`). While ARMED a sequence not higher than the last accepted one is ignored; while LATCHED any is taken, so a restarted sender can begin again.
 - Re-arm: press **BOOT**, then 10 consecutive keepalives within 5 s. Nothing else re-arms it.
 - Reports over the same serial line with `esp_timer` timestamps: boot, button, armed, gap (> 40 ms while armed), trip, and a status line every 500 ms carrying the last trip.
 - `drive_sim --esp32 DEV` sends one keepalive per 20 ms **only while its own deadman is healthy**. So a frozen actuatord is seen in two steps: drive_sim's 100 ms, then the board's 100 ms.
