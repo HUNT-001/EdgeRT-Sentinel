@@ -141,7 +141,9 @@ def main():
             if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop>")
             jobs.append((j, f"esp32_{c}", f"sh ./qnx_esp32case.sh {c}", 200))
         elif j.startswith("repro:"):
-            _, variant, cycle, n = j.split(":"); jobs.append((j, f"repro_{variant}_{cycle}", f"sh ./qnx_repro.sh {variant} {cycle} {int(n)}", 90 + int(n) // 25))
+            _, variant, cycle, n, *how = j.split(":")
+            if how not in ([], ["spawn"]): sys.exit("repro:<variant>:<cont|kill>:<n>[:spawn]")
+            jobs.append((j, "_".join(["repro", variant, cycle, *how]), " ".join(["sh ./qnx_repro.sh", variant, cycle, str(int(n)), *how]), 90 + int(n) // 25))
         elif j.startswith("stress:"):
             _, act, svc, var = j.split(":"); jobs.append((j, f"fault_{act}_{svc}_{var}", f"STRESS={var} sh ./qnx_faultcase.sh {act} {svc}", 120))
         elif j in JOBS: jobs.append((j,) + JOBS[j])
