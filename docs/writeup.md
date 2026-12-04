@@ -52,7 +52,8 @@ At least 30 runs per case; 430 captures in total, including four sensor-fault sc
 | telemetryd | nothing needed | none | none |
 
 An operator reset after `safetyd` is killed is refused (single run). These distributions were measured before
-REARM_PENDING and batched telemetry were added and were not repeated at 30 runs afterwards.
+REARM_PENDING and batched telemetry were added and were not repeated at 30 runs afterwards. Smaller reruns on the final
+configuration under KVM are in [ipc_optimisation.md](ipc_optimisation.md).
 
 ## A restart must not clear a stop (REARM_PENDING)
 
@@ -94,7 +95,7 @@ execution time improve, deadline misses stay 0 and fault results match. Baseline
 | `mlockall` (compared with 74 / 3316) | 74 / 2948 | not run | reverted |
 
 The two larger gains were given up because faults were detected later. Details are in
-[safety_policy.md](safety_policy.md); a separate `docs/ipc_optimisation.md` is planned and not yet written.
+[ipc_optimisation.md](ipc_optimisation.md).
 
 ## Risk engine and FPGA
 
@@ -110,13 +111,15 @@ estimates; nothing has run on a board.
 - **8 unexplained safety trips in about 580 captures** (4 of 430, 2 of 80, 2 of 70, all TCG, all in the fail-safe
   direction). A stall of the whole guest is suspected, not proven. The later KVM stress and concurrent sets had 0 in 108.
   That difference is too small to show that KVM removes them.
-- **Kernel and guest losses.** TCG: 2 of 432 jobs gave no capture (one guest kernel shutdown, one hang). KVM under load:
-  2 of 110 (one kernel shutdown in `nto_process`, one silent guest), both right after SIGSTOP of `riskd`. One further
-  job went silent during a candidate IPC change. Causes unknown. Nothing inside the guest can act once the kernel is gone.
+- **QNX kernel shutdown on SIGSTOP (open, serious).** Five kernel shutdowns so far (1 TCG, 4 KVM), all at the same
+  instruction in `nto_process`, each right after the injector sent SIGSTOP, which is how the freeze faults are made. No
+  cause found and no minimal reproduction. Silent guest hangs have also cost jobs, mostly around SIGSTOP. Nothing inside
+  the guest can act once the kernel is gone.
 - **No reconnect after a lone restart.** Clients connect once at start; a restarted `riskd`, `actuatord` or `safetyd`
   is never used again until the stack is restarted.
 - A frozen or dead `actuatord` cannot apply a stop. Real hardware needs a deadman at the drive; `drive_sim` only models
-  it, and would not catch a loop that keeps pulsing while wedged. An external ESP32 deadman is pending, no results yet.
+  it, and would not catch a loop that keeps pulsing while wedged. An external ESP32-S3 deadman is written and host-tested
+  but **has not run on a board**.
 - `safetyd` is one process and actuatord does not authenticate who releases its latch.
 - Thresholds are engineering choices, not derived from a standard or validated on a plant.
 - Load was tested with CPU burners and a telemetry flood, not with an overload of both CPUs above the stack priorities.
@@ -124,8 +127,10 @@ estimates; nothing has run on a board.
 
 ## Future work
 
-- **Raspberry Pi run:** the same fault set on QNX on real hardware, with a hardware deadman at the output, to replace
-  emulated timing with measured timing.
+- **Raspberry Pi 4 run (pending):** the same fault set on QNX on real hardware, to replace emulated timing with measured
+  timing. The binaries cross-compile for AArch64; nothing has run on a Pi ([rpi_bringup.md](rpi_bringup.md)).
+- **ESP32-S3 external deadman (pending):** flash the board and run the four cases
+  ([firmware and run notes](../hw/esp32_deadman/README.md)).
 - **Runtime assurance under ROS 2 or AI planners:** keep this stack as the independent layer that bounds and stops the
   speed command, with the planner as an untrusted source above it. Nothing of this is built or tested.
 - Reconnect logic, so a lone restarted service can rejoin without a stack restart.
@@ -138,4 +143,4 @@ A workbench screenshot (host processes with a simulated plant, not QNX):
 ![interactive](results/workbench/interactive_dark.png)
 
 - Demo video: not recorded yet.
-- Team and roles: maintained by HUNT-001 (sole commit author).
+- Team: solo entry by [your name] (HUNT-001).
