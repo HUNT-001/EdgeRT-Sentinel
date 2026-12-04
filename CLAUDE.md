@@ -24,6 +24,6 @@ Tier B (2026-12-03): stress variants, concurrent faults, recovery timing, REARM_
 
 KVM (2026-12-04, `--kvm` works; still a VM): soaks, stress, concurrent and burnhi runs are in docs/safety_policy.md. Two jobs were lost right after SIGSTOP of riskd under load (one guest hang, one QNX kernel shutdown, cause unknown). IPC tier: only batched telemetry kept; the one-way actuator path and the direct riskd call were faster but detected faults 10-20 ms later and were reverted (git history has both).
 
-QNX kernel shutdown (open): SIGSTOP injections have killed the guest kernel 4 times at one instruction address (docs/safety_policy.md); `freeze` runs can lose the guest. External deadman: hw/esp32_deadman/README.md (not yet run on hardware). Pi: docs/rpi_bringup.md (cross-build only).
+QNX kernel shutdown (open): SIGSTOP injections have killed the guest kernel 5 times at one instruction address (docs/safety_policy.md); `freeze` runs can lose the guest. External deadman: hw/esp32_deadman/README.md (not yet run on hardware). Pi: docs/rpi_bringup.md (cross-build only).
 
 Open work: see TASKS.md (runtime limitations to fix and verify on QNX).

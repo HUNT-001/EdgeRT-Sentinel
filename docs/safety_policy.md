@@ -348,7 +348,7 @@ Restart pair: drives again with no operator reset in 10/10 runs without REARM_PE
 10/10 (`opctl` exit 3), no non-zero actuator speed later than 200 ms after the kill.
 
 ### QNX kernel shutdown on SIGSTOP (open, serious)
-Four kernel shutdowns so far (1 TCG, 3 KVM), **all at the same instruction, `0xffff80000006c37e` in `nto_process`, each within the lines after the injector sent SIGSTOP** (to motiond, riskd,
+Five kernel shutdowns so far (1 TCG, 4 KVM; the fifth, `kernel_shutdown_20261204-192511.txt`, in a 14-case fault run after SIGSTOP of motiond), **all at the same instruction, `0xffff80000006c37e` in `nto_process`, each within the lines after the injector sent SIGSTOP** (to motiond, riskd,
 safetyd twice): `docs/results/repeats/kernel_shutdowns_to_20261204.txt`. Console logs show about 620 SIGSTOP and 610 SIGKILL injections; no shutdown followed a SIGKILL. Silent guest hangs have
 also occurred, mostly around SIGSTOP (once in a job before any injection). The same address under both TCG and KVM points at the QNX kernel or this system's use of it rather than at the
 hypervisor, but the cause has not been investigated and no minimal reproduction exists. Our "freeze" faults are made with SIGSTOP, so a freeze run can kill the guest. Nothing in this stack

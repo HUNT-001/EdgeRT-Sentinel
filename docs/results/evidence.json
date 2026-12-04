@@ -3655,6 +3655,51 @@
       "SCHED_FIFO (RT=1)",
       "freeze riskd under burn, flood, burnhi x10, 2026-12-04"
      ]
+    },
+    {
+     "label": "Current build, fault set x3: complete captures / jobs lost",
+     "value": "41 / 1",
+     "unit": "of 42",
+     "source": "docs/results/repeats/faults_20261204-192511_summary.txt",
+     "match": "41 complete captures, 1 jobs lost",
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
+    },
+    {
+     "label": "Current build, fault set x3: unexplained safety trips",
+     "value": "0",
+     "unit": "of 41",
+     "source": "docs/results/repeats/faults_20261204-192511_summary.txt",
+     "match": "unexpected safety trips: 0 of 41 captures",
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
+    },
+    {
+     "label": "QNX kernel shutdown, fifth occurrence, same instruction, after SIGSTOP of motiond",
+     "value": "1",
+     "unit": "event",
+     "source": "docs/results/repeats/kernel_shutdown_20261204-192511.txt",
+     "match": [
+      "instruction[ffff80000006c37e] (nto_process@1132):",
+      "action=stop target=motiond"
+     ],
+     "run": "qnx_autorun.py --build --kvm faults --repeat 3. Virtual machine, not real hardware.",
+     "date": "2026-12-04",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM acceleration)",
+      "SCHED_FIFO (RT=1)",
+      "14-case fault set x3 on the current build, 2026-12-04"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
