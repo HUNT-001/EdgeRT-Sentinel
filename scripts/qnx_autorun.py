@@ -213,7 +213,11 @@ def main():
         qopt = Path(vm) / "local" / "qemu-options"
         if qopt.exists(): sys.exit(f"{qopt} already exists; not overwriting it")
         qopt.write_text(f"-serial {a.esp32}\n"); atexit.register(qopt.unlink)
+    def qemu_line():
+        return subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
+
     con = boot(0); restarts = 0; idx = 0
+    qline = "" if a.ssh else qemu_line()   # read while the guest is certainly up: a lost last job leaves no QEMU to ask
     try:
         while idx < len(jobs):
             key, name, cmdline, tmo = jobs[idx]
@@ -223,7 +227,7 @@ def main():
                 if key.startswith("esp32:"):
                     print(f"[{key}] >>> PRESS BOOT on the board when its LED blinks blue (run {idx + 1}/{len(jobs)}) <<<", flush=True)
                 if key == "esp32:guest_stop":
-                    got = con.expect(r"@@ESP-STOP-NOW\r?\n|ESP-ARMED-WAIT armed=0|ESP32-NO-PORT", tmo, "the stop marker")
+                    got = con.expect(r"@@ESP-STOP-NOW[\r\n]|ESP-ARMED-WAIT armed=0|ESP32-NO-PORT", tmo, "the stop marker")
                     if "@@ESP-STOP-NOW" in got:   # freeze the whole guest from outside, through the QEMU monitor
                         time.sleep(0.5)
                         for text, pause in (("\x01c", 0.3), ("stop\r", 0.2), ("info status\r", 3.0), ("cont\r", 0.3), ("\x01c", 0.3)):
@@ -249,7 +253,6 @@ def main():
             os.environ["EDGERT_ACCEL"] = a.target_label
             print("target over SSH, label:", a.target_label, flush=True)
         else:
-            qline = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
             accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
             print("QEMU acceleration:", accel, flush=True)
             os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
