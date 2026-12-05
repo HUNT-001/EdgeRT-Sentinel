@@ -94,7 +94,9 @@ def test_ui_and_static_endpoints(server):
     st, sc = call(server, "GET", "/api/scenarios")
     assert st == 200 and {s["name"] for s in sc} >= {"approach_stop", "sensor_stale"}
     st, ev = call(server, "GET", "/api/evidence")
-    assert st == 200 and ev["sections"] and ev["tally"]["verified"] > 0 and ev["tally"]["missing"] == 0
+    assert st == 200 and ev["sections"] and ev["tally"]["verified"] > 0
+    from edgert import evidence
+    assert evidence.failures(ev)[0] == []  # only git-ignored sources may be absent
 
 
 def test_topology_and_trace_ui_present(server):
@@ -225,6 +227,18 @@ def test_evidence_missing_file_is_reported(tmp_path):
     assert "error" in ev.evidence_doc(tmp_path, tmp_path / "absent.json")
 
 
+def test_evidence_verification_fails_on_bad_citations(tmp_path):
+    from edgert import evidence as ev
+    (tmp_path / "log.txt").write_text("value=5\n")
+    rows = [("ok", "log.txt", "value=5"), ("wrong", "log.txt", "value=6"), ("gone", "nope.txt", "x"),
+            ("ignored", "accelerator/reports/a.rpt", "x"), ("outside", "../x.txt", "x")]
+    (tmp_path / "e.json").write_text(json.dumps({"sections": [{"metrics": [
+        {"label": a, "source": b, "match": c} for a, b, c in rows]}]}))
+    failed, skipped = ev.failures(ev.evidence_doc(tmp_path, tmp_path / "e.json"))
+    assert [f.split()[1] for f in failed] == ["wrong", "gone", "outside"] and [s.split()[1] for s in skipped] == ["ignored"]
+    assert ev.failures(ev.evidence_doc(tmp_path, tmp_path / "absent.json"))[0]
+
+
 def test_demo_inspector_compare_ui_present(server):
     st, html = call(server, "GET", "/")
     for needle in (b'id="pDemo"', b"Start guided demo", b'id="evi"', b'id="pCmp"', b'id="vtop"', b"LIVE HOST SIMULATION", b'id="fcov"'):
@@ -292,7 +306,6 @@ def test_timeline_renders_for_at_least_three_recorded_fault_runs(server):
 
 
 def test_timeline_is_derived_from_the_capture_not_hardcoded(tmp_path):
-    import json
     from edgert import evidence as ev
 
     def build(root, shift):
@@ -312,6 +325,18 @@ def test_timeline_is_derived_from_the_capture_not_hardcoded(tmp_path):
     assert [e["dt_ms"] for e in ta["events"]] == [e["dt_ms"] for e in tb["events"]] == [0, 30, 55, 70, 90]
     assert [e["t_ms"] for e in tb["events"]] == [e["t_ms"] + 7777 for e in ta["events"]]
     assert [e["kind"] for e in ta["events"]] == ["injection", "detection", "state", "zero", "zero"]
+
+
+def test_timeline_leaves_out_events_after_the_window(tmp_path):
+    from edgert import evidence as ev
+    (tmp_path / "docs/results/recordings").mkdir(parents=True)
+    (tmp_path / "docs/results/runtime").mkdir(parents=True)
+    late = 1000 + ev.TIMELINE_WINDOW_MS + 1  # e.g. the teardown at the end of a capture
+    (tmp_path / "docs/results/recordings/qnx_fault_kill_x_1.jsonl").write_text(
+        json.dumps({"t_ms": late, "src": "actuator", "ev": "actuator_applied", "v0": 0, "v1": 0, "v2": 5}) + "\n")
+    (tmp_path / "docs/results/runtime/qnx_fault_kill_x_1_stack.txt").write_text(
+        f"INJECT t_ms=1000 action=kill target=x pid=1 rc=0\nDRIVE t_ms={late} output=0 src=actuatord\nMOTION FAULT actuator t_ms={late} cycle=1\n")
+    assert [e["kind"] for e in ev.timeline(tmp_path, "qnx_fault_kill_x_1.jsonl")["events"]] == ["injection"]
 
 
 def test_timeline_refuses_a_run_without_an_injection(server):

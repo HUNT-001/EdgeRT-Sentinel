@@ -97,6 +97,25 @@ def evidence_doc(root: Path, path: Path) -> dict:
     return doc
 
 
+# Sources that are cited but deliberately not in git (see .gitignore): they cannot be checked in a clean checkout.
+UNVERSIONED = ("accelerator/reports/",)
+
+
+def failures(doc: dict) -> tuple[list[str], list[str]]:
+    """(failed, not_checkable) citations of an evidence_doc() result. A missing UNVERSIONED source is not checkable;
+    every other missing, unmatched or refused source is a failure."""
+    if "error" in doc:
+        return [doc["error"]], []
+    failed, skipped = [], []
+    for sec in doc.get("sections", []):
+        for m in sec.get("metrics", []) + sec.get("reports", []):
+            status = m.get("check", {}).get("status")
+            if status in ("missing", "unmatched", "refused"):
+                text = f"{status}: {m.get('label') or m.get('title') or '?'} ({m.get('source')})"
+                (skipped if status == "missing" and m.get("source", "").startswith(UNVERSIONED) else failed).append(text)
+    return failed, skipped
+
+
 def read_source(root: Path, rel: str) -> dict:
     p = _resolve(root, rel)
     if p is None or not p.is_file():
@@ -139,6 +158,9 @@ def read_recording(root: Path, name: str) -> bytes | None:
 _STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
 _REASON = {0: "none", 1: "sensor stale", 2: "risk stale", 3: "risk invalid", 4: "deadline miss", 5: "critical risk",
            6: "heartbeat lost", 7: "actuator timeout", 8: "command invalid", 9: "supervisor lost", 10: "rearm pending"}
+# Events later than this after the injection are not attributed to the fault (captures end by stopping the stack, which
+# also zeroes the outputs). Same cut-off as the drive_sim times in scripts/qnx_fault_report.py.
+TIMELINE_WINDOW_MS = 3000
 
 
 def timeline(root: Path, name: str) -> dict:
@@ -154,11 +176,11 @@ def timeline(root: Path, name: str) -> dict:
         return {"error": "not a fault run: no successful INJECT line in " + stack.name}
     t0 = int(m.group(1))
     evs = [json.loads(l) for l in rec.decode().splitlines() if l.strip()]
-    post = [e for e in evs if e["t_ms"] >= t0]
+    post = [e for e in evs if t0 <= e["t_ms"] <= t0 + TIMELINE_WINDOW_MS]
     out = [{"t_ms": t0, "kind": "injection", "label": f"fault injected: {m.group(2)} {m.group(3)}", "source": "INJECT line (faultinj)"}]
     det = next((e for e in post if e["ev"] == "control_cycle" and (e["v2"] >> 20) & 15 != 0), None)
     if det:
-        out.append({"t_ms": det["t_ms"], "kind": "detection", "label": "controller left NORMAL (" + _STATE.get((det["v2"] >> 20) & 15, "?") + ")", "source": "telemetry control_cycle"})
+        out.append({"t_ms": det["t_ms"], "kind": "detection", "label": "first 10 Hz sample with controller out of NORMAL (" + _STATE.get((det["v2"] >> 20) & 15, "?") + ")", "source": "telemetry control_cycle"})
     for e in post:
         if e["ev"] == "watchdog_trip":
             out.append({"t_ms": e["t_ms"], "kind": "detection", "label": f"safetyd watchdog trip (gap {e['v0']} ms)", "source": "telemetry watchdog_trip"})
@@ -170,14 +192,15 @@ def timeline(root: Path, name: str) -> dict:
     if z:
         out.append({"t_ms": z["t_ms"], "kind": "zero", "label": "actuatord applied 0", "source": "telemetry actuator_applied"})
     for t, o, src in ((int(a), int(b), c) for a, b, c in re.findall(r"^DRIVE t_ms=(\d+) output=(-?\d+) src=(\w+)", text, re.M)):
-        if t >= t0 and o == 0:
+        if t0 <= t <= t0 + TIMELINE_WINDOW_MS and o == 0:
             out.append({"t_ms": t, "kind": "zero", "label": "drive_sim output 0 (" + src + "; software model of a hardware deadman)", "source": "stack log DRIVE line"})
             break
     for what, t in re.findall(r"^MOTION FAULT (\w+) t_ms=(\d+)", text, re.M):
-        if int(t) >= t0:
+        if t0 <= int(t) <= t0 + TIMELINE_WINDOW_MS:
             out.append({"t_ms": int(t), "kind": "detection", "label": f"motiond: MOTION FAULT {what}", "source": "stack log MOTION FAULT line"})
     out.sort(key=lambda e: (e["t_ms"], {"injection": 0, "detection": 1, "state": 2, "zero": 3}[e["kind"]]))
     for e in out:
         e["dt_ms"] = e["t_ms"] - t0
-    return {"name": name, "inject_t_ms": t0, "events": out, "source": "docs/results/runtime/" + stack.name,
-            "note": "all times are captured timestamps (QNX under QEMU, guest clock); dt is relative to the injection"}
+    return {"name": name, "inject_t_ms": t0, "events": out, "window_ms": TIMELINE_WINDOW_MS, "source": "docs/results/runtime/" + stack.name,
+            "note": "all times are captured timestamps (QNX under QEMU, guest clock); dt is relative to the injection; "
+                    f"events more than {TIMELINE_WINDOW_MS} ms after it are left out"}
