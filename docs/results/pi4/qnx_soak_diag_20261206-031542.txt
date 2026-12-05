@@ -1,0 +1,31 @@
+# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run
+$ cd /dev/shmem/edgert
+[qnxuser@qnxpi ~/edgert]$ cd /dev/shmem/edgert
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-7
+@@RDY-7
+$ ls -l telemetry.jsonl
+[qnxuser@qnxpi /dev/shmem/edgert]$ ls -l telemetry.jsonl
+-rw-r--r--  2 qnxuser qnxuser 1111584 2026-12-05 16:25 telemetry.jsonl
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-8
+@@RDY-8
+$ grep -c deadline_miss telemetry.jsonl
+[qnxuser@qnxpi /dev/shmem/edgert]$ grep -c deadline_miss telemetry.jsonl
+0
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-9
+@@RDY-9
+$ grep deadline_miss telemetry.jsonl | head -40
+[qnxuser@qnxpi /dev/shmem/edgert]$ grep deadline_miss telemetry.jsonl | head -40 0
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-10
+@@RDY-10
+$ grep '"ev":"gap"' telemetry.jsonl | head -20
+[qnxuser@qnxpi /dev/shmem/edgert]$ grep '"ev":"gap"' telemetry.jsonl | head -20
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-11
+@@RDY-11
+$ grep watchdog_trip telemetry.jsonl
+[qnxuser@qnxpi /dev/shmem/edgert]$ grep watchdog_trip telemetry.jsonl
+[qnxuser@qnxpi /dev/shmem/edgert]$ echo @@RDY-12
+@@RDY-12
+$ cd /data/home/qnxuser/edgert
+[qnxuser@qnxpi /dev/shmem/edgert]$ cd /data/home/qnxuser/edgert
+[qnxuser@qnxpi ~/edgert]$ echo @@RDY-13
+@@RDY-13
