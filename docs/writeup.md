@@ -1,6 +1,6 @@
 # EdgeRT Sentinel: write-up
 
-Every number below is in `docs/results/evidence.json` with its source file. "QNX" means QNX 8.0 on x86_64 under QEMU
+Every number below is in `docs/results/evidence.json` with its source file, except the external-deadman board figures, which cite `docs/results/esp32/`. "QNX" means QNX 8.0 on x86_64 under QEMU
 emulation or KVM: software behaviour in a virtual machine, not target-hardware timing.
 
 ## Problem
@@ -63,6 +63,21 @@ REARM_PENDING each of the three leaves a start marker; a restarted one comes up 
 operator reset with healthy inputs. Same test: drove before the reset in **0 of 10** runs. It is on by default in the
 stack scripts, off in the bare binaries and in the workbench. The marker is a file in RAM, not a non-volatile latch.
 
+## External deadman on a real board
+
+An ESP32-S3 holds an enable output only while keepalives arrive, and latches after 100 ms of silence. 40 runs, with the board real and the rest of the stack in a QNX virtual machine under KVM
+([summary](results/esp32/esp32_20261206-034903_summary.txt)):
+
+- Frozen `actuatord`: tripped in 10 of 10; injection to trip 144 / 163 / 183 ms (min / median / max, guest and board clocks mixed).
+- Whole guest stopped: tripped in 10 of 10 after 100.0 ms of board-clock silence, latched until a button press.
+- Healthy runs: no trip in 10, but the largest keepalive gap was **87.9 ms against the 100 ms timeout**.
+- **One false trip in the 40 armed runs**, about 1.6 s before anything was injected. Cause unknown.
+- Killed `drive_sim`: **not measured**. The board reset in 10 of 10 and came up latched.
+- A test without button presses shows the board resets when the last descriptor on the serial port closes (normal exit or `SIGKILL`) and not while another holds it open
+  ([reset test](results/esp32/reset_test_20261206-041716_summary.txt)). The suspected path, DTR/RTS auto-reset, is **unverified**.
+
+Nothing was wired to the output, so this shows what the board decides, not that anything stops.
+
 ## Timing on QNX
 
 10-minute soaks with logs in RAM:
@@ -118,8 +133,8 @@ estimates; nothing has run on a board.
 - **No reconnect after a lone restart.** Clients connect once at start; a restarted `riskd`, `actuatord` or `safetyd`
   is never used again until the stack is restarted.
 - A frozen or dead `actuatord` cannot apply a stop. Real hardware needs a deadman at the drive; `drive_sim` only models
-  it, and would not catch a loop that keeps pulsing while wedged. An external ESP32-S3 deadman is written and host-tested
-  but **has not run on a board**.
+  it, and would not catch a loop that keeps pulsing while wedged. An external ESP32-S3 deadman has run on a board (above), with one false trip,
+  a small timing margin, a reset when its serial port closes, and nothing wired to its output.
 - `safetyd` is one process and actuatord does not authenticate who releases its latch.
 - Thresholds are engineering choices, not derived from a standard or validated on a plant.
 - Load was tested with CPU burners and a telemetry flood, not with an overload of both CPUs above the stack priorities.
@@ -129,8 +144,7 @@ estimates; nothing has run on a board.
 
 - **Raspberry Pi 4 run (pending):** the same fault set on QNX on real hardware, to replace emulated timing with measured
   timing. The binaries cross-compile for AArch64; nothing has run on a Pi ([rpi_bringup.md](rpi_bringup.md)).
-- **ESP32-S3 external deadman (pending):** flash the board and run the four cases
-  ([firmware and run notes](../hw/esp32_deadman/README.md)).
+- **ESP32-S3 external deadman:** redo the killed-sender case on the Raspberry Pi UART wiring, find the cause of the false trip, and wire the output to something that stops.
 - **Runtime assurance under ROS 2 or AI planners:** keep this stack as the independent layer that bounds and stops the
   speed command, with the planner as an untrusted source above it. Nothing of this is built or tested.
 - Reconnect logic, so a lone restarted service can rejoin without a stack restart.

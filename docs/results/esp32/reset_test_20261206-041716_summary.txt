@@ -1,0 +1,6 @@
+# Port-close reset test 20261206-041716: ESP32-S3 board on /dev/ser2 of the QNX virtual machine (QEMU serial passthrough), no BOOT press. source: reset_test_20261206-041716_console.log.gz
+# script: scripts/esp32_reset_test.py. A reset is a new "ESP boot" line in the next read of the port.
+no other descriptor open: board reset after normal exit of the reader 3/3, after SIGKILL of the reader 3/3
+second descriptor held open: board reset after normal exit of the reader 0/3, after SIGKILL of the reader 0/3
+after the held descriptor was closed: board reset 1/1
+not observed: the DTR/RTS line levels themselves

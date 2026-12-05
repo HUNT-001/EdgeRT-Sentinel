@@ -1,6 +1,6 @@
 # Failure modes and effects
 
-Scope: the QNX runtime under QEMU (x86_64). Times are emulated, not target-hardware timing, and the table makes no
+Scope: the QNX runtime under QEMU (x86_64); the ESP32 section also uses a real board. Times are emulated, not target-hardware timing, and the table makes no
 compliance claim. There is no severity or likelihood scoring.
 
 Times are ms from injection, **min / median / max**, copied from [evidence.json](results/evidence.json). Unless a row says
@@ -58,22 +58,23 @@ The 30-pass run records the final state of these cases but evidence.json holds *
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
 | Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | 8 unexplained trips in 580 TCG captures (4 / 430, 2 / 80, 2 / 70) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt) | cause not proven; nuisance stops |
-| Guest freeze | every process stops, `drive_sim` included | **none inside the guest** | not measured; seen as lost jobs | [KVM failures](results/repeats/faults_20261204-011348_failures.txt) | **uncovered** until the external deadman is shown to work |
+| Guest freeze | every process stops, `drive_sim` included | **none inside the guest** | not measured; seen as lost jobs | [KVM failures](results/repeats/faults_20261204-011348_failures.txt) | the external deadman tripped on a stopped guest (below), but drives nothing yet; without it **uncovered** |
 | QNX kernel shutdown | same | **none inside the guest** | 5 occurrences, same instruction, after SIGSTOP | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt) | **uncovered**; cause unknown, no minimal reproduction |
 
-## ESP32-S3 external deadman (pending)
+## ESP32-S3 external deadman
 
-Firmware compiles and its logic is host-tested; **it has not run on a board**
-([notes](../hw/esp32_deadman/README.md)). The mechanisms below are the design, not observed behaviour.
+40 runs on 2026-12-06, 10 per case: a real ESP32-S3 on a serial line, the rest of the stack in a QNX x86_64 virtual machine under KVM ([notes](../hw/esp32_deadman/README.md)). Nothing was wired to the enable output
+(GPIO4): the evidence is the board's own report lines. These figures are cited from `results/esp32/` and are not yet in `evidence.json`.
 
-| Failure mode | Intended effect | Detecting mechanism (design) | Measured | Evidence | Residual risk |
+| Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| Guest freeze or kernel loss | enable output low, latched | keepalives stop for > 100 ms | **pending** | pending | pending |
-| actuatord frozen or dead | same, in two steps | drive_sim's 100 ms deadman stops the keepalives, then the board's 100 ms | **pending** | pending | pending |
-| drive_sim dead | same | keepalives stop | **pending** | pending | pending |
-| Serial link lost | same | keepalives stop | **pending** | pending | pending |
-| Healthy run, late keepalives | false trip | same timeout | **pending** | pending | a software stand-in showed gaps up to 75 ms against 100 ms (not evidence about the board) |
-| The board itself fails | not covered | none: one channel, no output feedback, no self-test | **pending** | pending | **uncovered** |
+| Guest stopped (QEMU monitor) | board trips and stays latched until a BOOT press | keepalives stop for > 100 ms | tripped 10 / 10 after 100.0 ms of board-clock silence | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | a stopped virtual machine only; a kernel shutdown was not tested with the board |
+| actuatord frozen | same, in two steps | drive_sim's 100 ms deadman stops the keepalives, then the board's 100 ms | tripped 10 / 10; injection to trip 144 / 163 / 183 ms (guest and board clocks mixed) | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | actuatord killed was not tested with the board |
+| drive_sim killed (serial port closes) | **board resets** and comes up latched | none shown: no trip was recorded | **not measured** (10 / 10 runs reset) | [board runs](results/esp32/esp32_20261206-034903_summary.txt), [reset test](results/esp32/reset_test_20261206-041716_summary.txt) | the trip record is lost; enable low during reset needs an external pull-down. To be redone on the Pi UART wiring |
+| Serial port closed for any reason (last descriptor) | board resets | - | after normal exit 3 / 3, after SIGKILL 3 / 3; with the port held open 0 / 6 | [reset test](results/esp32/reset_test_20261206-041716_summary.txt) | cause **unverified**: DTR/RTS auto-reset is suspected, line levels not observed |
+| Healthy run, late keepalives | **false trip** (stop with no fault) | same timeout | no trip in 10 healthy runs, but the largest gap was 87.9 ms against 100 ms; **1 false trip in the 40 armed runs**, about 1.6 s before its injection | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | margin of about 12 ms; cause of the false trip unknown; the timeout is not shown to be free of false trips on this path |
+| Serial link lost | latched (design) | keepalives stop | not tested | - | not tested |
+| The board itself fails | not covered | none: one channel, no output feedback, no self-test | not tested | - | **uncovered** |
 
 ## Raspberry Pi 4 (pending)
 

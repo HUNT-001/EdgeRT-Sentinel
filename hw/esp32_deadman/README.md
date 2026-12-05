@@ -56,11 +56,13 @@ ESP32-S3 on a real serial line; the rest of the stack in a QNX x86_64 virtual ma
 | `guest_stop` | tripped 10/10 after 100.0 ms of board-clock silence; stayed latched with keepalives arriving again until the next BOOT press (9 runs had one, which re-armed it as designed; 1 had none and stayed latched) |
 | `kill_drive` | **not measured**: the board was reset (`reset_reason=1`) after the kill in 10/10, so a trip was neither seen nor ruled out. It came up LATCHED |
 
-**False trip:** 1 of the 40 armed runs (a `kill_drive` run) tripped about 1.7 s before anything was injected, on a keepalive silence over 100 ms. Cause unknown (USB-serial path, guest or sender). The margin
+**False trip:** 1 of the 40 armed runs (a `kill_drive` run) tripped about 1.6 s before anything was injected, on a keepalive silence over 100 ms (last accepted keepalive 1.7 s before the injection). Cause unknown (USB-serial path, guest or sender). The margin
 seen in `healthy` runs is small, so this timeout is not shown to be free of false trips on this path.
 
-**Board reset on `kill_drive`:** suspected cause, not verified: killing `drive_sim` closes the port, the modem-control lines change and the UART connector's auto-reset circuit resets the chip. If so,
-a sender crash resets the board on this wiring. Anything on GPIO4 then relies on the external pull-down (see below).
+**Board reset when the port closes:** a test without button presses (`scripts/esp32_reset_test.py`, `docs/results/esp32/reset_test_20261206-041716_summary.txt`) shows that the board resets when the last descriptor on the guest's serial port is closed,
+by a normal exit (3/3) or `SIGKILL` (3/3), and does not reset while a second descriptor holds the port open (0/6). So a `drive_sim` crash resets the board on this wiring. **Unverified:** that the path is the
+modem-control lines driving the UART connector's auto-reset circuit; the line levels were not observed. Anything on GPIO4 relies on the external pull-down while the chip is in reset (see below). No workaround
+was applied; `kill_drive` is to be redone on the Raspberry Pi UART wiring.
 
 ## If serial passthrough fails
 
