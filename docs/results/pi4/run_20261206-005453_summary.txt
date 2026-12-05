@@ -1,0 +1,16 @@
+# run 20261206-005453 on Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH: jobs approach. source: run_20261206-005453_console.log.gz
+# target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le | CPU:AARCH64 Release:8.0.0  FreeMem:3437MB/4032MB BootTime:Dec 05 13:26:46 UTC 2026 | Processor1: 1091555459 Cortex-A72 1500MHz FPU | Processor2: 1091555459 Cortex-A72 1500MHz FPU | Processor3: 1091555459 Cortex-A72 1500MHz FPU | Processor4: 1091555459 Cortex-A72 1500MHz FPU
+@@EDGERT-CAPTURE-BEGIN name=approach_rt run=20261205-135455
+@@INFO scenario=approach_stop.csv rt=1 soak=0 motiond_args= rearm=1
+ACT SUPERVISOR_LOST t_ms=1701698 gap_ms=119
+STATS proc=actuatord what=command n=476 period_us min=19974 mean=20000 max=20013 sd=3 jitter_max=26 exec_us mean=8 max=93 median=1 p99=32
+STATS proc=actuatord what=drive_refresh n=542 period_us min=9066 mean=23468 max=30999 sd=4641 jitter_max=14402 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=542 deadman_lapses=0
+STATS proc=safetyd what=loop n=1158 period_us min=1139 mean=10070 max=11014 sd=997 jitter_max=8931 exec_us mean=1 max=13 median=0 p99=3
+STATS proc=safetyd what=heartbeat_rx n=531 period_us min=19860 mean=20000 max=20222 sd=13 jitter_max=222 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=458 period_us min=20000 mean=25492 max=30998 sd=4853 jitter_max=5505 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=riskd what=request n=476 period_us min=19983 mean=20000 max=20007 sd=2 jitter_max=17 exec_us mean=2 max=4 median=2 p99=2
+MOTION summary cycles=476 misses=0 late=0 max_late_us=573 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=531 period_us min=19991 mean=20000 max=20008 sd=2 jitter_max=9 exec_us mean=55 max=219 median=48 p99=83
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0

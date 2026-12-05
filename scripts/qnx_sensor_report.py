@@ -12,7 +12,7 @@ Only events before the scenario's end count: when the replay stops, the missing 
   zero_applied_ms : first actuator_applied with speed 0        back_normal_ms : return to NORMAL after leaving it
 A capture that was not NORMAL when the fault began is listed in the CSV and left out of the statistics.
 Only the first fault of a scenario is measured (dropout_recovery's later low-confidence window starts after SAFE STOP has latched)."""
-import csv, gzip, statistics, sys
+import csv, gzip, os, statistics, sys
 from pathlib import Path
 import yaml
 from edgert import qnxcap
@@ -57,7 +57,7 @@ if not rows: sys.exit("no sensor-scenario captures in those logs")
 out = ROOT / "docs" / "results" / "repeats"
 with open(out / f"sensor_{label}.csv", "w", newline="") as f:
     w = csv.DictWriter(f, ["case", "run", "log", *FIELDS, "problems"], lineterminator="\n"); w.writeheader(); w.writerows(rows)
-lines = [f"# QNX sensor-fault reaction times, set '{label}'. ms after the scripted fault onset, target clock (virtual machine). source: sensor_{label}.csv",
+lines = [f"# QNX sensor-fault reaction times, set '{label}'. ms after the scripted fault onset, target clock ({os.environ.get('EDGERT_TARGET_DESC', 'virtual machine')}). source: sensor_{label}.csv",
          "# logs: " + ", ".join(dict.fromkeys(r["log"] for r in rows))]
 for name in NAMES:
     all_rs = [r for r in rows if r["case"] == name]

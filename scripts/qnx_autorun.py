@@ -12,7 +12,7 @@ Jobs: faults (10 process faults + 3 sensor-fault scenarios, about 6 min; updates
 Console log: ~/qnx_autorun_<time>.log. Results are imported into docs/results/{recordings,runtime}.
 Soak mode writes no telemetry dump (too large for the console); after it the telemetry file on the target is
 summarised (deadline misses, gaps, trips) into docs/results/runtime/qnx_soak_diag_<time>.txt."""
-import argparse, atexit, shlex, tempfile, getpass, os, pty, re, select, subprocess, sys, time
+import argparse, atexit, gzip, shlex, tempfile, getpass, os, pty, re, select, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,13 +87,13 @@ class Console:
         """Return everything printed so far, ending at a unique marker echoed by the shell (robust against stray prompts)."""
         self.n = getattr(self, "n", 0) + 1
         self.send(f"echo @@RDY-{self.n}\r")
-        return self.expect(rf"(?m)(?:^|# )@@RDY-{self.n}[ \t\r]*$", timeout, what)
+        return self.expect(rf"(?m)(?:^|# |\r)@@RDY-{self.n}[ \t\r]*$", timeout, what)   # \r: a bash login shell (SSH) puts one before the output
 
     def send(self, s):
         os.write(self.master, s if isinstance(s, bytes) else s.encode())
 
 
-def deploy(host, rdir, arch):
+def deploy(host, rdir, arch, opts=()):
     """Copy binaries, target scripts and expanded scenario CSVs to the target (scp, key login)."""
     bins = ROOT / "qnx" / "build" / f"qnx-{arch}"
     if not (bins / "motiond").exists(): sys.exit(f"--deploy: {bins}/motiond is missing; run ARCH={arch} bash scripts/build_qnx.sh")
@@ -101,8 +101,8 @@ def deploy(host, rdir, arch):
         for y in sorted((ROOT / "scenarios").glob("*.yaml")):
             subprocess.run([sys.executable, "-m", "edgert.cli", "scenario", "expand", str(y), "--format", "csv", "--out", f"{td}/{y.stem}.csv"], check=True, stdout=subprocess.DEVNULL)
         files = [p for p in bins.iterdir() if p.is_file()] + list(Path(td).glob("*.csv")) + [ROOT / "scripts" / n for n in TARGET_SCRIPTS]
-        subprocess.run(["ssh", "-o", "BatchMode=yes", host, f"mkdir -p {shlex.quote(rdir)}"], check=True)
-        subprocess.run(["scp", "-o", "BatchMode=yes", "-q", *map(str, files), f"{host}:{rdir}/"], check=True)
+        subprocess.run(["ssh", "-o", "BatchMode=yes", *opts, host, f"mkdir -p {shlex.quote(rdir)}"], check=True)
+        subprocess.run(["scp", "-o", "BatchMode=yes", "-q", *opts, *map(str, files), f"{host}:{rdir}/"], check=True)
     print(f"deployed {len(files)} files to {host}:{rdir}", flush=True)
 
 
@@ -119,6 +119,8 @@ def main():
     ap.add_argument("--ssh-arch", default="aarch64le", help="which qnx/build/qnx-ARCH to copy with --deploy")
     ap.add_argument("--deploy", action="store_true", help="--ssh: copy binaries, scripts and scenario CSVs to --ssh-dir first")
     ap.add_argument("--target-label", default="ssh", help="--ssh: name recorded in the results instead of kvm/tcg (letters and digits)")
+    ap.add_argument("--ssh-opt", action="append", default=[], help="--ssh: extra ssh/scp option, as for -o (repeatable), e.g. HostName=192.168.1.7")
+    ap.add_argument("--target-desc", help="--ssh: how reports describe the target, e.g. the board model and the connection")
     ap.add_argument("--ssh-cmd", help="--ssh: command that opens the target shell (testing the driver with a local shell)")
     ap.add_argument("--esp32", metavar="DEV", help="host serial device of the ESP32 deadman board, given to the guest as its second serial port (/dev/ser2); for esp32:<case> jobs")
     a = ap.parse_args()
@@ -170,11 +172,13 @@ def main():
         run = subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
         if run:
             sys.exit("QEMU is already running:\n" + run + "\nquit it first (pkill -f qemu-system)")
+    ssh_opts = [x for o in a.ssh_opt for x in ("-o", o)]
+    if a.target_desc: os.environ["EDGERT_TARGET_DESC"] = a.target_desc
     stamp = time.strftime("%Y%m%d-%H%M%S"); logf = Path.home() / f"qnx_autorun_{stamp}.log"
     if a.deploy:
         if not a.ssh or a.ssh_cmd: sys.exit("--deploy needs --ssh")
-        deploy(a.ssh, a.ssh_dir, a.ssh_arch)
-    cmd = (a.ssh_cmd or f"exec ssh -tt -o BatchMode=yes -o ServerAliveInterval=5 {shlex.quote(a.ssh)}") if a.ssh else a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
+        deploy(a.ssh, a.ssh_dir, a.ssh_arch, ssh_opts)
+    cmd = (a.ssh_cmd or f"exec ssh -tt -o BatchMode=yes -o ServerAliveInterval=5 {shlex.join(ssh_opts)} {shlex.quote(a.ssh)}") if a.ssh else a.qemu_cmd or f'source "{sdp}/qnxsdp-env.sh" >/dev/null 2>&1; cd "{vm}" && exec mkqnximage --run'
     diag = []; logs = [logf]; failures = []; MAX_RESTARTS = 6
 
     def stop(con):
@@ -221,6 +225,9 @@ def main():
         return subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
 
     con = boot(0); restarts = 0; idx = 0
+    target_info = ""
+    if a.ssh:   # what the target says about itself, kept with the results
+        con.send("uname -a; pidin info\r"); target_info = con.sync(30, "target info")
     qline = "" if a.ssh else qemu_line()   # read while the guest is certainly up: a lost last job leaves no QEMU to ask
     try:
         while idx < len(jobs):
@@ -252,6 +259,7 @@ def main():
                 ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
                 for c in DIAG:
                     c = c.replace("$LD", ld)
+                    if a.ssh and c == "cd /data/home/root": c = f"cd {shlex.quote(a.ssh_dir)}"
                     con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
         if a.ssh:
             os.environ["EDGERT_ACCEL"] = a.target_label
@@ -270,11 +278,22 @@ def main():
         ff = Path.home() / f"qnx_autorun_{stamp}_failures.txt"; ff.write_text("\n\n".join(failures) + "\n"); logs.append(ff)
         print(f"{len(failures)} job(s) failed (guest hang or kernel shutdown); details in {ff}", flush=True)
     if diag:
-        p = ROOT / "docs" / "results" / "runtime" / f"qnx_soak_diag_{stamp}.txt"
+        p = ROOT / "docs" / "results" / (a.target_label if a.ssh else "runtime") / f"qnx_soak_diag_{stamp}.txt"
+        p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
+    if a.ssh:   # before anything copies them into the results: the login banner of a real target can print credentials
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "scrub_ssh_log.py"), *map(str, logs)], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
     print("console log:", logf)
+    if a.ssh and not a.ssh_cmd:   # runs on a real target are not imported over the virtual-machine records; they get their own directory
+        out = ROOT / "docs" / "results" / a.target_label; out.mkdir(parents=True, exist_ok=True)
+        text = "".join(f.read_text(errors="replace") for f in logs if f.suffix == ".log").replace("\r", "")
+        keep = re.findall(r"^(?:@@EDGERT-CAPTURE-BEGIN.*|@@INFO scenario.*|MOTION summary.*|STATS .*|THREADS .*|SAFETYD trip.*|ACT SUPERVISOR_LOST.*|sensor_replayd: done.*|drive_sim: .*)$", text, re.M)
+        head = [f"# run {stamp} on {a.target_desc or a.target_label}: jobs {' '.join(dict.fromkeys(j[0] for j in jobs))}. source: run_{stamp}_console.log.gz", "# target: " + " | ".join(l.strip() for l in target_info.split("\n") if re.match(r"\s*(QNX |CPU:|Processor)", l))]
+        if not any(j[0].startswith(("repro:", "fault:", "combo:", "stress:")) for j in jobs) or len(jobs) == 1:
+            with gzip.open(out / f"run_{stamp}_console.log.gz", "wt") as g: g.write(text)
+            (out / f"run_{stamp}_summary.txt").write_text("\n".join(head + keep) + "\n"); print("wrote", (out / f"run_{stamp}_summary.txt").relative_to(ROOT))
     if any(j[0].startswith("repro:") for j in jobs):
-        where = f"SSH target '{a.target_label}'" if a.ssh else f"QEMU x86_64 virtual machine ({os.environ['EDGERT_ACCEL']})"
+        where = (a.target_desc or f"SSH target '{a.target_label}'") if a.ssh else f"QEMU x86_64 virtual machine ({os.environ['EDGERT_ACCEL']})"
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repro_report.py"), stamp, where, *map(str, logs)], cwd=ROOT).returncode)
     if jobs[0][0].startswith("esp32:"):
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_esp32_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)

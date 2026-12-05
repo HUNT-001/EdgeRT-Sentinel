@@ -32,7 +32,7 @@ METRICS = ("detect_ms", "watchdog_trip_ms", "supervisor_lost_ms", "zero_speed_ms
 STAT = re.compile(r"^STATS proc=(\w+) what=(\w+) n=(\d+) period_us min=(\d+) mean=(\d+) max=(\d+) sd=(\d+) jitter_max=(\d+) exec_us mean=(\d+) max=(\d+)(?: median=(\d+) p99=(\d+))?", re.M)
 STAT_FIELDS = ("n", "period_min_us", "period_mean_us", "period_max_us", "period_sd_us", "jitter_max_us", "exec_mean_us", "exec_max_us", "exec_median_us", "exec_p99_us")  # item 10; median/p99 added for the IPC tier
 ACCEL = os.environ.get("EDGERT_ACCEL", "tcg")   # "kvm"/"tcg" from the QEMU command line, or the --target-label of an SSH target (qnx_autorun.py)
-WHERE = f"QEMU ({ACCEL}), guest clock" if ACCEL in ("kvm", "tcg") else f"target over SSH, label '{ACCEL}', target clock"
+WHERE = f"QEMU ({ACCEL}), guest clock" if ACCEL in ("kvm", "tcg") else f"{os.environ.get('EDGERT_TARGET_DESC') or 'target over SSH, label ' + ACCEL}, target clock"
 isfault = lambda n: n.startswith(("fault_", "recover_", "rearm_"))
 EXTRA = ("misses", "late", "max_late_us", "max_exec_us", "tele_dropped", "tele_failed", "load_iterations")  # from the MOTION summary / loadgen line (only when the stack was stopped gracefully)
 SENSOR = {"sensor_stale": "Stale sensor data", "dropout_recovery": "Sensor dropout", "invalid_frame": "Invalid sensor frame", "low_confidence": "Low-confidence reading"}
