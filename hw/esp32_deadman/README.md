@@ -1,7 +1,6 @@
 # ESP32-S3 external deadman
 
-An independent board that holds an enable output high only while the QNX side keeps proving it is alive. **Status (2026-12-05): flashed to an ESP32-S3 N16R8; it boots latched, receives keepalives through QEMU serial passthrough and rejects corrupted frames. No arm or trip has been
-observed on the board yet, so no result about its timing exists.**
+An independent board that holds an enable output high only while the QNX side keeps proving it is alive. **Status (2026-12-06): 40 board runs done under KVM, results below.**
 
 ## Behaviour (logic in `include/deadman_core.h`, host-tested: `tests/unit/test_esp32_deadman.cpp`)
 
@@ -45,6 +44,23 @@ clock. For the guest-freeze case only the board's clock is used.
 `sim/esp32_sim.cpp` runs the same logic behind a pseudo-terminal that QEMU takes as the second serial port; it presses its own button. Its output is written to `~/esp32_rehearsal/`, never under
 `docs/`. A rehearsal on 2026-12-04 exercised all four cases. It is not evidence about the board. It did show healthy-run keepalive gaps of up to 75 ms against the 100 ms timeout, so **false trips
 through a USB-serial path are a real possibility** and must be measured.
+
+## Board results (2026-12-06, run 20261206-034903)
+
+ESP32-S3 on a real serial line; the rest of the stack in a QNX x86_64 virtual machine under KVM. 10 runs per case, all 40 armed. Source: `docs/results/esp32/`.
+
+| Case | Result |
+|---|---|
+| `healthy` | no trip during the run in 10/10; 5 to 16 keepalive gaps over 40 ms per run, largest 87.9 ms against the 100 ms timeout |
+| `freeze_actuatord` | tripped 10/10; injection to trip 144 to 183 ms, median 163 (two clocks, see below) |
+| `guest_stop` | tripped 10/10 after 100.0 ms of board-clock silence; stayed latched with keepalives arriving again until the next BOOT press (9 runs had one, which re-armed it as designed; 1 had none and stayed latched) |
+| `kill_drive` | **not measured**: the board was reset (`reset_reason=1`) after the kill in 10/10, so a trip was neither seen nor ruled out. It came up LATCHED |
+
+**False trip:** 1 of the 40 armed runs (a `kill_drive` run) tripped about 1.7 s before anything was injected, on a keepalive silence over 100 ms. Cause unknown (USB-serial path, guest or sender). The margin
+seen in `healthy` runs is small, so this timeout is not shown to be free of false trips on this path.
+
+**Board reset on `kill_drive`:** suspected cause, not verified: killing `drive_sim` closes the port, the modem-control lines change and the UART connector's auto-reset circuit resets the chip. If so,
+a sender crash resets the board on this wiring. Anything on GPIO4 then relies on the external pull-down (see below).
 
 ## If serial passthrough fails
 

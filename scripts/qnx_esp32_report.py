@@ -45,6 +45,14 @@ def one(c):
         armed_status = [s for s in status if s.get("state") == "ARMED"]
         if armed_status: row["max_gap_us"] = int(armed_status[-1]["max_gap_us"])
         return row
+    ref = inj if case != "guest_stop" else mark.get("before_guest_stop")
+    if case != "healthy" and ref is not None:   # a trip before the fault was injected is a false trip
+        row["trips_before_inject"] = sum(1 for t in trips if int(t["last_sender_ms"]) < ref - 500)
+    if case == "kill_drive":   # a boot line in the listener's output: the board was reset after the kill, so no trip can be read
+        tail = L[next((i for i, x in enumerate(L) if x.startswith("--- esp reports after")), len(L)):]
+        tail = tail[:next((i for i, x in enumerate(tail) if x.startswith("--- actuatord")), len(tail))]
+        row["board_reset_after_kill"] = int(any(" ESP boot " in x for x in tail))
+        if row["board_reset_after_kill"]: return row   # trip not measured (neither seen nor ruled out)
     if case in ("freeze_actuatord", "kill_drive") and inj is not None:
         t = next((t for t in trips if int(t["last_sender_ms"]) >= inj - 500), None)
         if t: gap, sender = int(t["gap_us"]), int(t["last_sender_ms"])
@@ -59,8 +67,11 @@ def one(c):
         row["vm_paused_confirmed"] = int(any("VM status: paused" in x for x in L))
         if t:
             row["trip_gap_us"] = int(t["gap_us"])
-            after = [s for s in status if s["rx_ms"] > t["rx_ms"]]
-            row["still_latched_after_resume"] = int(bool(after) and all(s.get("state") == "LATCHED" for s in after))
+            # the LED blinks blue again once the guest resumes; a BOOT press then re-arms by design, so judge the latch only up to that press
+            press = min((int(b["t_us"]) for x in L for b in [dict(KV.findall(x))] if " ESP button " in x and int(b["t_us"]) > int(t["t_us"])), default=None)
+            after = [s for s in status if int(s["t_us"]) > int(t["t_us"]) and (press is None or int(s["t_us"]) < press)]
+            row["button_after_trip"] = int(press is not None)
+            row["latched_until_next_press"] = int(any(int(s["ok"]) > int(t["last_seq"]) for s in after) and all(s.get("state") == "LATCHED" for s in after))
     return row
 
 
