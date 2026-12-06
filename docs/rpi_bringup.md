@@ -1,6 +1,6 @@
 # Raspberry Pi bring-up
 
-**Status (2026-12-06): clean runs only on a Raspberry Pi 4 (4 GB). No fault has been injected on it, so no fault or safety result in this repository applies to a Pi.**
+**Status (2026-12-06): clean runs and one 3-repeat fault set on a Raspberry Pi 4 (4 GB). Each fault case has 3 samples; `drive_sim` is the only deadman.**
 
 ## Results: Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
 
@@ -13,19 +13,21 @@ Single runs, no injected fault, logs in RAM, `drive_sim` (software model, no ext
 
 The soak ended with `safetyd: stopped beats=30134 tripped=0` and `drive_sim ... deadman_lapses=0`; its telemetry has no `deadline_miss`, gap or watchdog-trip line
 (`docs/results/pi4/qnx_soak_diag_20261206-031542.txt`). The one `ACT SUPERVISOR_LOST` line in each run comes with the stack shutdown, which stops safetyd while actuatord is still running.
+Fault set x3: 42 captures, none lost, 0 unexplained trips (`docs/results/repeats/faults_20261206-042133_summary.txt`).
+
 An earlier soak attempt was cut off by a loss of power to the Pi and produced no result.
 
 ## What is ready
 
 - `ARCH=aarch64le bash scripts/build_qnx.sh` cross-builds all QNX binaries into `qnx/build/qnx-aarch64le/` (`q++ -Vgcc_ntoaarch64le`). Built with no errors or warnings on 2026-12-04.
 - `scripts/qnx_autorun.py --ssh USER@HOST` drives a running target over SSH instead of the QEMU console, with the same jobs, captures and reports. `--deploy` copies binaries, scripts and CSVs.
-- The SSH driver has run the `approach` and `soak` jobs against the Pi (`scripts/pi_run.sh`; results above). Its fault jobs have not run there.
+- The SSH driver has run the `approach`, `soak` and `faults` jobs against the Pi (`scripts/pi_run.sh`; results above).
 - Code review for x86 assumptions: time comes only from `clock_gettime(CLOCK_MONOTONIC)` (no `ClockCycles` or cycle-frequency arithmetic); wire structures have compile-time size and offset
   checks that passed for AArch64; the keepalive frame to the external deadman is assembled byte by byte.
 
 ## Not checked
 
-- Fault injection, sensor-fault scenarios, restart behaviour and the IPC check on AArch64.
+- Restart behaviour, concurrent and stress cases, and the IPC check on AArch64.
 - CPU count: priorities and the burner stress cases were chosen for 2 virtual CPUs. A Pi 4 or 5 has 4 cores, so `burnhi` (one burner) loads a quarter of the machine instead of half.
 - The kernel shutdown seen after SIGSTOP on the x86_64 guest (docs/safety_policy.md): unknown on AArch64. Treat freeze cases as able to take the board down.
 - `drive_sim` remains a software model on a Pi too. Only the external board (hw/esp32_deadman) is hardware, and its serial device name on a Pi must be found there.
