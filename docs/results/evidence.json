@@ -4380,6 +4380,88 @@
      "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB)",
      "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, shared GND, no DTR/RTS wire; reports read on the board USB-UART from the WSL host",
      "detail": "Wi-Fi SSH to the Pi. The reset seen in the VM runs does not occur on this wiring."
+    },
+    {
+     "label": "ESP32 on the Pi UART, healthy: false trips",
+     "value": "0 of 10",
+     "unit": "runs",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "healthy: n=10 armed=10 | trips_during_run n=10 min=0 median=0 max=0",
+     "run": "esp32:healthy x10, approach scenario",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host"
+    },
+    {
+     "label": "ESP32 on the Pi UART, healthy: largest keepalive gap (min / median / max)",
+     "value": "32336 / 36373.5 / 41918",
+     "unit": "us",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "max_gap_us n=10 min=32336 median=36373.5 max=41918",
+     "run": "esp32:healthy x10, timeout 100000 us",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
+     "detail": "Margin to the 100 ms timeout: 58 ms in the worst run. Up to 2 gaps over 40 ms in a run."
+    },
+    {
+     "label": "ESP32 on the Pi UART, actuatord frozen: injection to trip (min / median / max)",
+     "value": "169 / 179 / 190",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "inject_to_trip_ms n=10 min=169 median=179 max=190",
+     "run": "esp32:freeze_actuatord x10, 10 of 10 tripped, no trip before injection",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
+     "detail": "Mixes target and board clocks."
+    },
+    {
+     "label": "ESP32 on the Pi UART, drive_sim killed: injection to trip (min / median / max)",
+     "value": "81 / 89 / 98",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "inject_to_trip_ms n=10 min=81 median=89 max=98",
+     "run": "esp32:kill_drive x10, 10 of 10 tripped",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
+     "detail": "Mixes target and board clocks. Board reset after the kill: 0 of 10."
+    },
+    {
+     "label": "ESP32 on the Pi UART, drive_sim killed: board reset after the kill",
+     "value": "0 of 10",
+     "unit": "runs",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "board_reset_after_kill n=10 min=0 median=0 max=0",
+     "run": "esp32:kill_drive x10",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host"
+    },
+    {
+     "label": "ESP32 on the Pi UART, whole stack stopped 8 s (SIGSTOP): board silence at trip (min / median / max)",
+     "value": "100001 / 100002 / 100009",
+     "unit": "us",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "stack_stop: n=10 armed=10 | trips_before_inject n=10 min=0 median=0 max=0 | tripped n=10 min=1 median=1 max=1 | trip_gap_us n=10 min=100001 median=100002 max=100009",
+     "run": "esp32:stack_stop x10, 10 of 10 tripped",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
+     "detail": "Processes stopped, kernel running: not a frozen OS."
+    },
+    {
+     "label": "ESP32 on the Pi UART, stack_stop: board stayed latched until the next press",
+     "value": "10 of 10",
+     "unit": "runs",
+     "source": "docs/results/esp32/esp32_20261207-045133_summary.txt",
+     "match": "latched_until_next_press n=10 min=1 median=1 max=1",
+     "run": "esp32:stack_stop x10",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
+     "detail": "Run 4 had a BOOT press about 8.8 s after the trip, during the post-resume blue blink; the latch was judged up to that press."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."
