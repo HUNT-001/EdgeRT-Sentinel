@@ -13,7 +13,9 @@ Single runs, no injected fault, logs in RAM, `drive_sim` (software model, no ext
 
 The soak ended with `safetyd: stopped beats=30134 tripped=0` and `drive_sim ... deadman_lapses=0`; its telemetry has no `deadline_miss`, gap or watchdog-trip line
 (`docs/results/pi4/qnx_soak_diag_20261206-031542.txt`). The one `ACT SUPERVISOR_LOST` line in each run comes with the stack shutdown, which stops safetyd while actuatord is still running.
-Fault set x3: 42 captures, none lost, 0 unexplained trips (`docs/results/repeats/faults_20261206-042133_summary.txt`).
+Fault set x3: 42 captures, none lost, 0 unexplained trips, run twice: before the latch-release fix (`faults_20261206-042133`) and on the fixed build (`faults_20261206-234649`, in `docs/results/repeats/`).
+
+External deadman link (ESP32-S3 on the Pi mini UART `/dev/ser1`, GPIO14/15): the QNX login console owns that port, so it is stopped with `bash scripts/pi_ser1_console.sh disable` (SLM component `console`, no file edited, lasts until the next reboot). Undo: `bash scripts/pi_ser1_console.sh enable`, or reboot. No-press link test 2026-12-07: 500 keepalives Pi to board, then 500 with both directions, board counters ok=1000 bad=0 stale=0, 25 of 25 report lines well-formed (`docs/results/esp32/link_test_20261207_summary.txt`).
 
 An earlier soak attempt was cut off by a loss of power to the Pi and produced no result.
 

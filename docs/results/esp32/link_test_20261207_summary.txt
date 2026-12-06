@@ -1,0 +1,6 @@
+# Link test 2026-12-07: ESP32-S3 UART0 (GPIO43 TX / GPIO44 RX) <-> Raspberry Pi 4 (4 GB) mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, GND shared; Pi console on ser1 stopped (scripts/pi_ser1_console.sh). Board LATCHED, no BOOT press. Board reports also read on its USB-UART from the WSL host. source: link_test_20261207_console.log.gz
+tool: qnx/runtime/src/esp_link_test.cpp (real keepalive encoder, one frame per 20 ms)
+phase A, Pi to board only (Pi does not read): sent=500 failed=0; board counters before ok=0 bad=0 stale=0, after ok=500 bad=0 stale=0, state=LATCHED
+phase B, both directions: sent=500 failed=0; board counters after ok=1000 bad=0 stale=0, state=LATCHED; Pi received 25 status lines, 25 well-formed, 0 malformed, 0 non-ASCII or control bytes
+no armed, button or trip event; one board reset (host reader opening the port, before phase A)
+not measured: UART framing/overrun counters (neither the firmware nor the QNX driver reports them); behaviour while ARMED; behaviour under CPU load

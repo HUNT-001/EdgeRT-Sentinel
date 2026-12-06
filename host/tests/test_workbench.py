@@ -196,11 +196,25 @@ def test_svc_failure_events_carry_injection_timestamp(server):
         cmd(server, c="svc", name="telemetryd", action="restart")
 
 
-def test_evidence_values_verified_and_hw_empty(server):
+def test_evidence_hw_entries_name_board_and_connection(server):
+    from edgert import evidence
     st, ev = call(server, "GET", "/api/evidence")
     assert st == 200 and "NOT target-hardware" in ev["note"]
     hw = next(x for x in ev["sections"] if x["class"] == "hw")
-    assert hw["metrics"] == []
+    assert hw["metrics"], "hardware section is empty"
+    assert all(m.get("board", "").strip() and m.get("connection", "").strip() for m in hw["metrics"])
+    assert evidence.failures(ev)[0] == []
+
+
+def test_hw_entry_without_board_or_connection_fails(tmp_path):
+    from edgert import evidence as ev
+    (tmp_path / "log.txt").write_text("value=5\n")
+    rows = [{"label": "ok", "board": "Pi", "connection": "SSH"}, {"label": "no board", "connection": "SSH"}, {"label": "no connection", "board": "Pi"},
+            {"label": "blank", "board": " ", "connection": "SSH"}]
+    (tmp_path / "e.json").write_text(json.dumps({"sections": [{"id": "H", "class": "hw", "metrics": [
+        {**r, "source": "log.txt", "match": "value=5"} for r in rows]}]}))
+    failed, _ = ev.failures(ev.evidence_doc(tmp_path, tmp_path / "e.json"))
+    assert [f.split(": ")[1] for f in failed] == ["no board", "no connection", "blank"]
 
 
 def test_source_viewer_refuses_traversal(server):

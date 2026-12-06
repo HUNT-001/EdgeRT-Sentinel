@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "note": "QEMU measurements show software and runtime determinism on QNX under emulation. They are NOT target-hardware execution timing and must not be quoted as such. HLS figures are Vitis C-synthesis estimates, not place-and-route results. No hardware measurements exist yet.",
+ "note": "QEMU measurements show software and runtime determinism on QNX under emulation. They are NOT target-hardware execution timing and must not be quoted as such. HLS figures are Vitis C-synthesis estimates, not place-and-route results. Hardware entries (section H) come from single boards and each names its board and connection; they are not target-hardware certification data.",
  "sections": [
   {
    "id": "A",
@@ -4120,12 +4120,12 @@
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "84",
+     "value": "85",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_20261206_latch.txt",
-     "match": "84 passed in",
+     "source": "docs/results/host/run_tests_20261207.txt",
+     "match": "85 passed in",
      "run": "run_tests.sh (pytest)",
-     "date": "2026-12-06",
+     "date": "2026-12-07",
      "detail": "The earlier 19 are the golden-model property tests."
     },
     {
@@ -4143,9 +4143,234 @@
    "id": "H",
    "class": "hw",
    "title": "Hardware measurements",
-   "target": "none",
-   "metrics": [],
-   "empty": "No hardware measurements are available. Nothing is shown rather than a placeholder."
+   "target": "Real boards; see each entry for its board and connection",
+   "metrics": [
+    {
+     "label": "Pi 4: kill motiond: safetyd watchdog trip (min / median / max)",
+     "value": "56 / 56 / 56",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_kill_motiond: n=3 | watchdog_trip_ms n=3 min=56 median=56 max=56",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: freeze motiond: safetyd watchdog trip (min / median / max)",
+     "value": "58 / 58 / 59",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_freeze_motiond: n=3 | watchdog_trip_ms n=3 min=58 median=58 max=59",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: kill safetyd: actuatord SUPERVISOR_LOST (min / median / max)",
+     "value": "102 / 103 / 105",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_kill_safetyd: n=3 | detect_ms n=3 min=151 median=152 max=154 | supervisor_lost_ms n=3 min=102 median=103 max=105",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: freeze safetyd: actuatord SUPERVISOR_LOST (min / median / max)",
+     "value": "92 / 102 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_freeze_safetyd: n=3 | detect_ms n=3 min=151 median=151 max=152 | supervisor_lost_ms n=3 min=92 median=102 max=102",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: kill actuatord: drive_sim deadman output 0 (min / median / max)",
+     "value": "89 / 89 / 99",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_kill_actuatord: n=3 | detect_ms n=3 min=152 median=152 max=154 | drive_zero_ms n=3 min=89 median=89 max=99 | drive_deadman_ms n=3 min=89 median=89 max=99",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: freeze actuatord: drive_sim deadman output 0 (min / median / max)",
+     "value": "92 / 92 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_freeze_actuatord: n=3 | detect_ms n=3 min=162 median=162 max=163 | drive_zero_ms n=3 min=92 median=92 max=102 | drive_deadman_ms n=3 min=92 median=92 max=102",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: kill riskd: speed applied 0 (min / median / max)",
+     "value": "192 / 192 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_kill_riskd: n=3 | detect_ms n=3 min=52 median=52 max=53 | zero_speed_ms n=3 min=192 median=192 max=193",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: freeze riskd: speed applied 0 (min / median / max)",
+     "value": "192 / 192 / 192",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "fault_freeze_riskd: n=3 | detect_ms n=3 min=52 median=52 max=52 | zero_speed_ms n=3 min=192 median=192 max=192",
+     "run": "faults x3 (3 captures per case), build with the latch-release fix; drive_sim is a software model",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Times from the injection, target clock. Single set of 3 per case."
+    },
+    {
+     "label": "Pi 4: fault set x3, unexplained safety trips",
+     "value": "0 of 42",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261206-234649_summary.txt",
+     "match": "unexpected safety trips: 0 of 42 captures",
+     "run": "faults x3, build with the latch-release fix",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06"
+    },
+    {
+     "label": "Pi 4: 10-minute soak, deadline misses",
+     "value": "0 of 30075",
+     "unit": "cycles",
+     "source": "docs/results/pi4/run_20261206-031542_summary.txt",
+     "match": "MOTION summary cycles=30075 misses=0 late=0 max_late_us=565 max_exec_us=185",
+     "run": "soak, logs in RAM, build before the latch-release fix",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06",
+     "detail": "Max lateness 565 us, max execution 185 us. Single run."
+    },
+    {
+     "label": "Pi 4: approach run, deadline misses",
+     "value": "0 of 476",
+     "unit": "cycles",
+     "source": "docs/results/pi4/run_20261206-005453_summary.txt",
+     "match": "MOTION summary cycles=476 misses=0 late=0 max_late_us=573",
+     "run": "approach, build before the latch-release fix",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "date": "2026-12-06"
+    },
+    {
+     "label": "ESP32 deadman: actuatord frozen, injection to trip (min / median / max)",
+     "value": "144 / 163 / 183",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261206-034903_summary.txt",
+     "match": "inject_to_trip_ms n=10 min=144 median=163 max=183",
+     "run": "esp32:freeze_actuatord x10, 10 of 10 tripped",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06",
+     "detail": "Mixes guest and board clocks. Nothing was wired to the enable output."
+    },
+    {
+     "label": "ESP32 deadman: guest stopped, board-clock silence at trip (min / median / max)",
+     "value": "100001 / 100002 / 100008",
+     "unit": "us",
+     "source": "docs/results/esp32/esp32_20261206-034903_summary.txt",
+     "match": "trip_gap_us n=10 min=100001 median=100002 max=100008",
+     "run": "esp32:guest_stop x10, 10 of 10 tripped; guest stopped through the QEMU monitor",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06"
+    },
+    {
+     "label": "ESP32 deadman: largest keepalive gap in healthy runs (min / median / max over 10 runs)",
+     "value": "52530 / 61779 / 87937",
+     "unit": "us",
+     "source": "docs/results/esp32/esp32_20261206-034903_summary.txt",
+     "match": "max_gap_us n=10 min=52530 median=61779 max=87937",
+     "run": "esp32:healthy x10, timeout 100000 us",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06",
+     "detail": "Margin to the 100 ms timeout: 12 ms in the worst run."
+    },
+    {
+     "label": "ESP32 deadman: false trip before the injection (kill_drive runs)",
+     "value": "1 of 10",
+     "unit": "runs",
+     "source": "docs/results/esp32/esp32_20261206-034903_summary.txt",
+     "match": "kill_drive: n=10 armed=10 | trips_before_inject n=10 min=0 median=0 max=1",
+     "run": "esp32:kill_drive x10",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06",
+     "detail": "Cause unknown. No false trip in the other 30 armed runs."
+    },
+    {
+     "label": "ESP32 deadman: board reset after drive_sim was killed",
+     "value": "10 of 10",
+     "unit": "runs",
+     "source": "docs/results/esp32/esp32_20261206-034903_summary.txt",
+     "match": "board_reset_after_kill n=10 min=1 median=1 max=1",
+     "run": "esp32:kill_drive x10",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06",
+     "detail": "The trip was not measured in these runs."
+    },
+    {
+     "label": "ESP32 deadman: board reset when the last descriptor on its serial port closes",
+     "value": "3 of 3 after exit, 3 of 3 after SIGKILL",
+     "unit": "reset test",
+     "source": "docs/results/esp32/reset_test_20261206-041716_summary.txt",
+     "match": "no other descriptor open: board reset after normal exit of the reader 3/3, after SIGKILL of the reader 3/3",
+     "run": "scripts/esp32_reset_test.py, no BOOT press",
+     "board": "ESP32-S3 N16R8 external deadman (real board); the rest of the stack in a QNX 8.0 x86_64 virtual machine under KVM",
+     "connection": "board USB-UART (CH343) -> usbipd -> WSL host -> QEMU serial passthrough (/dev/ser2 in the guest), 115200 8N1",
+     "date": "2026-12-06",
+     "detail": "Not reset while a second descriptor holds the port open (0 of 6). The DTR/RTS path is unverified."
+    },
+    {
+     "label": "Pi to ESP32 link: valid keepalives counted by the board (Pi sends, board only)",
+     "value": "500 of 500",
+     "unit": "frames",
+     "source": "docs/results/esp32/link_test_20261207_summary.txt",
+     "match": "phase A, Pi to board only (Pi does not read): sent=500 failed=0; board counters before ok=0 bad=0 stale=0, after ok=500 bad=0 stale=0",
+     "run": "esp_link_test, board latched, no BOOT press",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB)",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND; reports also read on the board USB-UART from the WSL host",
+     "date": "2026-12-07"
+    },
+    {
+     "label": "Pi to ESP32 link: both directions, malformed report lines on the Pi",
+     "value": "0 of 25",
+     "unit": "lines",
+     "source": "docs/results/esp32/link_test_20261207_summary.txt",
+     "match": "Pi received 25 status lines, 25 well-formed, 0 malformed, 0 non-ASCII or control bytes",
+     "run": "esp_link_test --listen, board latched, no BOOT press",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB)",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND; reports also read on the board USB-UART from the WSL host",
+     "date": "2026-12-07",
+     "detail": "UART framing counters not available."
+    }
+   ],
+   "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."
   },
   {
    "id": "F",

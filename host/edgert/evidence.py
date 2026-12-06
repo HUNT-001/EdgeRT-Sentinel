@@ -108,6 +108,10 @@ def failures(doc: dict) -> tuple[list[str], list[str]]:
         return [doc["error"]], []
     failed, skipped = [], []
     for sec in doc.get("sections", []):
+        if sec.get("class") == "hw":   # a hardware entry must say which board it was measured on and how it was connected
+            for m in sec.get("metrics", []):
+                if not (str(m.get("board") or "").strip() and str(m.get("connection") or "").strip()):
+                    failed.append(f"hardware entry without board and connection: {m.get('label') or '?'}")
         for m in sec.get("metrics", []) + sec.get("reports", []):
             status = m.get("check", {}).get("status")
             if status in ("missing", "unmatched", "refused"):
