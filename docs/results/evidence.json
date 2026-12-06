@@ -4368,6 +4368,18 @@
      "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND; reports also read on the board USB-UART from the WSL host",
      "date": "2026-12-07",
      "detail": "UART framing counters not available."
+    },
+    {
+     "label": "ESP32 deadman on the Pi UART: board reset when the Pi closes its serial port",
+     "value": "0 of 7",
+     "unit": "closes",
+     "source": "docs/results/esp32/pi_reset_test_20261207_summary.txt",
+     "match": "board reset on close of the Pi serial port: 0 of 7",
+     "run": "drive_sim --esp32 /dev/ser1, 3 normal exits + 3 SIGKILL + 1 final, no BOOT press",
+     "date": "2026-12-07",
+     "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB)",
+     "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, shared GND, no DTR/RTS wire; reports read on the board USB-UART from the WSL host",
+     "detail": "Wi-Fi SSH to the Pi. The reset seen in the VM runs does not occur on this wiring."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."

@@ -1,13 +1,15 @@
 #!/bin/sh
 # External deadman (ESP32-S3) runs. The board must be attached to the guest as a serial port (qnx_autorun.py --esp32 DEV).
-#   sh ./qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop
+#   sh ./qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop
 # The stack starts without sensor input; someone presses BOOT on the board (LED blinking blue). The case starts once the
 # board reports "ESP armed". The ESP32's own timestamps (t_us) are the evidence; ESPRX t_ms is the guest time the line was READ.
 # healthy: approach scenario. freeze_actuatord / kill_drive: hold_far.csv, fault at 5 s. guest_stop: prints @@ESP-STOP-NOW and
 # the runner on the host stops the whole virtual machine through the QEMU monitor.
+# stack_stop (a real target has no hypervisor to pause): SIGSTOP to every stack process at once (drive_sim included) for 8 s, then SIGCONT.
+# The kernel keeps running; this is NOT a frozen OS. Marks: before_stack_stop / after_stack_stop.
 # Env: ESPDEV (default /dev/ser2)  ARM_WAIT_S (default 90)  BIN  LOGDIR  RT  REARM
 CASE=$1
-case "$CASE" in healthy) CSV=approach_stop.csv;; freeze_actuatord|kill_drive|guest_stop) CSV=hold_far.csv;; *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop"; exit 2;; esac
+case "$CASE" in healthy) CSV=approach_stop.csv;; freeze_actuatord|kill_drive|guest_stop|stack_stop) CSV=hold_far.csv;; *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop"; exit 2;; esac
 BIN=${BIN:-.}; ESPDEV=${ESPDEV:-/dev/ser2}; ARM_WAIT_S=${ARM_WAIT_S:-90}
 [ -x "$BIN/motiond" ] && [ -x "$BIN/faultinj" ] && [ -f "$CSV" ] || { echo "missing binaries or $CSV"; exit 2; }
 [ -e "$ESPDEV" ] || { echo "ESP32-NO-PORT $ESPDEV"; echo "@@EDGERT-CAPTURE-END name=esp32_$CASE"; exit 2; }
@@ -49,6 +51,7 @@ if [ "$ARMED" = 1 ]; then
     freeze_actuatord) sleep 5; "$BIN/faultinj" stop $PA actuatord; sleep 3;;
     kill_drive) sleep 5; "$BIN/faultinj" kill $PD drive_sim; sleep 2
                 echo "--- esp reports after drive_sim was killed" ; "$BIN/drive_sim" --esp32 "$ESPDEV" --listen-ms 1500;;
+    stack_stop) sleep 5; "$BIN/faultinj" mark before_stack_stop; kill -STOP $PD $PA $PS $PR $PM $PX $PT; sleep 8; kill -CONT $PD $PA $PS $PR $PM $PX $PT; "$BIN/faultinj" mark after_stack_stop; sleep 3;;
     guest_stop) sleep 5; "$BIN/faultinj" mark before_guest_stop; echo "@@ESP-STOP-NOW"; sleep 8; "$BIN/faultinj" mark after_guest_stop;;
   esac
 fi

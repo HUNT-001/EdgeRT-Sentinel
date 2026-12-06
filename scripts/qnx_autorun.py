@@ -123,7 +123,7 @@ def main():
     ap.add_argument("--ssh-opt", action="append", default=[], help="--ssh: extra ssh/scp option, as for -o (repeatable), e.g. HostName=192.168.1.7")
     ap.add_argument("--target-desc", help="--ssh: how reports describe the target, e.g. the board model and the connection")
     ap.add_argument("--ssh-cmd", help="--ssh: command that opens the target shell (testing the driver with a local shell)")
-    ap.add_argument("--esp32", metavar="DEV", help="host serial device of the ESP32 deadman board, given to the guest as its second serial port (/dev/ser2); for esp32:<case> jobs")
+    ap.add_argument("--esp32", metavar="DEV", help="with --ssh: the target's serial device wired to the board (e.g. /dev/ser1); otherwise the host serial device of the ESP32 deadman board, given to the guest as its second serial port (/dev/ser2); for esp32:<case> jobs")
     a = ap.parse_args()
     if a.ssh_cmd and not a.ssh: a.ssh = "local-test"
     if a.ssh:
@@ -141,8 +141,9 @@ def main():
             c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
         elif j.startswith("esp32:"):
             c = j[6:]
-            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop>")
-            jobs.append((j, f"esp32_{c}", f"sh ./qnx_esp32case.sh {c}", 200))
+            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop>")
+            if (c == "guest_stop") == bool(a.ssh) and c in ("guest_stop", "stack_stop"): sys.exit("guest_stop pauses the QEMU guest (not with --ssh); stack_stop is the real-target variant (needs --ssh)")
+            jobs.append((j, f"esp32_{c}", (f"ESPDEV={shlex.quote(a.esp32 or '')} " + (f"ARM_WAIT_S={int(os.environ['ARM_WAIT_S'])} " if os.environ.get("ARM_WAIT_S") else "") if a.ssh else "") + f"sh ./qnx_esp32case.sh {c}", 200))
         elif j.startswith("repro:"):
             _, variant, cycle, n, *how = j.split(":")
             if how not in ([], ["spawn"]): sys.exit("repro:<variant>:<cont|kill>:<n>[:spawn]")
@@ -214,10 +215,10 @@ def main():
         return con
 
     if any(j[0].startswith("esp32:") for j in jobs):
-        if not a.esp32: sys.exit("esp32 jobs need --esp32 DEV")
-        if a.ssh: sys.exit("--esp32 passes a host device into QEMU; on an SSH target give the case script ESPDEV instead")
+        if not a.esp32 and not a.ssh: sys.exit("esp32 jobs need --esp32 DEV")
+        if a.ssh and not a.esp32: sys.exit("esp32 jobs over --ssh need --esp32 DEV (the target's device, e.g. /dev/ser1)")
         if not all(j[0].startswith("esp32:") for j in jobs): sys.exit("run esp32 jobs on their own")
-    if a.esp32:
+    if a.esp32 and not a.ssh:
         if not os.access(a.esp32, os.R_OK | os.W_OK): sys.exit(f"--esp32: {a.esp32} is not readable and writable (attached with usbipd? user in the dialout group?)")
         qopt = Path(vm) / "local" / "qemu-options"
         if qopt.exists(): sys.exit(f"{qopt} already exists; not overwriting it")
@@ -264,13 +265,14 @@ def main():
                     con.send(c + "\r"); diag.append("$ " + c + "\n" + con.sync(30, c).split("\n", 1)[-1])
         if a.ssh:
             os.environ["EDGERT_ACCEL"] = a.target_label
+            os.environ["ESP_TARGET"] = a.target_label
             print("target over SSH, label:", a.target_label, flush=True)
         else:
             accel = "kvm" if re.search(r"(^|\s)--?enable-kvm(\s|$)", qline) else "tcg (no --enable-kvm on the QEMU command line)"
             print("QEMU acceleration:", accel, flush=True)
             os.environ["EDGERT_ACCEL"] = accel.split()[0]   # the repeat report keeps KVM statistics apart from TCG ones
             if a.kvm and accel.split()[0] != "kvm": failures.append("--kvm requested but the QEMU command line has no --enable-kvm: results are NOT KVM results")
-            if (a.kvm or a.esp32 or any(j[0].startswith("soak") for j in jobs)) and not (a.esp32 or "").startswith("/dev/pts/"):   # a pty = rehearsal: nothing under docs/
+            if (a.kvm or (a.esp32 and not a.ssh) or any(j[0].startswith("soak") for j in jobs)) and not (a.esp32 or "").startswith("/dev/pts/"):   # a pty = rehearsal: nothing under docs/
                 (ROOT / "docs" / "results" / "runtime" / f"qnx_accel_{stamp}.txt").write_text(f"# QEMU command line of the run {stamp} (pgrep -a, host side)\naccel={accel.split()[0]}\n{qline}\n")
         print("closing the SSH session ..." if a.ssh else "shutting QEMU down ...", flush=True)
     finally:

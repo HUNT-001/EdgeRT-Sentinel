@@ -1,0 +1,6 @@
+# No-press test 2026-12-07: does closing the ESP32 serial port on the Raspberry Pi reset the board? Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH; board on the Pi mini UART /dev/ser1 (GPIO14/15, TX/RX/GND only, no DTR/RTS wire). source: pi_reset_test_20261207_console.log.gz
+tool: drive_sim --esp32 /dev/ser1 --listen-ms N on the Pi; board reports read by one long-lived reader on the board USB-UART (host), open for the whole test
+closes on the Pi: 3 normal exits, 3 SIGKILL of the holder, 1 normal exit at the end (7 in all); nothing else held the port
+board boot lines seen by the host reader after the reader's own start: 0 of 7 closes
+board reset on close of the Pi serial port: 0 of 7
+the one boot line in the log is the reader's own open of the USB port at the start (that open resets the board; hence one reader for the whole run set)

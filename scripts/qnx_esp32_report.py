@@ -45,7 +45,7 @@ def one(c):
         armed_status = [s for s in status if s.get("state") == "ARMED"]
         if armed_status: row["max_gap_us"] = int(armed_status[-1]["max_gap_us"])
         return row
-    ref = inj if case != "guest_stop" else mark.get("before_guest_stop")
+    ref = inj if case not in ("guest_stop", "stack_stop") else mark.get("before_guest_stop", mark.get("before_stack_stop"))
     if case != "healthy" and ref is not None:   # a trip before the fault was injected is a false trip
         row["trips_before_inject"] = sum(1 for t in trips if int(t["last_sender_ms"]) < ref - 500)
     if case == "kill_drive":   # a boot line in the listener's output: the board was reset after the kill, so no trip can be read
@@ -61,10 +61,11 @@ def one(c):
             if not s: row["tripped"] = 0; return row
             gap, sender = int(s["trip_gap_us"]), int(s["trip_sender_ms"])
         row.update(tripped=1, trip_gap_us=gap, last_keepalive_after_inject_ms=sender - inj, inject_to_trip_ms=round(sender - inj + gap / 1000, 1))
-    if case == "guest_stop" and "before_guest_stop" in mark:
-        t = next((t for t in trips if int(t["last_sender_ms"]) >= mark["before_guest_stop"] - 100), None)
+    stop_at = mark.get("before_guest_stop", mark.get("before_stack_stop"))
+    if case in ("guest_stop", "stack_stop") and stop_at is not None:
+        t = next((t for t in trips if int(t["last_sender_ms"]) >= stop_at - 100), None)
         row["tripped"] = int(t is not None)
-        row["vm_paused_confirmed"] = int(any("VM status: paused" in x for x in L))
+        if case == "guest_stop": row["vm_paused_confirmed"] = int(any("VM status: paused" in x for x in L))
         if t:
             row["trip_gap_us"] = int(t["gap_us"])
             # the LED blinks blue again once the guest resumes; a BOOT press then re-arms by design, so judge the latch only up to that press
@@ -83,7 +84,10 @@ out.mkdir(parents=True, exist_ok=True)
 fields = list(dict.fromkeys(k for r in rows for k in r))
 with (out / f"esp32_{stamp}.csv").open("w", newline="") as f:
     w = csv.DictWriter(f, fields, lineterminator="\n"); w.writeheader(); w.writerows(rows)
+import os
 head = ("REHEARSAL with the software stand-in: NOT evidence about the board" if sim else
+        "ESP32-S3 board (UART0 to the Pi mini UART /dev/ser1, GPIO14/15, no DTR/RTS lines); drive_sim and the rest of the stack on the Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH"
+        if os.environ.get("ESP_TARGET") == "pi4" else
         "ESP32-S3 board on a real serial line; drive_sim and the rest of the stack in a QNX virtual machine")
 lines = [f"# External deadman runs {stamp}: {head}. source: esp32_{stamp}.csv"]
 for case in dict.fromkeys(r["case"] for r in rows):
