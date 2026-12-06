@@ -1,0 +1,6 @@
+# QNX sensor-fault reaction times, set 'pi4_20261206_prefix'. ms after the scripted fault onset, target clock (Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH). source: sensor_pi4_20261206_prefix.csv
+# logs: faults_20261206-042133_console.log.gz
+sensor_stale: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms n=3 min=180 median=180 max=180 | zero_applied_ms n=3 min=180 median=180 max=180 | back_normal_ms none | anchor_error_ms n=3 min=0 median=0 max=0
+dropout_recovery: n=3 of 3 captures | leave_normal_ms n=3 min=80 median=100 max=100 | safe_stop_ms n=3 min=260 median=280 max=280 | zero_applied_ms n=3 min=260 median=280 max=280 | back_normal_ms none
+invalid_frame: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms none | zero_applied_ms none | back_normal_ms n=3 min=580 median=580 max=600 | anchor_error_ms n=3 min=-20 median=0 max=0
+low_confidence: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms n=3 min=180 median=180 max=180 | zero_applied_ms n=3 min=180 median=180 max=180 | back_normal_ms none | anchor_error_ms n=3 min=0 median=0 max=0

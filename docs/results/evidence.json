@@ -4462,6 +4462,54 @@
      "board": "ESP32-S3 N16R8 external deadman <-> Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
      "connection": "UART0 (GPIO43 TX / GPIO44 RX) to the Pi mini UART /dev/ser1 (GPIO14/15), 3.3 V, 115200 8N1, shared GND, no DTR/RTS wire; Pi driven over Wi-Fi SSH; board reports also read on its USB-UART from the WSL host",
      "detail": "Run 4 had a BOOT press about 8.8 s after the trip, during the post-resume blue blink; the latch was judged up to that press."
+    },
+    {
+     "label": "Pi 4 sensor fault, stale data: SAFE STOP (min / median / max)",
+     "value": "180 / 180 / 180",
+     "unit": "ms",
+     "source": "docs/results/repeats/sensor_pi4_20261206_fixed_summary.txt",
+     "match": "sensor_stale: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms n=3 min=180 median=180 max=180",
+     "run": "faults x3 sensor scenarios (3 captures each), build with the latch-release fix",
+     "date": "2026-12-06",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "detail": "Target clock after the fault onset; event times are on the 20 ms control-cycle grid. n=3 per scenario."
+    },
+    {
+     "label": "Pi 4 sensor fault, low confidence: SAFE STOP (min / median / max)",
+     "value": "180 / 180 / 180",
+     "unit": "ms",
+     "source": "docs/results/repeats/sensor_pi4_20261206_fixed_summary.txt",
+     "match": "low_confidence: n=3 of 3 captures | leave_normal_ms n=3 min=0 median=0 max=0 | safe_stop_ms n=3 min=180 median=180 max=180",
+     "run": "faults x3 sensor scenarios (3 captures each), build with the latch-release fix",
+     "date": "2026-12-06",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "detail": "Target clock after the fault onset; event times are on the 20 ms control-cycle grid. n=3 per scenario."
+    },
+    {
+     "label": "Pi 4 sensor dropout: SAFE STOP (min / median / max)",
+     "value": "260 / 280 / 280",
+     "unit": "ms",
+     "source": "docs/results/repeats/sensor_pi4_20261206_fixed_summary.txt",
+     "match": "dropout_recovery: n=3 of 3 captures | leave_normal_ms n=3 min=80 median=100 max=100 | safe_stop_ms n=3 min=260 median=280 max=280",
+     "run": "faults x3 sensor scenarios (3 captures each), build with the latch-release fix",
+     "date": "2026-12-06",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "detail": "Onset is the scripted time (nothing arrives), so it carries the 20 ms grid error. n=3."
+    },
+    {
+     "label": "Pi 4 invalid sensor frame: return to NORMAL (min / median / max)",
+     "value": "580 / 580 / 580",
+     "unit": "ms",
+     "source": "docs/results/repeats/sensor_pi4_20261206_fixed_summary.txt",
+     "match": "back_normal_ms n=3 min=580 median=580 max=580",
+     "run": "faults x3 sensor scenarios (3 captures each), build with the latch-release fix",
+     "date": "2026-12-06",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "detail": "No SAFE STOP for this scenario. n=3."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."
