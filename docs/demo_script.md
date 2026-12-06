@@ -1,13 +1,11 @@
 # Demo script (target 4:00, limit 3:30 to 4:00)
 
-**Pending shots:** 0:45 (Raspberry Pi) and 2:05 (ESP32) cannot be recorded until those results land. Their narration
-is written for the expected behaviour; do not record or publish it unless the run shows it. Until then use the fallback
-given with each.
+Labels to show on screen, every time: **"QEMU / KVM virtual machine"** on any virtual-machine clip or number,
+**"Raspberry Pi 4, over Wi-Fi SSH"** on any Pi clip or number, and **"drive_sim: software model"** wherever a deadman
+output is shown. Workbench live mode is a host simulation and must not stand in for a QNX run.
 
-Rules for recording: every QEMU clip or number carries an on-screen "QEMU / KVM virtual machine" label. Workbench live
-mode is a host simulation and must not stand in for a QNX run.
-
-Replay shots use the workbench (`edgert workbench`, then **Recorded replay**) and its causal timeline.
+Replay shots use the workbench (`edgert workbench`, then **Recorded replay**) and its causal timeline. The Pi and board
+shots are filmed or taken from their logs; there is no workbench replay for them.
 
 ---
 
@@ -19,31 +17,35 @@ Replay shots use the workbench (`edgert workbench`, then **Recorded replay**) an
 
 ### 0:15 - 0:45 Architecture
 
-**Screen:** slide drawn from [architecture.md](architecture.md): five processes, `drive_sim`, ESP32-S3 marked PENDING.
+**Screen:** slide drawn from [architecture.md](architecture.md): five processes, `drive_sim` (software model), the
+ESP32-S3 with its output marked "not connected".
 
 > "Five processes. Motion control decides the speed, the risk engine advises it, and the actuator is the only place a
 > speed is applied. Telemetry has no control role. Supervision is independent: a safety process watches motion's
 > heartbeat, and the actuator watches the safety process. Behind the actuator is a deadman, modelled in software. An
-> external ESP32 deadman is built to cover the whole system dying, and is not yet tested on hardware."
+> external ESP32 board watches for the whole system dying; its output is not yet wired to anything."
 
-### 0:45 - 1:15 Healthy approach run on the Pi  **[PENDING: Raspberry Pi]**
+### 0:45 - 1:15 Healthy approach run on the Pi
 
-**Screen (when results land):** Pi on camera, console showing the `approach` run and its `MOTION summary` line.
+**Screen:** the Pi on camera, its console showing the `approach` run and the `MOTION summary` line
+(`cycles=476 misses=0 late=0 max_late_us=573`, from
+[run_20261206-005453_summary.txt](results/pi4/run_20261206-005453_summary.txt)). Label: Raspberry Pi 4, over Wi-Fi SSH.
 
-> "This is the healthy case on a Raspberry Pi 4. The robot approaches an obstacle, the risk engine lowers the speed
-> limit, and it stops. [Read cycles and deadline misses from this run's summary line.]"
+> "This is the healthy case on a Raspberry Pi 4, driven over Wi-Fi. The robot approaches an obstacle, the risk engine
+> lowers the speed limit, and it stops. 476 control cycles, no deadline misses."
 
-**Fallback:** replay `qnx_approach_rt_20261203-021657`, labelled QEMU. Say "on QNX in a virtual machine; the Raspberry Pi
-run is pending", not "on a Pi". This run ends in SAFE STOP for critical risk (speed 0, no deadline misses).
+If the run is filmed fresh, read the numbers from that run's own summary line. This recorded run is on the build before
+the latch-release fix; say "recorded 6 December" rather than implying it is the latest build.
 
 ### 1:15 - 1:45 Kill motiond
 
-**Screen:** replay `qnx_fault_kill_motiond_20261203-021216`; walk the causal timeline: injection, watchdog trip,
-actuator at zero.
+**Screen:** replay `qnx_fault_kill_motiond_20261203-021216` (virtual machine); walk the causal timeline: injection,
+watchdog trip, actuator at zero.
 
 > "I kill the motion controller. Its heartbeat stops. The safety process trips and commands the actuator directly,
-> without going through motion. In this run the trip shows a 67 millisecond heartbeat gap. Over the 30-pass runs, zero
-> speed was applied 47 to 72 milliseconds after the kill. This is a virtual machine, not hardware timing."
+> without going through motion. In this recording the heartbeat gap was 67 milliseconds. Over 30 runs in the virtual
+> machine, zero speed came 44 to 67 milliseconds after the kill; on the Pi, three runs, 56. The virtual machine is not
+> hardware timing, and three Pi runs are a first look."
 
 ### 1:45 - 2:05 Freeze actuatord
 
@@ -52,21 +54,24 @@ actuator at zero.
 > "Now the actuator itself freezes. No software command can reach it. The deadman stops seeing refreshes and drives the
 > output to zero. Here it is a software model; real hardware needs a real one."
 
-### 2:05 - 2:25 Freeze the whole OS  **[PENDING: ESP32]**
+### 2:05 - 2:25 Freeze the whole OS: the ESP32
 
-**Screen (when results land):** board and LED on camera, then the board's `ESP trip` report line.
+**Screen:** the board on camera, then its `ESP trip` report line (for example
+`ESP trip t_us=17111628 gap_us=100008 ...` in [set 1](results/esp32/esp32_20261206-034903_console.log.gz)). The onboard
+LED turns **steady red** when the board latches. Label: virtual machine stopped from the host, board on a USB-UART
+through QEMU passthrough.
 
-> "If the whole operating system freezes, everything I have shown stops with it. The ESP32 sits outside. Its keepalives
-> stop, it trips, and its enable output goes low: the LED goes dark."
+> "If the whole operating system freezes, everything inside it stops with it. The ESP32 sits outside. I stop the virtual
+> machine; the keepalives stop, and in 10 of 10 runs the board trips after 100 milliseconds and stays latched. Its output
+> is not wired to anything yet."
 
-**Setup note:** the dark LED must be an external LED on GPIO4 (with the pull-down). The onboard RGB LED turns **red** when
-latched, it does not go dark. The existing `guest_stop` case stops the QEMU machine from the host; there is no Pi
-whole-OS freeze method yet. If the shot uses the virtual machine, say so.
-
-**Fallback:** a slide reading "ESP32 external deadman: pending hardware run". No narration of an outcome:
-
-> "A frozen operating system is not covered by anything inside it. The external deadman for that case is built but not
-> yet tested on hardware."
+**Do not say or show:**
+- "the LED goes dark": the onboard LED goes red. A dark LED needs an external LED on GPIO4 with a pull-down, and no run
+  used one.
+- that the Pi was frozen: the Pi `stack_stop` case stops every process with SIGSTOP but the kernel keeps running, so
+  it is **not** an OS freeze. If a Pi clip is shown, label it "all processes stopped", and 10 of 10 trips in 100.001 to
+  100.009 ms.
+- a real OS freeze or kernel loss on the Pi: it was not tested.
 
 ### 2:25 - 2:40 Kill safetyd
 
@@ -77,21 +82,22 @@ whole-OS freeze method yet. If the shot uses the virtual machine, say so.
 
 ### 2:40 - 3:00 Restart without and with REARM_PENDING
 
-**Screen:** two columns, "without: drove with no reset, 10 / 10" and "with: 0 / 10".
+**Screen:** two columns, "without: drove with no reset, 10 / 10" and "with: 0 / 10" (virtual machine, emulation).
 
 > "Here is a hole I found. After a stop, restart the processes and they forget it. In 10 out of 10 runs the robot drove
 > again with no operator. With rearm-pending, a restarted process comes up stopped and needs a reset: 0 out of 10."
 
 ### 3:00 - 3:20 Tables
 
-**Screen, first 10 s:** fault table (ms after injection, min / median / max; QEMU TCG, n = 30 to 32).
+**Screen, first 10 s:** fault table (ms after injection, min / median / max; KVM virtual machine, n = 30; Pi column n = 3
+median, over Wi-Fi SSH).
 
-| Fault: kill ; freeze | Zero output |
-|---|---|
-| motiond | 47/59/72 ; 50/60/70 |
-| safetyd | 83/97/112 ; 75/92/111 |
-| actuatord (deadman model) | 77/91/113 ; 81/97/110 |
-| riskd | 181/189/199 ; 181/194/200 |
+| Fault: kill ; freeze | Zero output (VM) | Pi 4 (n = 3) |
+|---|---|---|
+| motiond | 44/56/67 ; 47/51/60 | 56 ; 58 |
+| safetyd | 82/94.5/106 ; 82/93.5/111 | 103 ; 102 |
+| actuatord (deadman model) | 77/88.5/111 ; 81/94/111 | 89 ; 92 |
+| riskd | 182/184/200 ; 180/186/200 | 192 ; 192 |
 
 **Screen, next 10 s:** IPC table from [ipc_optimisation.md](ipc_optimisation.md) (median / worst µs, verdict).
 
@@ -104,8 +110,8 @@ whole-OS freeze method yet. If the shot uses the virtual machine, say so.
 | CPU placement | 176 / 2858 | reverted |
 | mlockall | 74 / 2948 | reverted |
 
-> "Every fault was repeated about thirty times. I also tried five speed-ups. The two biggest made faults slower to
-> detect, so I took them out."
+> "Every fault was repeated thirty times in the virtual machine, three on the Pi. I also tried five speed-ups. The two
+> biggest made faults slower to detect, so I took them out."
 
 ### 3:20 - 3:35 Evidence viewer
 
@@ -117,12 +123,11 @@ source; show `INJECT t_ms 35790` and `DRIVE t_ms 35893` in `qnx_fault_kill_actua
 
 ### 3:35 - 3:50 Limits
 
-**Screen:** three bullets: virtual machine, Pi pending; 8 unexplained trips in about 580 captures; 5 kernel shutdowns.
+**Screen:** bullets: mostly a virtual machine, Pi n = 3 over Wi-Fi; 8 unexplained trips in about 580 runs; 5 kernel
+shutdowns; deadman is a software model; board output not connected; prototype, not certified.
 
-> "Limits. These results are from a virtual machine; the Pi is pending. Eight trips in about 580 runs are unexplained.
-> The QNX kernel shut down five times after a process freeze. This is a prototype, not a certified system."
-
-When Pi results land, replace the second sentence with what they show, from `evidence.json`.
+> "Limits. Mostly a virtual machine; the Pi has three runs per fault, over Wi-Fi. Eight trips in 580 runs are
+> unexplained, the kernel shut down five times, the deadman is a software model, and the board drives nothing."
 
 ### 3:50 - 4:00 Repository and CI
 
@@ -130,15 +135,14 @@ When Pi results land, replace the second sentence with what they show, from `evi
 
 > "Code, logs and checks are in the repository."
 
-**Before recording:** push the branch and confirm the CI run on screen is green and is for the commit being shown. Local
-`main` is ahead of `origin/main`, so the public repository does not yet hold this work.
+**Before recording:** confirm the CI run on screen is green and is for the commit being shown (CI was green on
+`e98e51b`; any later push needs its own run).
 
 ---
 
 ## Before recording
 
-- [ ] Pi results in `evidence.json`, or use the 0:45 fallback
-- [ ] ESP32 results in `evidence.json`, or use the 2:05 fallback
 - [ ] Each replay recording opens and its timeline shows the narrated events
-- [ ] Rehearse with a timer; narration has not been timed
-- [ ] CI green on the pushed commit
+- [ ] Board shot: LED red on trip, the `ESP trip` line visible, no "dark LED" claim
+- [ ] Rehearse with a timer; the narration has not been timed aloud (the limits segment is the tightest, about 2.5 words a second)
+- [ ] CI green on the commit shown

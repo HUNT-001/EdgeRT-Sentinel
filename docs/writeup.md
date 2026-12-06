@@ -1,7 +1,8 @@
 # EdgeRT Sentinel: write-up
 
-Every number below is in `docs/results/evidence.json` with its source file, except the external-deadman board figures, which cite `docs/results/esp32/`. "QNX" means QNX 8.0 on x86_64 under QEMU
-emulation or KVM: software behaviour in a virtual machine, not target-hardware timing.
+Every number below is in `docs/results/evidence.json` with its source file. Three kinds of result appear, and each is
+labelled where it is used: **virtual machine** (QNX 8.0 on x86_64 under QEMU, TCG emulation or KVM; software
+behaviour, not target-hardware timing), **Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH**, and an **ESP32-S3 board**.
 
 ## Problem
 
@@ -20,6 +21,9 @@ sensor_replayd -> motiond (50 Hz) <-> riskd
                      |  refresh
                      v
                   drive_sim (software model of a hardware deadman)
+                     |  keepalive (serial)
+                     v
+                  ESP32-S3 external deadman
 motiond, actuatord, safetyd -> telemetryd (no control role)
 ```
 
@@ -28,6 +32,8 @@ motiond, actuatord, safetyd -> telemetryd (no control role)
 - `actuatord` watches `safetyd` in turn and latches by itself if it disappears.
 - Calls to servers that may be frozen are bounded by a worker thread with a deadline.
 - Telemetry never blocks a sender.
+- `drive_sim` is a software model of a deadman, not hardware. The ESP32-S3 board is the one external, independent
+  deadman; its enable output was not connected to anything in any run.
 
 Diagram: [architecture.md](architecture.md). Contracts and transition tables: [contracts.md](contracts.md). Failure modes:
 [fmea.md](fmea.md).
@@ -39,44 +45,75 @@ One finding was specific to this model: a client blocked in REPLY state is not r
 server is stopped, so a SIGSTOP'd `riskd` or `actuatord` stalled the control loop until I moved those calls to a worker
 thread with a deadline.
 
-## Fault results on QNX
+## Fault results
 
-At least 30 runs per case; 430 captures in total, including four sensor-fault scenarios not shown here. Times are ms from injection, min / median / max.
+Virtual machine, QEMU with KVM, final build: 30 runs per case, 420 captures in total, none lost
+([summary](results/repeats/faults_20261205-final30_summary.txt)). Times are ms from injection, min / median / max. The
+Raspberry Pi 4 column is **n = 3 per case, measured over Wi-Fi SSH**, median with range, on the build with the
+latch-release fix ([summary](results/repeats/faults_20261206-234649_summary.txt)); it is a first look, not a distribution.
 
-| Fault (kill ; freeze) | Caught by | Detection | Zero output |
-|---|---|---|---|
-| motiond | safetyd watchdog | 46/57/70 ; 48/57/66 | actuatord 47/59/72 ; 50/60/70 |
-| safetyd | actuatord supervision | 83/97/111 ; 75/92/111 | actuatord 83/97/112 ; 75/92/111 |
-| actuatord | motiond, drive_sim | controller 102/161/201 ; 102/165/211 | drive_sim 77/91/113 ; 81/97/110 |
-| riskd | motiond | 3/38/97 ; 13/60/100 | actuatord 181/189/199 ; 181/194/200 |
-| telemetryd | nothing needed | none | none |
+| Fault (kill ; freeze) | Caught by | Detection (VM) | Zero output (VM) | Zero output (Pi 4, n = 3) |
+|---|---|---|---|---|
+| motiond | safetyd watchdog | 44/56/67 ; 47/51/60 | actuatord 44/56/67 ; 47/51/60 | 56 (56-56) ; 58 (58-59) |
+| safetyd | actuatord supervision | 82/94.5/106 ; 82/93.5/111 | actuatord 82/94.5/106 ; 82/93.5/111 | 103 (102-105) ; 102 (92-102) |
+| actuatord | motiond, drive_sim | controller 181/187/194 ; 181/186.5/204 | drive_sim 77/88.5/111 ; 81/94/111 | drive_sim 89 (89-99) ; 92 (92-102) |
+| riskd | motiond | 80/84/94 ; 80/85/95 | actuatord 182/184/200 ; 180/186/200 | 192 (192-193) ; 192 (192-192) |
+| telemetryd | nothing needed | none | none | none |
 
-An operator reset after `safetyd` is killed is refused (single run). These distributions were measured before
-REARM_PENDING and batched telemetry were added and were not repeated at 30 runs afterwards. Smaller reruns on the final
-configuration under KVM are in [ipc_optimisation.md](ipc_optimisation.md).
+Input faults (VM, n = 30, ms from the scripted onset, [summary](results/repeats/sensor_kvm_final30_summary.txt)): stale
+data reaches SAFE STOP at 180 / 180 / 181; a dropout at 259 / 260 / 261 from the first missing frame; low confidence at
+180 / 180 / 181. An **invalid frame only degrades** (0 / 0 / 1 ms) and the controller is back to NORMAL about 580 ms
+later; it does not stop. The same four cases ran on the Pi (n = 3) but no reaction times were computed for them.
+
+An operator reset after `safetyd` is killed is refused (single run). I also found that a latch release `actuatord`
+refused was answered like an accepted one, so `safetyd` told the operator OK while the actuator stayed latched. That is
+fixed (explicit refusal reply, `safetyd` accepts only a matching ack), with a QNX check and a 60-capture regression
+([safety_policy.md](safety_policy.md)). These distributions were taken before that fix; the regression is small (n = 3
+per case) and not pooled with them. The older TCG 30-pass set of 2026-12-02 is superseded by the table above.
 
 ## A restart must not clear a stop (REARM_PENDING)
 
 The latch lived only in process memory. After a `safetyd` trip I restarted `actuatord`, `safetyd` and `motiond`: the new
 processes knew nothing, and the stack drove again with no operator reset in **10 of 10** runs (up to 1000 mm/s). With
 REARM_PENDING each of the three leaves a start marker; a restarted one comes up stopped and leaves only through the
-operator reset with healthy inputs. Same test: drove before the reset in **0 of 10** runs. It is on by default in the
-stack scripts, off in the bare binaries and in the workbench. The marker is a file in RAM, not a non-volatile latch.
+operator reset with healthy inputs. Same test: drove before the reset in **0 of 10** runs (virtual machine, TCG). It is on
+by default in the stack scripts, off in the bare binaries and in the workbench. The marker is a file in RAM, not a
+non-volatile latch.
 
 ## External deadman on a real board
 
-An ESP32-S3 holds an enable output only while keepalives arrive, and latches after 100 ms of silence. 40 runs, with the board real and the rest of the stack in a QNX virtual machine under KVM
-([summary](results/esp32/esp32_20261206-034903_summary.txt)):
+An ESP32-S3 holds an enable output only while keepalives arrive from `drive_sim`, and latches after 100 ms of silence.
+Two sets of 40 runs (10 per case, 40 of 40 armed each). **The board's output pin was not connected to anything**, so this
+shows what the board decides, not that anything stops. "Injection to trip" mixes target and board clocks.
 
-- Frozen `actuatord`: tripped in 10 of 10; injection to trip 144 / 163 / 183 ms (min / median / max, guest and board clocks mixed).
-- Whole guest stopped: tripped in 10 of 10 after 100.0 ms of board-clock silence, latched until a button press.
+**Set 1, 2026-12-06: serial line through QEMU passthrough.** Board on a USB-UART adapter, the rest of the stack in a
+QNX virtual machine under KVM ([summary](results/esp32/esp32_20261206-034903_summary.txt)):
+
+- Frozen `actuatord`: tripped 10 of 10; injection to trip 144 / 163 / 183 ms.
+- Whole virtual machine stopped from the QEMU monitor: tripped 10 of 10 after 100.0 ms of board-clock silence, latched
+  until a button press.
 - Healthy runs: no trip in 10, but the largest keepalive gap was **87.9 ms against the 100 ms timeout**.
 - **One false trip in the 40 armed runs**, about 1.6 s before anything was injected. Cause unknown.
-- Killed `drive_sim`: **not measured**. The board reset in 10 of 10 and came up latched.
-- A test without button presses shows the board resets when the last descriptor on the serial port closes (normal exit or `SIGKILL`) and not while another holds it open
-  ([reset test](results/esp32/reset_test_20261206-041716_summary.txt)). The suspected path, DTR/RTS auto-reset, is **unverified**.
+- Killed `drive_sim`: **not measured**. The board reset in 10 of 10 and came up latched. A test without button presses
+  shows the board resets when the last descriptor on the serial port closes
+  ([reset test](results/esp32/reset_test_20261206-041716_summary.txt)); the suspected path, DTR/RTS auto-reset, is
+  **unverified**.
 
-Nothing was wired to the output, so this shows what the board decides, not that anything stops.
+**Set 2, 2026-12-07: the Raspberry Pi 4's mini UART** (`/dev/ser1`, GPIO14/15, TX/RX/GND only, no DTR/RTS wire; the whole
+stack on the Pi, measured over Wi-Fi SSH; [summary](results/esp32/esp32_20261207-045133_summary.txt)):
+
+- Healthy: 0 of 10 false trips; the largest keepalive gap was 32.3 / 36.4 / 41.9 ms against 100 ms (set 1 reached 87.9 ms).
+- Frozen `actuatord`: tripped 10 of 10; injection to trip 169 / 179 / 190 ms; no trip before an injection in 30 armed fault runs.
+- Killed `drive_sim`: tripped 10 of 10; injection to trip 81 / 89 / 98 ms; board reset after the kill 0 of 10 (0 of 7
+  resets when the Pi closed the port, [reset test](results/esp32/pi_reset_test_20261207_summary.txt)).
+- `stack_stop`: every process stopped with SIGSTOP for 8 s. Tripped 10 of 10 after 100.001 / 100.002 / 100.009 ms of
+  board-clock silence, latched until the next press 10 of 10. **This is not an OS freeze**: the kernel keeps running.
+  In run 4 a BOOT press about 8.8 s after the trip re-armed the board, so that latch was judged only up to the press.
+- Link test, no press: 1000 keepalives counted by the board, 0 bad, 25 of 25 report lines well-formed
+  ([link test](results/esp32/link_test_20261207_summary.txt)). UART framing counters are not available.
+
+Not measured: a real OS freeze or kernel loss on the Pi, a killed `actuatord` with the board, a lost serial link, CPU
+load during the board runs, and the cause of the set-1 false trip (it did not recur in set 2).
 
 ## Timing on QNX
 
@@ -84,14 +121,15 @@ Nothing was wired to the output, so this shows what the board decides, not that 
 
 | Run | cycles | deadline misses | late cycles | max release lateness |
 |---|---|---|---|---|
-| TCG, 2026-11-22 (older runtime) | 30127 | 0 | 0 | 3382 µs |
-| TCG, 2026-12-01 | 30076 | 0 | 3 | 8793 µs |
-| TCG, 2026-12-03 | 30076 | 0 | 3 | 9243 µs |
-| KVM 1 | 30075 | 0 | 1 | 9382 µs |
-| KVM 2 | 30075 | 0 | 0 | 3720 µs |
-| KVM, final configuration | 30075 | 0 | 1 | 5554 µs |
+| VM, TCG, 2026-11-22 (older runtime) | 30127 | 0 | 0 | 3382 µs |
+| VM, TCG, 2026-12-01 | 30076 | 0 | 3 | 8793 µs |
+| VM, TCG, 2026-12-03 | 30076 | 0 | 3 | 9243 µs |
+| VM, KVM 1 | 30075 | 0 | 1 | 9382 µs |
+| VM, KVM 2 | 30075 | 0 | 0 | 3720 µs |
+| VM, KVM, final configuration | 30075 | 0 | 1 | 5554 µs |
+| Raspberry Pi 4, over Wi-Fi SSH, single run (build before the latch-release fix) | 30075 | 0 | 0 | 565 µs |
 
-- Maximum lateness varies from run to run; a margin cannot be read off one run.
+- Maximum lateness varies from run to run; a margin cannot be read off one run. One Pi run does not show the Pi's margin.
 - With logs on the emulated disk the whole stack stalled and `safetyd` tripped (heartbeat gap 168 ms). The stop worked,
   the run did not complete cleanly.
 - IPC round trip to `riskd` (TCG): p50 82.4 µs, p99 193.2 µs, max 882.2 µs.
@@ -117,34 +155,41 @@ The two larger gains were given up because faults were detected later. Details a
 One fixed-point specification, three implementations (Python, C++, HLS) required to agree bit for bit: 10,096
 equivalence vectors with 0 errors, and 1125 frames over QNX IPC with 0 mismatches. C synthesis for an Artix-7
 xc7a100t: II = 1, 21,213 LUT (33%), 20 DSP, estimated clock 6.603 ns against an 8 ns target. These are synthesis
-estimates; nothing has run on a board.
+estimates; nothing has run on an FPGA board.
 
 ## Limits
 
-- **Virtual machine only.** QEMU (TCG, later KVM) on a Windows/WSL2 host. No target hardware and no real-time claim
+- **Mostly a virtual machine.** Most results are QEMU (TCG, later KVM) on a Windows/WSL2 host. The Raspberry Pi 4
+  results are n = 3 per fault case, one run each for `approach` and the soak, all over Wi-Fi SSH. No real-time claim
   beyond the captures. This is a research prototype and claims compliance with no standard.
-- **8 unexplained safety trips in about 580 captures** (4 of 430, 2 of 80, 2 of 70, all TCG, all in the fail-safe
-  direction). A stall of the whole guest is suspected, not proven. The later KVM stress and concurrent sets had 0 in 108.
-  That difference is too small to show that KVM removes them.
+- **`drive_sim` is a software model of a deadman**, and it would not catch a loop that keeps pulsing while wedged.
+  The ESP32-S3 deadman is real hardware but its output was never connected to an actuator or relay.
+- **The two board sets differ.** Set 1 went through QEMU serial passthrough, set 2 through the Pi's mini UART. The
+  set-1 false trip, the 87.9 ms keepalive gap and the reset on port close did not appear in set 2, and the cause of
+  the differences is not established. `stack_stop` is not an OS freeze; no real freeze or kernel loss was tested on the
+  Pi. The board itself failing is not covered.
+- **Unexplained safety trips.** 8 in about 580 TCG captures (4 of 430, 2 of 80, 2 of 70), all in the fail-safe
+  direction. On KVM: 1 of 420 (final 30-pass set) and 1 of 60 (latch-fix regression), both a freeze-`motiond` run
+  that tripped before its injection. On the Pi: 0 of 42. A stall of the whole guest is suspected, not proven.
 - **QNX kernel shutdown on SIGSTOP (open, serious).** Five kernel shutdowns so far (1 TCG, 4 KVM), all at the same
-  instruction in `nto_process`, each right after the injector sent SIGSTOP, which is how the freeze faults are made. No
-  cause found and no minimal reproduction. Silent guest hangs have also cost jobs, mostly around SIGSTOP. Nothing inside
-  the guest can act once the kernel is gone.
+  instruction in `nto_process`, each right after the injector sent SIGSTOP, which is how the freeze faults are made. A
+  standalone program with no EdgeRT code did not reproduce it in 120,000 SIGSTOP cycles. No cause found. Silent guest
+  hangs have also cost jobs, mostly around SIGSTOP. None occurred in the 30 freeze captures on the Pi or the 420 KVM
+  captures of the final set, which does not show it cannot happen. Nothing inside the guest can act once the kernel is gone.
 - **No reconnect after a lone restart.** Clients connect once at start; a restarted `riskd`, `actuatord` or `safetyd`
   is never used again until the stack is restarted.
-- A frozen or dead `actuatord` cannot apply a stop. Real hardware needs a deadman at the drive; `drive_sim` only models
-  it, and would not catch a loop that keeps pulsing while wedged. An external ESP32-S3 deadman has run on a board (above), with one false trip,
-  a small timing margin, a reset when its serial port closes, and nothing wired to its output.
 - `safetyd` is one process and actuatord does not authenticate who releases its latch.
 - Thresholds are engineering choices, not derived from a standard or validated on a plant.
 - Load was tested with CPU burners and a telemetry flood, not with an overload of both CPUs above the stack priorities.
+- The Pi has 4 cores and the stress cases were chosen for the virtual machine's 2.
 - The HLS reports that `evidence.json` cites are not in git, so a clean clone lists those entries as not verified.
 
 ## Future work
 
-- **Raspberry Pi 4 run (pending):** the same fault set on QNX on real hardware, to replace emulated timing with measured
-  timing. The binaries cross-compile for AArch64; nothing has run on a Pi ([rpi_bringup.md](rpi_bringup.md)).
-- **ESP32-S3 external deadman:** redo the killed-sender case on the Raspberry Pi UART wiring, find the cause of the false trip, and wire the output to something that stops.
+- **Raspberry Pi 4:** the fault set at n = 30 per case instead of 3, the input-fault timings, a CPU-load run, and a real
+  OS freeze or kernel-loss test with the board attached.
+- **ESP32-S3 external deadman:** wire the output to something that stops, find the cause of the set-1 false trip, test a
+  killed `actuatord` and a lost serial link with the board.
 - **Runtime assurance under ROS 2 or AI planners:** keep this stack as the independent layer that bounds and stops the
   speed command, with the planner as an untrusted source above it. Nothing of this is built or tested.
 - Reconnect logic, so a lone restarted service can rejoin without a stack restart.
@@ -157,4 +202,4 @@ A workbench screenshot (host processes with a simulated plant, not QNX):
 ![interactive](results/workbench/interactive_dark.png)
 
 - Demo video: not recorded yet.
-- Team: solo entry by [your name] (HUNT-001).
+- Team: solo entry by Vakkalagadda Tanush Pavan (HUNT-001).

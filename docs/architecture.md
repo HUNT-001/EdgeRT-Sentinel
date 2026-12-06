@@ -1,12 +1,13 @@
 # Architecture
 
-QNX 8.0 processes joined by synchronous messages and pulses. All results so far come from one virtual machine (QEMU,
-x86_64). Two things are **pending**: the Raspberry Pi 4 (the binaries cross-compile, nothing has run on it) and the
-ESP32-S3 external deadman (firmware compiles, it has not run on a board).
+QNX 8.0 processes joined by synchronous messages and pulses. The same stack has run in a virtual machine (QEMU, x86_64,
+TCG or KVM) and on a Raspberry Pi 4 (4 GB, measured over Wi-Fi SSH; n = 3 per fault case). An ESP32-S3 external deadman
+has run on a real board in two ways: through QEMU serial passthrough from the virtual machine, and on the Pi's mini UART.
+Its enable output is not connected to anything, and `drive_sim` is a software model of a deadman.
 
 ```mermaid
 flowchart TB
-    subgraph guest["QNX 8.0: x86_64 virtual machine today, Raspberry Pi 4 PENDING"]
+    subgraph guest["QNX 8.0: x86_64 virtual machine (KVM or TCG), or Raspberry Pi 4"]
         direction TB
         sensor["sensor_replayd (prio 30)<br/>scenario source"]
         opctl["opctl<br/>operator reset"]
@@ -31,15 +32,15 @@ flowchart TB
         act -. "batched events" .-> tele
     end
 
-    esp["ESP32-S3 external deadman<br/>enable output (GPIO4)<br/>PENDING"]
-    drive -. "PENDING: serial keepalive every 20 ms (--esp32)" .-> esp
+    esp["ESP32-S3 external deadman<br/>enable output (GPIO4): not connected"]
+    drive -. "serial keepalive every 20 ms (--esp32): QEMU passthrough, or Pi mini UART /dev/ser1" .-> esp
 
-    classDef pending stroke-dasharray: 6 4,fill:none;
-    class esp pending;
+    classDef unwired stroke-dasharray: 6 4;
+    class esp unwired;
 ```
 
 Solid arrows are messages (the caller waits for a reply), dotted arrows are pulses or non-blocking sends, and the thick
-arrow is the stop path that does not pass through `motiond`.
+arrow is the stop path that does not pass through `motiond`. The dashed box marks a board whose output drives nothing.
 
 ## IPC paths
 
@@ -60,13 +61,15 @@ Priorities are the SCHED_FIFO values the stack scripts pass with `RT=1`.
 | `safetyd` | `motiond` heartbeat counter | 60 ms | SAFE STOP sent to `actuatord` | `actuatord` failing |
 | `actuatord` command timeout | `motiond` commands | 100 ms | apply 0 (not latched) | commands that keep arriving but are wrong |
 | `actuatord` supervision | `safetyd` pulses | 100 ms | latch SAFE STOP | `actuatord` failing |
-| `drive_sim` (model) | `actuatord` refresh | 100 ms | output 0 | guest freeze or kernel loss; a wedged loop that keeps refreshing |
-| ESP32-S3 (**pending**) | keepalives from `drive_sim` | 100 ms | enable low, latched; button to re-arm | failure of the board itself |
+| `drive_sim` (software model, not hardware) | `actuatord` refresh | 100 ms | output 0 | guest freeze or kernel loss; a wedged loop that keeps refreshing |
+| ESP32-S3 (real board, **output not connected**) | keepalives from `drive_sim` | 100 ms | enable low, latched; button to re-arm | failure of the board itself; a lost serial link was not tested |
 
 `drive_sim` runs inside the same guest as everything it protects against, so it stops when the guest does. Covering that
 case is the job of the external deadman: `drive_sim --esp32` sends a keepalive only while its own deadman is healthy.
-The ESP32 row is the design, not a result; until results land, treat the case as uncovered ([fmea.md](fmea.md),
-[board notes](../hw/esp32_deadman/README.md)). Pi bring-up: [rpi_bringup.md](rpi_bringup.md).
+The board tripped on a stopped virtual machine (10 of 10) and on every process stopped with SIGSTOP on the Pi
+(`stack_stop`, 10 of 10; the kernel keeps running, so this is **not** an OS freeze). A real OS freeze or kernel loss on
+the Pi was not tested, and the board's output drives nothing, so a trip stops no actuator yet. Results and limits:
+[fmea.md](fmea.md), [board notes](../hw/esp32_deadman/README.md). Pi bring-up: [rpi_bringup.md](rpi_bringup.md).
 
 ## Restart
 

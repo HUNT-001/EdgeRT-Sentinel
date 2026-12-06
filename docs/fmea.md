@@ -1,44 +1,48 @@
 # Failure modes and effects
 
-Scope: the QNX runtime under QEMU (x86_64); the ESP32 section also uses a real board. Times are emulated, not target-hardware timing, and the table makes no
-compliance claim. There is no severity or likelihood scoring.
+Scope and labels. There is no severity or likelihood scoring and no compliance claim.
 
-Times are ms from injection, **min / median / max**, copied from [evidence.json](results/evidence.json). Unless a row says
-otherwise they come from the 30-pass run of 2026-12-02 (n = 30-32 per case, TCG,
-[summary](results/repeats/faults_20261202-repeat30_summary.txt)). That run predates REARM_PENDING, the timing statistics
-and batched telemetry, and was not repeated at n = 30 on the final binaries (a later KVM fault set at n = 3 gave 41 of 42
-captures, one job lost: [summary](results/repeats/faults_20261204-192511_summary.txt)). "Drive" is the output of `drive_sim`, a
-software model of a hardware deadman.
+- **Virtual machine (QEMU/KVM, x86_64):** most rows. Times are from a virtual machine, not target-hardware timing.
+- **Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH:** n = 3 per fault case, a first look and not a distribution (section below).
+- **ESP32-S3 external deadman:** a real board, in two sets of runs (sections below).
+- **`drive_sim` is a software model** of a hardware deadman, not hardware. Its "drive" times are the model's output.
 
-## Process faults
+Times are ms from injection, **min / median / max**, from [evidence.json](results/evidence.json). Process and input rows come
+from the final-build KVM 30-pass set, 420 captures with no job lost
+([summary](results/repeats/faults_20261205-final30_summary.txt)). That set predates the latch-release fix
+([safety_policy.md](safety_policy.md)); the same cases ran again on the fixed build (60 captures, n = 3 per case,
+[summary](results/repeats/faults_20261206-132710_summary.txt)) and are not pooled with it. Concurrent-fault and restart
+rows are older TCG (emulation) sets and say so.
+
+## Process faults (KVM, n = 30)
 
 | Failure mode | Effect | Detecting mechanism | Measured (ms) | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| motiond killed | no new commands; SAFE STOP latched | safetyd heartbeat watchdog (60 ms) | trip 46 / 57 / 70; zero applied 47 / 59 / 72; drive 48 / 60 / 73 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | depends on safetyd and actuatord being alive; no restart or reconnect |
-| motiond frozen | same | same | trip 48 / 57 / 66; zero applied 50 / 60 / 70; drive 50 / 60 / 70 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same |
-| safetyd killed | watchdog gone; actuatord latches, motiond follows; operator reset refused | actuatord supervisor pulse timeout (100 ms) | detect 83 / 97 / 111; zero applied 83 / 97 / 112; drive 84 / 97 / 112 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [reset refused, 1 run](results/runtime/qnx_reset_refusal_20261203-021639_stack.txt) | no reconnect to a restarted safetyd; stack restart needed |
-| safetyd frozen | same | same | detect 75 / 92 / 111; zero applied 75 / 92 / 111; drive 75 / 93 / 112 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; refused reset with a frozen safetyd is host-tested only |
-| actuatord killed | **no software can apply a new speed**; motiond latches SAFE STOP (ACTUATOR_TIMEOUT) | motiond (5 failed calls); drive deadman (100 ms) | controller 102 / 161 / 201; drive 77 / 91 / 113; no actuator command possible | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | **needs a hardware deadman**; `drive_sim` is only a model |
-| actuatord frozen | same | same | controller 102 / 165 / 211; drive 81 / 97 / 110; no actuator command possible | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; a loop that keeps refreshing while wedged would not be caught |
-| riskd killed | no risk result; SAFE STOP | motiond timed call (10 ms), then 10 unhealthy cycles | controller leaves NORMAL 3 / 38 / 97; zero applied 181 / 189 / 199 (n = 30); drive 181 / 190 / 200 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | up to about 200 ms before zero speed, by policy |
-| riskd frozen | same | same (worker thread bounds the call) | controller leaves NORMAL 13 / 60 / 100; zero applied 181 / 194 / 200; drive 181 / 194 / 201 | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | same; jobs have been lost right after SIGSTOP (see kernel shutdown) |
-| telemetryd killed | events lost, no control effect | counted (`tele_dropped` / `tele_failed`); not a safety fault | none (31 runs, no state change) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt) | loss of the record; batching can lose up to 20 ms of events at process exit |
-| telemetryd frozen | same | same | none (30 runs, no state change) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt) | same |
+| motiond killed | no new commands; SAFE STOP latched | safetyd heartbeat watchdog (60 ms) | trip 44 / 56 / 67; zero applied 44 / 56 / 67; drive 44 / 56 / 67 | [final30](results/repeats/faults_20261205-final30_summary.txt) | depends on safetyd and actuatord being alive; no restart or reconnect |
+| motiond frozen | same | same | trip 47 / 51 / 60; zero applied 47 / 51 / 60; drive 47 / 51 / 60 (n = 29) | [final30](results/repeats/faults_20261205-final30_summary.txt) | same; one capture had a trip 5.5 s before its injection and is not counted |
+| safetyd killed | watchdog gone; actuatord latches, motiond follows; operator reset refused | actuatord supervisor pulse timeout (100 ms) | detect 82 / 94.5 / 106; zero applied 82 / 94.5 / 106; drive 82 / 94.5 / 106; controller leaves NORMAL 176 / 185 / 196 | [final30](results/repeats/faults_20261205-final30_summary.txt), [reset refused, 1 run](results/runtime/qnx_reset_refusal_20261203-021639_stack.txt) | no reconnect to a restarted safetyd; stack restart needed |
+| safetyd frozen | same | same | detect 82 / 93.5 / 111; zero applied 82 / 93.5 / 111; drive 82 / 93.5 / 111; controller leaves NORMAL 163 / 185 / 196 | [final30](results/repeats/faults_20261205-final30_summary.txt) | same; refused reset with a frozen safetyd is host-tested only |
+| actuatord killed | **no software can apply a new speed**; motiond latches SAFE STOP (ACTUATOR_TIMEOUT) | motiond (5 failed calls); drive deadman (100 ms) | controller 181 / 187 / 194; drive 77 / 88.5 / 111; no actuator command possible | [final30](results/repeats/faults_20261205-final30_summary.txt) | **needs a hardware deadman**; `drive_sim` is only a model |
+| actuatord frozen | same | same | controller 181 / 186.5 / 204; drive 81 / 94 / 111; no actuator command possible | [final30](results/repeats/faults_20261205-final30_summary.txt) | same; a loop that keeps refreshing while wedged would not be caught |
+| riskd killed | no risk result; SAFE STOP | motiond timed call (10 ms), then 10 unhealthy cycles | controller leaves NORMAL 80 / 84 / 94; zero applied 182 / 184 / 200; drive 182 / 184 / 200 | [final30](results/repeats/faults_20261205-final30_summary.txt) | up to about 200 ms before zero speed, by policy |
+| riskd frozen | same | same (worker thread bounds the call) | controller leaves NORMAL 80 / 85 / 95; zero applied 180 / 186 / 200; drive 180 / 186 / 200 | [final30](results/repeats/faults_20261205-final30_summary.txt) | same; jobs have been lost right after SIGSTOP (see kernel shutdown) |
+| telemetryd killed | events lost, no control effect | counted (`tele_failed` 120 in every run); not a safety fault | none (30 runs, no state change, 0 deadline misses) | [final30](results/repeats/faults_20261205-final30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt) | loss of the record; batching can lose up to 20 ms of events at process exit |
+| telemetryd frozen | same | same | none (30 runs, no state change, 0 deadline misses) | [final30](results/repeats/faults_20261205-final30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt) | same |
 
-## Input faults
+## Input faults (KVM, n = 30)
 
-The 30-pass run records the final state of these cases but evidence.json holds **no latency distribution** for them.
+Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm_final30_summary.txt)).
 
-| Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
+| Failure mode | Effect | Detecting mechanism | Measured (ms) | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| Sensor stale (old timestamp) | DEGRADED, then SAFE STOP | input age > 100 ms for 10 cycles (SENSOR_STALE) | SAFE STOP in 30 / 30; latency not aggregated | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | 2 of these 30 captures also had an unexplained trip; a wrong but fresh timestamp is not detected |
-| Sensor dropout, then recovery | SAFE STOP stays latched after frames return | input age | SAFE STOP in 30 / 30; latency not aggregated | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | a dropout shorter than the limits only degrades |
-| Invalid frame | frame never evaluated; SAFE STOP | risk core rejects it (RISK_INVALID) | SAFE STOP in 30 / 30; latency not aggregated | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt) | only frames flagged or out of range; a plausible wrong value passes |
-| Low confidence | SAFE STOP | risk response not usable (RISK_INVALID) | SAFE STOP in 30 / 30; latency not aggregated | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [capture](results/runtime/qnx_low_confidence_20261201-125051_stack.txt) | depends on the sensor reporting its confidence honestly; one sensor, no cross-check |
+| Sensor stale (old timestamp) | DEGRADED, then SAFE STOP | input age > 100 ms for 10 cycles (SENSOR_STALE) | SAFE STOP 180 / 180 / 181; zero applied 180 / 180 / 181 | [sensor set](results/repeats/sensor_kvm_final30_summary.txt) | a wrong but fresh timestamp is not detected |
+| Sensor dropout, then recovery | DEGRADED, then SAFE STOP; no return to NORMAL recorded after frames resumed | input age | leaves NORMAL 79 / 80 / 81; SAFE STOP 259 / 260 / 261 (from the first missing frame) | [sensor set](results/repeats/sensor_kvm_final30_summary.txt) | a dropout shorter than the limits only degrades |
+| Invalid frame | **DEGRADED only, no SAFE STOP**; back to NORMAL about 580 ms later | risk core rejects it (RISK_INVALID) | DEGRADED 0 / 0 / 1; NORMAL again 579 / 580 / 581 | [sensor set](results/repeats/sensor_kvm_final30_summary.txt) | one rejected frame limits speed (DEGRADED limit, [safety_policy.md](safety_policy.md)) but does not stop; only flagged or out-of-range frames; a plausible wrong value passes |
+| Low confidence | SAFE STOP | risk response not usable (RISK_INVALID) | SAFE STOP 180 / 180 / 181; zero applied 179 / 180 / 180 | [sensor set](results/repeats/sensor_kvm_final30_summary.txt), [capture](results/runtime/qnx_low_confidence_20261201-125051_stack.txt) | depends on the sensor reporting its confidence honestly; one sensor, no cross-check |
 
-## Concurrent faults
+## Concurrent faults (TCG emulation, 2026-12-03)
 
-10 runs each, [summary](results/repeats/faults_20261203-045716_summary.txt). Times are from the first injection.
+10 runs each, [summary](results/repeats/faults_20261203-045716_summary.txt). Times are from the first injection. Not repeated on KVM.
 
 | Failure mode | Effect | Detecting mechanism | Measured (ms) | Evidence | Residual risk |
 |---|---|---|---|---|---|
@@ -50,40 +54,69 @@ The 30-pass run records the final state of these cases but evidence.json holds *
 
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| actuatord, safetyd and motiond restarted after a stop | restarted stack stays stopped until operator reset | start marker, REARM_PENDING | drove before reset: 10 / 10 without it, 0 / 10 with it | [without](results/repeats/faults_20261203-053319_summary.txt), [with](results/repeats/faults_20261203-052446_summary.txt) | marker in RAM, not a non-volatile latch; off in the bare binaries and the workbench |
+| actuatord, safetyd and motiond restarted after a stop | restarted stack stays stopped until operator reset | start marker, REARM_PENDING | drove before reset: 10 / 10 without it, 0 / 10 with it (TCG) | [without](results/repeats/faults_20261203-053319_summary.txt), [with](results/repeats/faults_20261203-052446_summary.txt) | marker in RAM, not a non-volatile latch; off in the bare binaries and the workbench |
+| operator reset while actuatord refuses the release | safetyd stays tripped; operator is told REJECTED (before the fix of 2026-12-06 it was told OK while the actuator stayed latched) | actuatord answers RELEASE_REFUSED; safetyd accepts only a matching ack | one QNX check on KVM; 60-capture regression | [latch check](results/runtime/qnx_latch_20261206-173115.txt), [safety_policy.md](safety_policy.md) | a refusal is only as good as the supervisor-pulse test behind it |
 | one server restarted alone | clients never use it again | none; the dead connection acts as a failed server | not measured | [safety_policy.md](safety_policy.md) | no reconnect; recovery needs a stack restart |
 
 ## Guest and kernel
 
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | 8 unexplained trips in 580 TCG captures (4 / 430, 2 / 80, 2 / 70) | [30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt) | cause not proven; nuisance stops |
-| Guest freeze | every process stops, `drive_sim` included | **none inside the guest** | not measured; seen as lost jobs | [KVM failures](results/repeats/faults_20261204-011348_failures.txt) | the external deadman tripped on a stopped guest (below), but drives nothing yet; without it **uncovered** |
-| QNX kernel shutdown | same | **none inside the guest** | 5 occurrences, same instruction, after SIGSTOP | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt) | **uncovered**; cause unknown, no minimal reproduction |
+| Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | TCG: 8 unexplained trips in 580 captures. KVM: 1 of 420 and 1 of 60 (both a freeze-motiond run, before its injection). Pi 4: 0 of 42 | [TCG 30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt), [KVM final30](results/repeats/faults_20261205-final30_summary.txt), [KVM regression](results/repeats/faults_20261206-132710_summary.txt), [Pi](results/repeats/faults_20261206-234649_summary.txt) | cause not proven; nuisance stops |
+| Guest freeze (virtual machine stopped) | every process stops, `drive_sim` included | **none inside the guest**; the external ESP32 deadman tripped 10 / 10 | board silence at trip 100.001 / 100.002 / 100.008 ms | [board runs, set 1](results/esp32/esp32_20261206-034903_summary.txt) | the board's output drives nothing yet; a **real OS freeze on the Pi was not tested** |
+| QNX kernel shutdown | same | **none inside the guest** | 5 occurrences, same instruction, after SIGSTOP; a standalone program (no EdgeRT code) did not reproduce it in 120,000 SIGSTOP cycles | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt), [safety_policy.md](safety_policy.md) | **uncovered by anything inside the guest**; cause unknown; not tested with the board |
 
 ## ESP32-S3 external deadman
 
-40 runs on 2026-12-06, 10 per case: a real ESP32-S3 on a serial line, the rest of the stack in a QNX x86_64 virtual machine under KVM ([notes](../hw/esp32_deadman/README.md)). Nothing was wired to the enable output
-(GPIO4): the evidence is the board's own report lines. These figures are cited from `results/esp32/` and are not yet in `evidence.json`.
+A real ESP32-S3 holds an enable output (GPIO4) only while `drive_sim` keeps sending keepalives, and latches after 100 ms
+without a valid one ([notes](../hw/esp32_deadman/README.md)). Two sets of 40 runs, 10 per case, 40 of 40 armed in each.
+Common limits:
 
-| Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
-|---|---|---|---|---|---|
-| Guest stopped (QEMU monitor) | board trips and stays latched until a BOOT press | keepalives stop for > 100 ms | tripped 10 / 10 after 100.0 ms of board-clock silence | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | a stopped virtual machine only; a kernel shutdown was not tested with the board |
-| actuatord frozen | same, in two steps | drive_sim's 100 ms deadman stops the keepalives, then the board's 100 ms | tripped 10 / 10; injection to trip 144 / 163 / 183 ms (guest and board clocks mixed) | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | actuatord killed was not tested with the board |
-| drive_sim killed (serial port closes) | **board resets** and comes up latched | none shown: no trip was recorded | **not measured** (10 / 10 runs reset) | [board runs](results/esp32/esp32_20261206-034903_summary.txt), [reset test](results/esp32/reset_test_20261206-041716_summary.txt) | the trip record is lost; enable low during reset needs an external pull-down. To be redone on the Pi UART wiring |
-| Serial port closed for any reason (last descriptor) | board resets | - | after normal exit 3 / 3, after SIGKILL 3 / 3; with the port held open 0 / 6 | [reset test](results/esp32/reset_test_20261206-041716_summary.txt) | cause **unverified**: DTR/RTS auto-reset is suspected, line levels not observed |
-| Healthy run, late keepalives | **false trip** (stop with no fault) | same timeout | no trip in 10 healthy runs, but the largest gap was 87.9 ms against 100 ms; **1 false trip in the 40 armed runs**, about 1.6 s before its injection | [board runs](results/esp32/esp32_20261206-034903_summary.txt) | margin of about 12 ms; cause of the false trip unknown; the timeout is not shown to be free of false trips on this path |
-| Serial link lost | latched (design) | keepalives stop | not tested | - | not tested |
-| The board itself fails | not covered | none: one channel, no output feedback, no self-test | not tested | - | **uncovered** |
+- **The enable output was not connected to anything.** The evidence is the board's own report lines, so these rows show
+  what the board decides, not that anything stops.
+- `drive_sim` is a software model. It sends keepalives only while its own deadman is healthy, so a frozen `actuatord`
+  is seen in two steps (its 100 ms, then the board's 100 ms).
+- "Injection to trip" mixes two clocks (target and board); the board-clock silence is the exact figure.
+- One channel, no output feedback, no self-test: the board itself failing is **not covered**, and a lost serial link was
+  not tested.
 
-## Raspberry Pi 4 (pending)
+**Set 1, 2026-12-06: serial line through QEMU passthrough** (board on a USB-UART adapter; the rest of the stack in a QNX
+virtual machine under KVM; [summary](results/esp32/esp32_20261206-034903_summary.txt)).
 
-The binaries cross-compile for AArch64. **Nothing has run on a Pi** ([bring-up notes](rpi_bringup.md)), and no timing,
-fault or safety result above applies to it.
+| Failure mode | Effect | Measured | Residual risk |
+|---|---|---|---|
+| Guest stopped (QEMU monitor) | board trips and stays latched until a BOOT press | 10 / 10 tripped after 100.001 / 100.002 / 100.008 ms of board-clock silence | a stopped virtual machine only |
+| actuatord frozen | same, in two steps | 10 / 10 tripped; injection to trip 144 / 163 / 183 ms | actuatord killed was not tested with the board |
+| drive_sim killed (serial port closes) | **board resets** and comes up latched | trip **not measured** (reset 10 / 10) | the trip record is lost; cause of the reset unverified (DTR/RTS auto-reset suspected, [reset test](results/esp32/reset_test_20261206-041716_summary.txt)) |
+| Healthy run, late keepalives | **false trip** (stop with no fault) | no trip in 10 healthy runs; largest gap 52.5 / 61.8 / 87.9 ms against 100 ms; **1 false trip in the 40 armed runs**, about 1.6 s before its injection | margin about 12 ms; cause unknown |
 
-| Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
-|---|---|---|---|---|---|
-| Process kill and freeze set | **pending** | as above (design) | **pending** | pending | pending |
-| Input faults | **pending** | as above (design) | **pending** | pending | pending |
-| Kernel shutdown on SIGSTOP | unknown on AArch64 | none inside the OS | **pending** | pending | treat freeze cases as able to take the board down |
-| Board or power failure | **pending** | **pending** | **pending** | pending | pending |
+**Set 2, 2026-12-07: Raspberry Pi 4 mini UART** (`/dev/ser1`, GPIO14/15, TX/RX/GND only, no DTR/RTS wire; the whole stack
+on the Pi, measured over Wi-Fi SSH; [summary](results/esp32/esp32_20261207-045133_summary.txt)). Link test without a button
+press: 1000 keepalives counted by the board, 0 bad, 25 of 25 report lines well-formed ([link test](results/esp32/link_test_20261207_summary.txt)).
+
+| Failure mode | Effect | Measured | Residual risk |
+|---|---|---|---|
+| Healthy run | no stop | 0 / 10 false trips; largest gap 32.3 / 36.4 / 41.9 ms against 100 ms | no CPU load during the runs; the set-1 false trip did not recur, cause still unknown |
+| actuatord frozen | board trips, latched | 10 / 10 tripped; injection to trip 169 / 179 / 190 ms; none before the injection in 30 armed fault runs | actuatord killed was not tested with the board |
+| drive_sim killed | board trips, latched | 10 / 10 tripped; injection to trip 81 / 89 / 98 ms; board reset after the kill 0 / 10 | none of the set-1 reset seen on this wiring (0 / 7 resets when the Pi closed the port, [reset test](results/esp32/pi_reset_test_20261207_summary.txt)) |
+| **stack_stop**: every process stopped with SIGSTOP for 8 s | board trips, latched | 10 / 10 tripped after 100.001 / 100.002 / 100.009 ms of board-clock silence; latched until the next press 10 / 10 | **not an OS freeze**: the kernel keeps running. Run 4: a BOOT press about 8.8 s after the trip re-armed the board, so its latch was judged only up to that press |
+
+## Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
+
+QNX 8.0 on the board, controlled from the host over Wi-Fi SSH ([bring-up notes](rpi_bringup.md)). **n = 3 per fault case**:
+a first look, not a distribution. Times are ms from injection on the target clock, build with the latch-release fix,
+42 captures, none lost, 0 unexplained trips ([summary](results/repeats/faults_20261206-234649_summary.txt)). `drive_sim`
+is a software model here too.
+
+| Failure mode | Measured (ms, min / median / max) | Residual risk |
+|---|---|---|
+| motiond killed ; frozen | trip and zero applied 56 / 56 / 56 ; 58 / 58 / 59 | as on the virtual machine |
+| safetyd killed ; frozen | supervisor lost, zero applied 102 / 103 / 105 ; 92 / 102 / 102 | as above |
+| actuatord killed ; frozen | controller leaves NORMAL 152 / 152 / 154 ; 162 / 162 / 163; drive 89 / 89 / 99 ; 92 / 92 / 102 | **needs a hardware deadman**; `drive_sim` is only a model |
+| riskd killed ; frozen | controller leaves NORMAL 52 / 52 / 53 ; 52 / 52 / 52; zero applied 192 / 192 / 193 ; 192 / 192 / 192 | up to about 200 ms before zero speed, by policy |
+| telemetryd killed ; frozen | no state change, 0 deadline misses | loss of the record |
+| Input faults (stale, dropout, invalid frame, low confidence) | ran, n = 3 each; no reaction times computed for the Pi | not measured |
+| Healthy runs | `approach`: 476 cycles, 0 deadline misses, max lateness 573 µs. 10-minute soak: 30075 cycles, 0 misses, max lateness 565 µs. Single runs, on the build before the latch-release fix | one board, one run each |
+| Kernel shutdown on SIGSTOP | none in the 30 freeze captures of the two Pi fault sets (15 each) | says nothing about the rate; the x86_64 shutdowns were rare |
+| Whole-OS freeze or kernel loss | **not tested on the Pi**; `stack_stop` above is not that | the board's trip on a real freeze is unshown |
+| Board or power failure | a soak attempt was cut off by a power loss and produced no result | not covered |
