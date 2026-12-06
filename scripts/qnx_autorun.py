@@ -238,7 +238,11 @@ def main():
             try:
                 con.send(cmdline + "\r")
                 if key.startswith("esp32:"):
-                    print(f"[{key}] >>> PRESS BOOT on the board when its LED blinks blue (run {idx + 1}/{len(jobs)}) <<<", flush=True)
+                    case = key[6:]
+                    print(f"[{key}] >>> run {idx + 1}/{len(jobs)}, case {case}: PRESS BOOT once, when the LED blinks blue <<<", flush=True)
+                    print(f"[{key}]     green = armed: do NOT press.  red = latched: do NOT press.  Missed it? The run counts as not armed after 90 s.", flush=True)
+                    if case == "stack_stop":
+                        print(f"[{key}]     stack_stop: press once only, ignore the second blue blink (after the stack resumes). DO NOT press then.", flush=True)
                 if key == "esp32:guest_stop":
                     got = con.expect(r"@@ESP-STOP-NOW[\r\n]|ESP-ARMED-WAIT armed=0|ESP32-NO-PORT", tmo, "the stop marker")
                     if "@@ESP-STOP-NOW" in got:   # freeze the whole guest from outside, through the QEMU monitor
