@@ -1,0 +1,51 @@
+# QNX 8.0 x86_64 virtual machine (KVM), latch release checks with the fixed actuatord/safetyd (scripts/qnx_latchcase.sh). source: qnx_autorun log qnx_autorun_20261206-173115.log
+@@EDGERT-CAPTURE-BEGIN name=latch run=20261206-063121
+@@INFO uname=QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+== 1: real actuatord and safetyd
+LATCH TEST: PASS
+latch_test rc=0
+--- actuatord
+ACT t_ms=3996 applied=0 src=init reason=0
+ACT t_ms=4987 applied=500 src=motiond reason=0
+ACT t_ms=5242 applied=0 src=safetyd reason=6
+ACT t_ms=5503 applied=0 src=reset reason=0
+ACT t_ms=5503 applied=300 src=motiond reason=0
+actuatord: stopped commands=39 safety_stops=1 timeouts=0 bad=0 max_cmd_gap_ms=221 supervisor_losses=0
+STATS proc=actuatord what=command n=39 period_us min=8 mean=25187 max=221878 sd=33111 jitter_max=196692 exec_us mean=5 max=39 median=2 p99=38
+--- safetyd
+safetyd: watching heartbeat timeout=60 ms grace=4000 ms
+SAFETYD trip t_ms=5242 gap_ms=65 reason=6
+SAFETYD reset t_ms=5398 result=2
+SAFETYD reset t_ms=5503 result=0
+STATS proc=safetyd what=loop n=185 period_us min=63 mean=10649 max=20098 sd=1651 jitter_max=10586 exec_us mean=7 max=158 median=1 p99=105
+STATS proc=safetyd what=heartbeat_rx n=37 period_us min=20748 mean=26585 max=221945 sd=33490 jitter_max=195360 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=91 period_us min=20200 mean=21745 max=34086 sd=1417 jitter_max=12341 exec_us mean=0 max=0 median=0 p99=0
+safetyd: stopped beats=37 tripped=0 acked=0
+== 2: actuatord alone, release without supervisor pulses
+release without supervisor pulses: reply type=0x0209
+LATCH TEST: PASS
+latch_test --refused rc=0
+--- actuatord
+ACT t_ms=7065 applied=0 src=init reason=0
+ACT t_ms=8073 applied=0 src=safetyd reason=6
+ACT RELEASE_REFUSED t_ms=8073 (no fresh supervisor pulse)
+ACT t_ms=8137 applied=0 src=reset reason=0
+ACT t_ms=8137 applied=400 src=motiond reason=0
+actuatord: stopped commands=3 safety_stops=1 timeouts=0 bad=0 max_cmd_gap_ms=62 supervisor_losses=0
+STATS proc=actuatord what=command n=3 period_us min=1043 mean=31916 max=62788 sd=43660 jitter_max=30872 exec_us mean=6 max=14 median=1 p99=13
+== 3: fake actuatord, safetyd must count only a matching acknowledgement
+latch_test --fake-actuatord rc=0
+--- fake
+fake actuatord ready
+LATCH TEST: PASS
+--- safetyd
+safetyd: watching heartbeat timeout=60 ms grace=4000 ms
+SAFETYD trip t_ms=10470 gap_ms=65 reason=6
+SAFETYD reset t_ms=10731 result=2
+SAFETYD reset t_ms=10836 result=2
+SAFETYD reset t_ms=10941 result=0
+STATS proc=safetyd what=loop n=73 period_us min=61 mean=10134 max=11206 sd=2199 jitter_max=10074 exec_us mean=9 max=248 median=0 p99=248
+STATS proc=safetyd what=heartbeat_rx n=25 period_us min=20795 mean=29369 max=221906 sd=41010 jitter_max=192537 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=35 period_us min=20870 mean=21351 max=23029 sd=547 jitter_max=1677 exec_us mean=0 max=0 median=0 p99=0
+safetyd: stopped beats=25 tripped=0 acked=0
+@@EDGERT-CAPTURE-END name=latch

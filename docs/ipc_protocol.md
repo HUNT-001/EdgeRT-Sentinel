@@ -20,7 +20,8 @@ Messages are native-endian structs between QNX processes only. The host link use
 
 Additional messages (protocol v1, additive): `SensorMsg` (sensor_replayd -> motiond, 40 B, reply `Ack` 8 B),
 `ActuatorAck` (reply to `ControlCommand`, 20 B; `safety_override=1` means the commanded speed was not applied),
-`MsgType::ACTUATOR_ACK = 0x0207`, `GENERIC_ACK = 0x0208`.
+`MsgType::ACTUATOR_ACK = 0x0207`, `GENERIC_ACK = 0x0208`, `RELEASE_REFUSED = 0x0209` (`Ack` layout; actuatord's reply
+to a latch release it did not carry out). safetyd treats a release as done only on a `GENERIC_ACK` with the command's sequence number.
 
 Every server answers every message it receives (unknown or malformed ones get a fail-safe or generic reply) so no
 sender is ever left blocked. Control-path calls (motiond -> riskd, motiond -> actuatord, safetyd -> actuatord) use

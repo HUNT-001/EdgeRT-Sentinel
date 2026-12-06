@@ -54,6 +54,18 @@ int main() {
     // Reserved bytes are zeroed so padding never leaks stale stack data.
     CHECK(sent.reserved0 == 0 && sent.reserved1 == 0);
 
+    // Latch release: only a matching, full-size GENERIC_ACK counts as done.
+    Ack a{make_header(MsgType::GENERIC_ACK), 7};
+    const int full = static_cast<int>(sizeof a);
+    CHECK(release_done(full, a, 7));
+    CHECK(!release_done(-1, a, 7));        // failed or timed-out call
+    CHECK(!release_done(full - 1, a, 7));  // short reply
+    CHECK(!release_done(full, a, 8));      // acknowledgement of something else
+    a.header.version = PROTOCOL_VERSION + 1;
+    CHECK(!release_done(full, a, 7));
+    a.header = make_header(MsgType::RELEASE_REFUSED);
+    CHECK(!release_done(full, a, 7));
+
     printf("PROTOCOL TEST: %s\n", failures ? "FAIL" : "PASS");
     return failures ? 1 : 0;
 }

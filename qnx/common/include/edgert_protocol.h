@@ -28,6 +28,7 @@ enum class MsgType : uint16_t {
     TELEMETRY_EVENT = 0x0206,
     ACTUATOR_ACK = 0x0207,
     GENERIC_ACK = 0x0208,
+    RELEASE_REFUSED = 0x0209,   // Ack layout: actuatord's reply to a latch release it did not carry out
     OPERATOR_COMMAND = 0x0209,
     OPERATOR_ACK = 0x020A,
 };
@@ -122,6 +123,13 @@ struct Ack {
     MsgHeader header;
     uint32_t sequence;
 };
+
+// A latch release (SafetyCommand DEGRADED) counts as done only on a full-size GENERIC_ACK for that very command. A refusal
+// (RELEASE_REFUSED), a failed or timed-out call and a reply to anything else do not.
+inline bool release_done(int reply_len, const Ack& a, uint32_t sequence) {
+    return reply_len == static_cast<int>(sizeof(Ack)) && a.header.version == PROTOCOL_VERSION &&
+           a.header.type == static_cast<uint16_t>(MsgType::GENERIC_ACK) && a.sequence == sequence;
+}
 
 // actuatord -> motiond, reply to ControlCommand. safety_override=1 means safetyd (or the actuator
 // command-timeout) has forced a stop and the commanded speed was NOT applied.

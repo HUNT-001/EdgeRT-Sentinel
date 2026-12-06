@@ -5,7 +5,8 @@
 // safetyd is itself supervised: it pulses actuatord (PULSE_SUPERVISOR, advancing counter) every ~20 ms;
 // when the pulses stop actuatord latches SAFE_STOP on its own (SUPERVISOR_LOST).
 // Operator RESET (from motiond): accepted only while heartbeats are fresh. safetyd clears its own latch and
-// itself tells actuatord to release; motiond alone can never unlatch the actuator.
+// itself tells actuatord to release; motiond alone can never unlatch the actuator. The reset is OK only if actuatord
+// acknowledges the release (release_done); otherwise safetyd stays tripped and answers REJECTED.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -89,7 +90,7 @@ int main(int argc, char** argv) {
                     rel.monotonic_timestamp_ns = now;
                     rel.state = static_cast<uint8_t>(SafetyState::DEGRADED);  // release the actuator latch
                     Ack ra;
-                    if (act->call(&rel, sizeof rel, &ra, sizeof ra, 10) == static_cast<int>(sizeof ra)) {
+                    if (release_done(act->call(&rel, sizeof rel, &ra, sizeof ra, 10), ra, rel.sequence)) {  // a refusal keeps our latch too
                         mon.reset(now);
                         mon.heartbeat(now, last_cycle_seen);  // keep the monitor armed from the live heartbeat
                         announced = acked = false;

@@ -1,0 +1,17 @@
+== protocol contract (compile-time layout + round trip)
+PROTOCOL TEST: PASS
+== RACE C++ vs golden model (directed + 10000 random)
+GATE RISK TB: PASS (10096 vectors, 6402 batches, 0 errors)
+GATE RISK TB: PASS (496 vectors, 271 batches, 0 errors)
+== python: golden model properties + host CLI/scenarios
+...................                                                      [100%]
+19 passed in 0.50s
+........................................................................ [ 85%]
+............                                                             [100%]
+84 passed in 290.89s (0:04:50)
+== control policy + safety monitor (unit + scenario invariants)
+CONTROL TEST: PASS (294 checks)
+== external deadman logic (ESP32 firmware core, simulated clock; no board)
+ESP32 DEADMAN CORE TEST: PASS (32 checks)
+== riskd IPC replay of all scenarios (host transport)
+ALL TESTS PASS

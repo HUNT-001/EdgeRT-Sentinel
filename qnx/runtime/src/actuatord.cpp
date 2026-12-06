@@ -10,7 +10,8 @@
 //   ACT SUPERVISOR_LOST t_ms=<ms> gap_ms=<ms since last safetyd pulse>
 //   4. with --drive, the applied speed is refreshed to drive_sim (a software model of a hardware deadman) at least every
 //      20 ms via PULSE_DRIVE_REFRESH; if actuatord dies or freezes, drive_sim forces the output to 0 by itself.
-// A SafetyCommand with state=DEGRADED releases the latch (sent only by safetyd after an operator reset).
+// A SafetyCommand with state=DEGRADED releases the latch (sent only by safetyd after an operator reset). A release that is
+// not carried out is answered RELEASE_REFUSED instead of GENERIC_ACK.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,6 +128,7 @@ int main(int argc, char** argv) {
                 st_cmd.end(now_ns());
             } else if (hd.version == PROTOCOL_VERSION && hd.type == static_cast<uint16_t>(MsgType::SAFETY_COMMAND) &&
                        n == sizeof(SafetyCommand)) {
+                bool refused = false;
                 if (m.sc.state == static_cast<uint8_t>(SafetyState::SAFE_STOP) && !latched) {
                     latched = true;
                     latch_reason = static_cast<SafetyReason>(m.sc.reason);
@@ -134,7 +136,10 @@ int main(int argc, char** argv) {
                     apply(0, "safetyd", m.sc.reason);
                 }
                 else if (m.sc.state == static_cast<uint8_t>(SafetyState::DEGRADED) && latched && !sup.fresh(now)) {
-                    // release refused: safetyd is not demonstrably alive (stays latched)
+                    // release refused: safetyd is not demonstrably alive (stays latched), and the reply says so
+                    refused = true;
+                    printf("ACT RELEASE_REFUSED t_ms=%llu (no fresh supervisor pulse)\n", (unsigned long long)ms_of(now));
+                    fflush(stdout);
                 }
                 else if (m.sc.state == static_cast<uint8_t>(SafetyState::DEGRADED) && latched) {
                     latched = false;
@@ -144,7 +149,7 @@ int main(int argc, char** argv) {
                 }
                 Ack a;
                 memset(&a, 0, sizeof a);
-                a.header = make_header(MsgType::GENERIC_ACK);
+                a.header = make_header(refused ? MsgType::RELEASE_REFUSED : MsgType::GENERIC_ACK);
                 a.sequence = m.sc.sequence;
                 server_reply(s, h, &a, sizeof a);
             } else {

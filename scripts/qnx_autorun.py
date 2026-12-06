@@ -22,6 +22,7 @@ JOBS = {
     "crash": ("crash_rt", "sh ./qnx_capture.sh crash_rt invalid_frame.csv --crash-after 40", 120),
     "wedge": ("wedge_rt", "sh ./qnx_capture.sh wedge_rt invalid_frame.csv --wedge-after 40", 120),
     "reset_refusal": ("reset_refusal", "sh ./qnx_resetcase.sh", 120),  # kill safetyd, opctl reset must be refused
+    "latch": ("latch", "sh ./qnx_latchcase.sh", 120),  # latch/release checks; use with --no-import
     "soak": ("soak_ram", "SOAK=1 sh ./qnx_capture.sh soak_ram soak_10min.csv", 1200),  # logs in RAM (default)
     # known-bad reproduction: every log on the QEMU disk. Tripped safetyd twice in 10-minute runs (2026-11-19, 2026-11-22).
     "soakdisk": ("soak1", "LOGDIR=/data/home/root/stack SOAK=1 sh ./qnx_capture.sh soak1 soak_10min.csv", 1200),
@@ -41,7 +42,7 @@ DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.json
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
 
 
-TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh")
+TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh", "qnx_latchcase.sh")
 
 
 class Console:

@@ -170,6 +170,34 @@ def test_latch_release_path_with_fake_motiond(tmp_path):
             p.wait(timeout=5)
 
 
+def test_actuatord_answers_a_refused_release_explicitly(tmp_path):
+    act = subprocess.Popen([str(BIN / "actuatord")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        r = subprocess.run([str(BIN / "latch_test"), "--refused"], capture_output=True, text=True, timeout=30)
+        assert "LATCH TEST: PASS" in r.stdout, r.stdout
+    finally:
+        act.terminate()
+        act.wait(timeout=5)
+
+
+def test_safetyd_counts_only_a_matching_ack_as_released(tmp_path):
+    fake = subprocess.Popen([str(BIN / "latch_test"), "--fake-actuatord"], stdout=subprocess.PIPE, text=True)
+    safe = None
+    try:
+        assert "fake actuatord ready" in fake.stdout.readline()
+        safe = subprocess.Popen([str(BIN / "safetyd"), "--grace-ms", "4000"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        out = fake.communicate(timeout=30)[0]
+        assert "LATCH TEST: PASS" in out, out
+        safe.terminate()
+        log = safe.communicate(timeout=5)[0]
+        assert [int(x) for x in re.findall(r"SAFETYD reset t_ms=\d+ result=(\d+)", log)] == [2, 2, 0], log
+    finally:
+        for p in (fake, safe):
+            if p and p.poll() is None:
+                p.kill()
+                p.wait(timeout=5)
+
+
 # ---- process faults injected into the running stack (logic on the host transport; QNX runs are separate) --------
 
 import signal
