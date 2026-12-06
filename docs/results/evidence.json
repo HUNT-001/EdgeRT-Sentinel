@@ -4510,6 +4510,30 @@
      "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
      "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
      "detail": "No SAFE STOP for this scenario. n=3."
+    },
+    {
+     "label": "Pi 4: 10-minute soak on the build with the latch-release fix, deadline misses",
+     "value": "0 of 30075",
+     "unit": "cycles",
+     "source": "docs/results/pi4/run_20261207-062608_summary.txt",
+     "match": "MOTION summary cycles=30075 misses=0 late=0 max_late_us=993 max_exec_us=190",
+     "run": "soak, logs in RAM, build with the latch-release fix",
+     "date": "2026-12-07",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "detail": "Max lateness 993 us, max execution 190 us. Single run; the earlier soak (565 us) predates the fix."
+    },
+    {
+     "label": "Pi 4: SIGSTOP/SIGKILL reproduction attempts (kstop, no EdgeRT code): kernel shutdowns",
+     "value": "0 of 140000",
+     "unit": "cycles",
+     "source": "docs/results/repro/kstop_20261207-063659_summary.txt",
+     "match": "# note: repro_ipc_kill did not hang the board",
+     "run": "kstop periodic/threads/ipc x cont/kill, 20000 cycles each, plus one rerun of ipc kill (kstop_20261207-065821)",
+     "date": "2026-12-07",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host",
+     "detail": "One target survived SIGKILL while stopped at cycle 5291 of ipc kill (unkillable, STOPPED); the rerun of that variant completed. The kernel kept running."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."

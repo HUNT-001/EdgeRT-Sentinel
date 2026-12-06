@@ -1,0 +1,16 @@
+# state of the leftover kstop target after repro_ipc_kill stalled at iter=5291 (waitpid after SIGKILL of a stopped target never returned). Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH; captured 2026-12-06T19:58:07Z from the Pi, about 20 min after the stall; the Pi kernel was still running.
+## pidin all threads
+     pid tid name                         prio STATE          Blocked                     
+205340720   2 ./kstop                       50f STOPPED                                    
+## pidin info
+205340720   2 kstop              STOPPED       
+## kill -9 again
+rc=0
+## after second SIGKILL
+205340720   2 kstop              STOPPED       
+## kill -CONT
+205340720   2 kstop              STOPPED       
+done
+
+## reading
+After SIGKILL and again after a second SIGKILL and a SIGCONT, the process is still STOPPED (one thread left, no blocked-on entry): it cannot be killed or resumed from user space. The Pi kernel itself kept running (kstop's priority-63 watchdog printed "stalled iter=5291 step=resume" four times, the SSH session worked, later jobs ran). Clearing it needs a reboot.

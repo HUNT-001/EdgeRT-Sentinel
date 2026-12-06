@@ -1,0 +1,3 @@
+# run 20261207-065821 on Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH: jobs repro:ipc:kill:20000. source: run_20261207-065821_console.log.gz
+# target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le | CPU:AARCH64 Release:8.0.0  FreeMem:3444MB/4032MB BootTime:Dec 06 17:21:37 UTC 2026 | Processor1: 1091555459 Cortex-A72 1500MHz FPU | Processor2: 1091555459 Cortex-A72 1500MHz FPU | Processor3: 1091555459 Cortex-A72 1500MHz FPU | Processor4: 1091555459 Cortex-A72 1500MHz FPU
+@@EDGERT-CAPTURE-BEGIN name=repro_ipc_kill run=20261206-195823

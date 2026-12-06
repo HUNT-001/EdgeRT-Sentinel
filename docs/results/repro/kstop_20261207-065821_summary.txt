@@ -1,0 +1,2 @@
+# kernel-shutdown reproduction attempts 20261207-065821 on Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH: qnx/repro/kstop.c, no EdgeRT code. source: kstop_20261207-065821_console.log.gz
+repro_ipc_kill: completed 20000 iterations, no shutdown
