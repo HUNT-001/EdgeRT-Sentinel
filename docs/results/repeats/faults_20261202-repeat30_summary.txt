@@ -1,4 +1,4 @@
-# QNX repeated fault run 20261202-repeat30: 430 complete captures, 2 jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU, guest clock. source: faults_20261202-repeat30.csv
+# QNX repeated fault run 20261202-repeat30: 430 complete captures, 2 jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; QEMU (tcg), guest clock. source: faults_20261202-repeat30.csv
 fault_kill_motiond: n=32 | watchdog_trip_ms n=32 min=46 median=57 max=70 | zero_speed_ms n=32 min=47 median=59 max=72 | drive_zero_ms n=32 min=48 median=60 max=73 | final=none:32
 fault_freeze_motiond: n=31 | watchdog_trip_ms n=31 min=48 median=57 max=66 | zero_speed_ms n=31 min=50 median=60 max=70 | drive_zero_ms n=31 min=50 median=60 max=70 | final=none:31 | guest_failures=1 (job hung or kernel shut down, no capture)
 fault_kill_safetyd: n=31 | detect_ms n=31 min=115 median=191 max=220 | supervisor_lost_ms n=31 min=83 median=97 max=111 | zero_speed_ms n=31 min=83 median=97 max=112 | drive_zero_ms n=31 min=84 median=97 max=112 | final=SAFE STOP:31
@@ -9,10 +9,10 @@ fault_kill_riskd: n=31 | detect_ms n=31 min=3 median=38 max=97 | zero_speed_ms n
 fault_freeze_riskd: n=31 | detect_ms n=31 min=13 median=60 max=100 | zero_speed_ms n=31 min=181 median=194 max=200 | drive_zero_ms n=31 min=181 median=194 max=201 | final=SAFE STOP:31
 fault_kill_telemetryd: n=31 | final=none:31
 fault_freeze_telemetryd: n=30 | drive_zero_ms n=1 min=134 median=134 max=134 | final=none:30 | unexpected_safety_trips=1 | guest_failures=1 (job hung or kernel shut down, no capture)
-sensor_stale: n=30 | final=SAFE STOP:30 | distinct_state_sequences=2 | unexpected_safety_trips=2
-dropout_recovery: n=30 | final=SAFE STOP:30 | distinct_state_sequences=1
-invalid_frame: n=30 | final=SAFE STOP:30 | distinct_state_sequences=1
-low_confidence: n=30 | final=SAFE STOP:30 | distinct_state_sequences=1
+sensor_stale: n=30 | misses n=30 min=0 median=0 max=0 | late n=30 min=0 median=0 max=288 | max_late_us n=30 min=915 median=2187.5 max=195963 | max_exec_us n=30 min=2187 median=8192.5 max=13681 | tele_dropped n=30 min=0 median=0 max=0 | tele_failed n=30 min=0 median=0 max=0 | final=SAFE STOP:30 | distinct_state_sequences=2 | unexpected_safety_trips=2
+dropout_recovery: n=30 | misses n=30 min=0 median=0 max=0 | late n=30 min=0 median=0 max=1 | max_late_us n=30 min=611 median=2015.5 max=7333 | max_exec_us n=30 min=2457 median=8423 max=14250 | tele_dropped n=30 min=0 median=0 max=0 | tele_failed n=30 min=0 median=0 max=0 | final=SAFE STOP:30 | distinct_state_sequences=1
+invalid_frame: n=30 | misses n=30 min=0 median=0 max=0 | late n=30 min=0 median=0 max=2 | max_late_us n=30 min=545 median=2033 max=15032 | max_exec_us n=30 min=2477 median=8446 max=14583 | tele_dropped n=30 min=0 median=0 max=0 | tele_failed n=30 min=0 median=0 max=0 | final=SAFE STOP:30 | distinct_state_sequences=1
+low_confidence: n=30 | misses n=30 min=0 median=0 max=0 | late n=30 min=0 median=0 max=1 | max_late_us n=30 min=899 median=2127 max=9133 | max_exec_us n=30 min=2496 median=8481.5 max=13130 | tele_dropped n=30 min=0 median=0 max=0 | tele_failed n=30 min=0 median=0 max=0 | final=SAFE STOP:30 | distinct_state_sequences=1
 unexpected safety trips: 4 of 430 captures (fail-safe direction; the injected fault does not explain them)
   fault_freeze_telemetryd run 20261201-172103: SUPERVISOR_LOST gap 107 ms at t_ms=722199 (+129 ms vs injection) | SAFETYD trip gap 104 ms at t_ms=722205 (+135 ms vs injection)
   sensor_stale run 20261201-182754: SAFETYD trip gap 75 ms at t_ms=4726074 | motiond late cycles 149, max lateness 59.4 ms
