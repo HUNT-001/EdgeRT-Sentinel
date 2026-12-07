@@ -1,0 +1,8 @@
+# kernel-shutdown reproduction attempts 20261207-063659 on Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH: qnx/repro/kstop.c, no EdgeRT code. source: kstop_20261207-063659_console.log.gz
+repro_periodic_cont: completed 20000 iterations, no shutdown
+repro_periodic_kill: completed 20000 iterations, no shutdown
+repro_threads_cont: completed 20000 iterations, no shutdown
+repro_threads_kill: completed 20000 iterations, no shutdown
+repro_ipc_cont: completed 20000 iterations, no shutdown
+repro_ipc_kill: no completion (hang or lost console), last progress iter=5000
+# note: repro_ipc_kill did not hang the board: the kernel kept running. At iteration 5291 the target ignored SIGKILL while stopped, waitpid never returned, kstop exited with rc=3 after its watchdog fired, and the target stayed STOPPED and unkillable (kstop_20261207-063659_stuck_process.txt). No kernel shutdown in any of the 6 variants.

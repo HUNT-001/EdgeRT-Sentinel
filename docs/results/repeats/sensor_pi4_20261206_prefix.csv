@@ -1,0 +1,13 @@
+case,run,log,leave_normal_ms,safe_stop_ms,zero_applied_ms,back_normal_ms,anchor_error_ms,problems
+sensor_stale,20261205-172500,faults_20261206-042133_console.log.gz,0,180,180,,0,
+dropout_recovery,20261205-172511,faults_20261206-042133_console.log.gz,80,260,260,,,
+invalid_frame,20261205-172522,faults_20261206-042133_console.log.gz,0,,,580,0,
+low_confidence,20261205-172531,faults_20261206-042133_console.log.gz,0,180,180,,0,
+sensor_stale,20261205-172901,faults_20261206-042133_console.log.gz,0,180,180,,0,
+dropout_recovery,20261205-172912,faults_20261206-042133_console.log.gz,100,280,280,,,
+invalid_frame,20261205-172923,faults_20261206-042133_console.log.gz,0,,,600,-20,
+low_confidence,20261205-172932,faults_20261206-042133_console.log.gz,0,180,180,,0,
+sensor_stale,20261205-173302,faults_20261206-042133_console.log.gz,0,180,180,,0,
+dropout_recovery,20261205-173313,faults_20261206-042133_console.log.gz,100,280,280,,,
+invalid_frame,20261205-173324,faults_20261206-042133_console.log.gz,0,,,580,0,
+low_confidence,20261205-173333,faults_20261206-042133_console.log.gz,0,180,180,,0,
