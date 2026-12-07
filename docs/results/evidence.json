@@ -4528,7 +4528,7 @@
      "value": "0 of about 125000",
      "unit": "cycles",
      "source": "docs/results/repro/kstop_20261207-063659_summary.txt",
-     "match": "# note: repro_ipc_kill did not hang the board",
+     "match": "# total with the rerun (kstop_20261207-065821): 125291 cycles",
      "run": "kstop periodic/threads/ipc x cont/kill, 20000 cycles each, plus one rerun of ipc kill (kstop_20261207-065821)",
      "date": "2026-12-07",
      "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",

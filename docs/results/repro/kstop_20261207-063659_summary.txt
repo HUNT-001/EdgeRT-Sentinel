@@ -6,3 +6,4 @@ repro_threads_kill: completed 20000 iterations, no shutdown
 repro_ipc_cont: completed 20000 iterations, no shutdown
 repro_ipc_kill: no completion (hang or lost console), last progress iter=5000
 # note: repro_ipc_kill did not hang the board: the kernel kept running. At iteration 5291 the target ignored SIGKILL while stopped, waitpid never returned, kstop exited with rc=3 after its watchdog fired, and the target stayed STOPPED and unkillable (kstop_20261207-063659_stuck_process.txt). No kernel shutdown in any of the 6 variants.
+# total with the rerun (kstop_20261207-065821): 125291 cycles = 6 completed runs x 20000 + 5291 in the stalled run
