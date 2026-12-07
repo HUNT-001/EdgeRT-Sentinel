@@ -156,6 +156,10 @@ for case in dict.fromkeys(r["case"] for r in rows):
     if d["unexpected_trips"]: parts.append(f"unexpected_safety_trips={d['unexpected_trips']}")
     if bad: parts.append(f"runs_with_import_problems={bad}")
     if failed.get(case): parts.append(f"guest_failures={failed[case]} (job hung or kernel shut down, no capture)")
+    stops = [r.get("state_sequence", "") for r in rs if r.get("final_state") == "SAFE STOP"]
+    # the final stop of this scenario is not caused by the invalid frames: say so only if every stopped run recovered first
+    if case == "invalid_frame" and stops and all(q.endswith("NORMAL(0)>DEGRADED(1)>SAFE STOP(1)") for q in stops):
+        parts.append("final_reason=SENSOR_STALE after replay ends")
     lines.append(" | ".join(parts))
     for k, v in d.get("timing", {}).items(): lines.append(f"  timing {case} {k}: n={v['n']} min={v['min']} median={v['median']:g} max={v['max']}")
 for f in fails: shutil.copyfile(f, OUT / f"faults_{stamp}_failures.txt") if len(fails) == 1 else None

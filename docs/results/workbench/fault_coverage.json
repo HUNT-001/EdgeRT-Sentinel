@@ -598,7 +598,7 @@
    }
   },
   "Invalid sensor frame": {
-   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(low confidence) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
+   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(risk invalid: rejected frame) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
    "source": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
    "recording": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
    "observed": {
@@ -616,7 +616,7 @@
      [
       250940,
       "DEGRADED",
-      "low confidence"
+      "risk invalid: rejected frame"
      ],
      [
       251520,
