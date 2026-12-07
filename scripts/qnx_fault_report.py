@@ -11,8 +11,10 @@ ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 REC, RUN = ROOT / "docs/results/recordings", ROOT / "docs/results/runtime"
 OUT = ROOT / "docs/results/workbench/fault_coverage.json"
 STATE = {0: "NORMAL", 1: "DEGRADED", 2: "SAFE STOP", 3: "REARM PENDING"}
-REASON = {0: "none", 1: "sensor silent/stale", 2: "invalid", 3: "low confidence", 5: "collision risk", 6: "heartbeat/watchdog", 7: "actuator timeout", 8: "command invalid", 9: "safetyd supervisor lost", 10: "restart, rearm pending"}
+REASON = {0: "none", 1: "sensor silent/stale", 2: "risk result stale", 3: "risk invalid", 5: "collision risk", 6: "heartbeat/watchdog", 7: "actuator timeout", 8: "command invalid", 9: "safetyd supervisor lost", 10: "restart, rearm pending"}
 state_of = lambda e: (e["v2"] >> 20) & 15
+# RISK_INVALID (3) covers a rejected frame and a low-confidence one; the scripted scenario says which
+RISK_INVALID_CAUSE = {"invalid_frame": "risk invalid: rejected frame", "low_confidence": "low confidence"}
 
 
 def latest(pattern):
@@ -68,9 +70,10 @@ def sensor_case(stem):
     rec = latest(f"qnx_{stem}_*.jsonl")
     if not rec: return None
     ev = load(rec); sc = [e for e in ev if e["ev"] == "state_change"]
-    seq = " > ".join(f"{STATE.get(e['v0'], e['v0'])}({REASON.get(e['v1'], e['v1'])})" for e in sc)
+    names = {**REASON, 3: RISK_INVALID_CAUSE.get(stem, REASON[3])}
+    seq = " > ".join(f"{STATE.get(e['v0'], e['v0'])}({names.get(e['v1'], e['v1'])})" for e in sc)
     cyc = [e for e in ev if e["ev"] == "control_cycle"]
-    obs = {"state_changes": [(e["t_ms"], STATE.get(e["v0"]), REASON.get(e["v1"], e["v1"])) for e in sc], "max_state_seen": max([state_of(e) for e in cyc] + [e["v0"] for e in sc] + [0])}
+    obs = {"state_changes": [(e["t_ms"], STATE.get(e["v0"]), names.get(e["v1"], e["v1"])) for e in sc], "max_state_seen": max([state_of(e) for e in cyc] + [e["v0"] for e in sc] + [0])}
     return obs, rec, f"state sequence: {seq or 'no state change'}; scenario run on QNX under QEMU (single run)"
 
 

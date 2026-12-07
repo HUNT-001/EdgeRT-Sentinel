@@ -191,7 +191,7 @@ dropout_recovery: n=3 | misses n=3 min=0 median=0 max=0 | late n=3 min=0 median=
   timing dropout_recovery safetyd.supervisor_tx.period_mean_us: n=3 min=24640 median=25092 max=25344
   timing dropout_recovery safetyd.supervisor_tx.period_min_us: n=3 min=20001 median=20001 max=20001
   timing dropout_recovery safetyd.supervisor_tx.period_sd_us: n=3 min=4683 median=4706 max=4727
-invalid_frame: n=3 | misses n=3 min=0 median=0 max=0 | late n=3 min=0 median=0 max=0 | max_late_us n=3 min=945 median=1003 max=1739 | max_exec_us n=3 min=657 median=692 max=998 | tele_dropped n=3 min=0 median=0 max=0 | tele_failed n=3 min=0 median=0 max=0 | final=SAFE STOP:3 | distinct_state_sequences=1
+invalid_frame: n=3 | misses n=3 min=0 median=0 max=0 | late n=3 min=0 median=0 max=0 | max_late_us n=3 min=945 median=1003 max=1739 | max_exec_us n=3 min=657 median=692 max=998 | tele_dropped n=3 min=0 median=0 max=0 | tele_failed n=3 min=0 median=0 max=0 | final=SAFE STOP:3 | distinct_state_sequences=1 | final_reason=SENSOR_STALE after replay ends
   timing invalid_frame actuatord.command.exec_max_us: n=3 min=246 median=353 max=357
   timing invalid_frame actuatord.command.exec_mean_us: n=3 min=32 median=41 max=46
   timing invalid_frame actuatord.command.exec_median_us: n=3 min=3 median=3 max=21
