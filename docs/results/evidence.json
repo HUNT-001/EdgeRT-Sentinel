@@ -4525,7 +4525,7 @@
     },
     {
      "label": "Pi 4: SIGSTOP/SIGKILL reproduction attempts (kstop, no EdgeRT code): kernel shutdowns",
-     "value": "0 of 140000",
+     "value": "0 of about 125000",
      "unit": "cycles",
      "source": "docs/results/repro/kstop_20261207-063659_summary.txt",
      "match": "# note: repro_ipc_kill did not hang the board",
@@ -4533,7 +4533,7 @@
      "date": "2026-12-07",
      "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
      "connection": "Wi-Fi SSH from the WSL host",
-     "detail": "One target survived SIGKILL while stopped at cycle 5291 of ipc kill (unkillable, STOPPED); the rerun of that variant completed. The kernel kept running."
+     "detail": "Six runs completed 20000 cycles each; the first ipc kill run stopped at cycle 5291, where one target survived SIGKILL while stopped (unkillable, STOPPED); the rerun of that variant completed. The kernel kept running."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."

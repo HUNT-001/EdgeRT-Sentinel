@@ -62,8 +62,13 @@ latch-release fix ([summary](results/repeats/faults_20261206-234649_summary.txt)
 
 Input faults (VM, n = 30, ms from the scripted onset, [summary](results/repeats/sensor_kvm_final30_summary.txt)): stale
 data reaches SAFE STOP at 180 / 180 / 181; a dropout at 259 / 260 / 261 from the first missing frame; low confidence at
-180 / 180 / 181. An **invalid frame only degrades** (0 / 0 / 1 ms) and the controller is back to NORMAL about 580 ms
-later; it does not stop. The same four cases ran on the Pi (n = 3) but no reaction times were computed for them.
+180 / 180 / 181. A **100 ms burst of invalid frames only degrades** (0 / 0 / 1 ms) and the controller is back to NORMAL
+about 580 ms later; it does not stop. Invalid input lasting 10 control cycles does latch SAFE STOP by the controller
+rule (unit-tested; no QNX capture of that case).
+
+The same four cases on the Raspberry Pi 4 (n = 3, over Wi-Fi SSH, [summary](results/repeats/sensor_pi4_20261206_fixed_summary.txt)):
+stale and low confidence reach SAFE STOP at 180 ms, the dropout at 260 / 280 / 280 ms, and the invalid-frame burst only
+degrades and is back to NORMAL at 580 ms.
 
 An operator reset after `safetyd` is killed is refused (single run). I also found that a latch release `actuatord`
 refused was answered like an accepted one, so `safetyd` told the operator OK while the actuator stayed latched. That is
@@ -128,8 +133,10 @@ load during the board runs, and the cause of the set-1 false trip (it did not re
 | VM, KVM 2 | 30075 | 0 | 0 | 3720 µs |
 | VM, KVM, final configuration | 30075 | 0 | 1 | 5554 µs |
 | Raspberry Pi 4, over Wi-Fi SSH, single run (build before the latch-release fix) | 30075 | 0 | 0 | 565 µs |
+| Raspberry Pi 4, over Wi-Fi SSH, single run (build with the latch-release fix) | 30075 | 0 | 0 | 993 µs |
 
-- Maximum lateness varies from run to run; a margin cannot be read off one run. One Pi run does not show the Pi's margin.
+- Maximum lateness varies from run to run; a margin cannot be read off one run. The two Pi soaks are single runs on
+  different builds; I make no claim about the difference, and they do not show the Pi's margin.
 - With logs on the emulated disk the whole stack stalled and `safetyd` tripped (heartbeat gap 168 ms). The stop worked,
   the run did not complete cleanly.
 - IPC round trip to `riskd` (TCG): p50 82.4 µs, p99 193.2 µs, max 882.2 µs.
@@ -160,7 +167,7 @@ estimates; nothing has run on an FPGA board.
 ## Limits
 
 - **Mostly a virtual machine.** Most results are QEMU (TCG, later KVM) on a Windows/WSL2 host. The Raspberry Pi 4
-  results are n = 3 per fault case, one run each for `approach` and the soak, all over Wi-Fi SSH. No real-time claim
+  results are n = 3 per fault case, one `approach` run and one soak on each of two builds, all over Wi-Fi SSH. No real-time claim
   beyond the captures. This is a research prototype and claims compliance with no standard.
 - **`drive_sim` is a software model of a deadman**, and it would not catch a loop that keeps pulsing while wedged.
   The ESP32-S3 deadman is real hardware but its output was never connected to an actuator or relay.
@@ -176,6 +183,11 @@ estimates; nothing has run on an FPGA board.
   standalone program with no EdgeRT code did not reproduce it in 120,000 SIGSTOP cycles. No cause found. Silent guest
   hangs have also cost jobs, mostly around SIGSTOP. None occurred in the 30 freeze captures on the Pi or the 420 KVM
   captures of the final set, which does not show it cannot happen. Nothing inside the guest can act once the kernel is gone.
+  The standalone program was also run on the Pi: no kernel shutdown in seven variant runs, about 125,000 cycles
+  ([first](results/repro/kstop_20261207-063659_summary.txt), [rerun](results/repro/kstop_20261207-065821_summary.txt)).
+- **One stopped process ignored SIGKILL (Pi, standalone program, no EdgeRT code).** In 1 of 7 variant runs, at cycle
+  5,291, the process stayed STOPPED after SIGKILL. The kernel stayed up and the same variant completed on rerun. Cause
+  unknown ([process state](results/repro/kstop_20261207-063659_stuck_process.txt)).
 - **No reconnect after a lone restart.** Clients connect once at start; a restarted `riskd`, `actuatord` or `safetyd`
   is never used again until the stack is restarted.
 - `safetyd` is one process and actuatord does not authenticate who releases its latch.
@@ -186,7 +198,7 @@ estimates; nothing has run on an FPGA board.
 
 ## Future work
 
-- **Raspberry Pi 4:** the fault set at n = 30 per case instead of 3, the input-fault timings, a CPU-load run, and a real
+- **Raspberry Pi 4:** the fault set at n = 30 per case instead of 3, a CPU-load run, and a real
   OS freeze or kernel-loss test with the board attached.
 - **ESP32-S3 external deadman:** wire the output to something that stops, find the cause of the set-1 false trip, test a
   killed `actuatord` and a lost serial link with the board.
