@@ -75,7 +75,8 @@ through QEMU passthrough.
 
 ### 2:25 - 2:40 Kill safetyd
 
-**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258`; highlight `ACT SUPERVISOR_LOST`.
+**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258`; highlight the timeline line
+"actuatord: safetyd supervisor lost (gap 111 ms)".
 
 > "Kill the watchdog. The actuator notices the missing supervisor pulses, here after 111 milliseconds, and latches
 > itself stopped."
@@ -117,6 +118,8 @@ median, over Wi-Fi SSH).
 
 **Screen:** **Evidence** tab. Pick "QNX fault: kill actuatord, drive_sim ... output 0 by deadman lapse" (103 ms), open its
 source; show `INJECT t_ms 35790` and `DRIVE t_ms 35893` in `qnx_fault_kill_actuatord_20261201-170511_stack.txt`.
+
+The source window opens at the highlighted `DRIVE` line (413). **Scroll to the top** to show `INJECT t_ms=35790` on line 3.
 
 > "Every number points to a file. This one is 103 milliseconds: the injection line, and the line where the output went to
 > zero, in the raw log."
