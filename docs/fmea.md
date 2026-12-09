@@ -3,7 +3,7 @@
 Scope and labels. There is no severity or likelihood scoring and no compliance claim.
 
 - **Virtual machine (QEMU/KVM, x86_64):** most rows. Times are from a virtual machine, not target-hardware timing.
-- **Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH:** n = 3 per fault case, a first look and not a distribution (section below).
+- **Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH:** n = 10 per fault case, a small sample and not a distribution (section below).
 - **ESP32-S3 external deadman:** a real board, in two sets of runs (sections below).
 - **`drive_sim` is a software model** of a hardware deadman, not hardware. Its "drive" times are the model's output.
 
@@ -62,7 +62,7 @@ Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm
 
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
-| Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | TCG: 8 unexplained trips in 580 captures. KVM: 1 of 420 and 1 of 60 (both a freeze-motiond run, before its injection). Pi 4: 0 of 42 | [TCG 30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt), [KVM final30](results/repeats/faults_20261205-final30_summary.txt), [KVM regression](results/repeats/faults_20261206-132710_summary.txt), [Pi](results/repeats/faults_20261206-234649_summary.txt) | cause not proven; nuisance stops |
+| Whole guest stalls briefly (suspected) | fail-safe trips with no injected cause | safetyd / actuatord timeouts | TCG: 8 unexplained trips in 580 captures. KVM: 1 of 420 and 1 of 60 (both a freeze-motiond run, before its injection). Pi 4: 0 of 42 (n = 3) and 0 of 140 (n = 10) | [TCG 30-pass](results/repeats/faults_20261202-repeat30_summary.txt), [stress](results/repeats/faults_20261203-041521_summary.txt), [concurrent and recovery](results/repeats/faults_20261203-045716_summary.txt), [KVM final30](results/repeats/faults_20261205-final30_summary.txt), [KVM regression](results/repeats/faults_20261206-132710_summary.txt), [Pi n = 3](results/repeats/faults_20261206-234649_summary.txt), [Pi n = 10](results/repeats/faults_20261210-022043_summary.txt) | cause not proven; nuisance stops |
 | Guest freeze (virtual machine stopped) | every process stops, `drive_sim` included | **none inside the guest**; the external ESP32 deadman tripped 10 / 10 | board silence at trip 100.001 / 100.002 / 100.008 ms | [board runs, set 1](results/esp32/esp32_20261206-034903_summary.txt) | the board's output drives nothing yet; a **real OS freeze on the Pi was not tested** |
 | QNX kernel shutdown | same | **none inside the guest** | 5 occurrences, same instruction, after SIGSTOP; a standalone program (no EdgeRT code) did not reproduce it in 120,000 SIGSTOP cycles | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt), [safety_policy.md](safety_policy.md) | **uncovered by anything inside the guest**; cause unknown; not tested with the board |
 
@@ -103,23 +103,23 @@ press: 1000 keepalives counted by the board, 0 bad, 25 of 25 report lines well-f
 
 ## Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
 
-QNX 8.0 on the board, controlled from the host over Wi-Fi SSH ([bring-up notes](rpi_bringup.md)). **n = 3 per fault case**:
-a first look, not a distribution. Times are ms from injection on the target clock, build with the latch-release fix,
-42 captures, none lost, 0 unexplained trips ([summary](results/repeats/faults_20261206-234649_summary.txt)). `drive_sim`
+QNX 8.0 on the board, controlled from the host over Wi-Fi SSH ([bring-up notes](rpi_bringup.md)). **n = 10 per fault case**:
+a small sample, not a distribution. Times are ms from injection on the target clock, build with the latch-release fix,
+140 captures, none lost, 0 unexplained trips ([summary](results/repeats/faults_20261210-022043_summary.txt)). The run was interrupted and resumed: the host-to-Pi Wi-Fi was interrupted when the phone hotspot turned off (the Pi stayed up) and repeat 10 ran in a second session on the same Pi boot (see the note in the summary). The earlier n = 3 set ([summary](results/repeats/faults_20261206-234649_summary.txt)) agrees in every final state. `drive_sim`
 is a software model here too.
 
 | Failure mode | Measured (ms, min / median / max) | Residual risk |
 |---|---|---|
-| motiond killed ; frozen | trip and zero applied 56 / 56 / 56 ; 58 / 58 / 59 | as on the virtual machine |
-| safetyd killed ; frozen | supervisor lost, zero applied 102 / 103 / 105 ; 92 / 102 / 102 | as above |
-| actuatord killed ; frozen | controller leaves NORMAL 152 / 152 / 154 ; 162 / 162 / 163; drive 89 / 89 / 99 ; 92 / 92 / 102 | **needs a hardware deadman**; `drive_sim` is only a model |
-| riskd killed ; frozen | controller leaves NORMAL 52 / 52 / 53 ; 52 / 52 / 52; zero applied 192 / 192 / 193 ; 192 / 192 / 192 | up to about 200 ms before zero speed, by policy |
+| motiond killed ; frozen | trip and zero applied 56 / 56 / 57 ; 51 / 58 / 60 | as on the virtual machine |
+| safetyd killed ; frozen | supervisor lost, zero applied 91 / 102 / 104 ; 90 / 98 / 104 | as above |
+| actuatord killed ; frozen | controller leaves NORMAL 150 / 152 / 153 ; 162 / 163 / 165; drive 88 / 89 / 100 ; 92 / 97 / 104 | **needs a hardware deadman**; `drive_sim` is only a model |
+| riskd killed ; frozen | controller leaves NORMAL 51 / 52 / 53 ; 49 / 52 / 53; zero applied 191 / 192 / 193 ; 189 / 192 / 193 | up to about 200 ms before zero speed, by policy |
 | telemetryd killed ; frozen | no state change, 0 deadline misses | loss of the record |
-| Sensor stale ; low confidence | SAFE STOP 180 / 180 / 180 for each, from the scripted onset ([summary](results/repeats/sensor_pi4_20261206_fixed_summary.txt)) | as on the virtual machine |
-| Sensor dropout | SAFE STOP 260 / 280 / 280 from the first missing frame | event times are on the 20 ms control-cycle grid |
-| Invalid frames, 100 ms burst | DEGRADED only, no SAFE STOP; back to NORMAL at 580 / 580 / 580 | a short burst does not stop |
+| Sensor stale ; low confidence | SAFE STOP 180 / 180 / 180 for each, from the scripted onset (earlier n = 3 sensor set; the n = 10 set confirms SAFE STOP in 10 of 10 but has no onset timing; [summary](results/repeats/sensor_pi4_20261206_fixed_summary.txt)) | as on the virtual machine |
+| Sensor dropout | SAFE STOP 260 / 280 / 280 from the first missing frame (same earlier n = 3 sensor set) | event times are on the 20 ms control-cycle grid |
+| Invalid frames, 100 ms burst | DEGRADED only, no SAFE STOP; back to NORMAL at 580 / 580 / 580 (same earlier n = 3 sensor set) | a short burst does not stop |
 | Healthy runs | `approach`: 476 cycles, 0 deadline misses, max lateness 573 µs. That run and a 10-minute soak (30075 cycles, 0 misses, max lateness 565 µs) were on the build before the latch-release fix. A second 10-minute soak, on the fixed build: 30075 cycles, 0 misses, max lateness 993 µs ([summary](results/pi4/run_20261207-062608_summary.txt)) | one board; single runs, so no claim about the difference between the two soaks |
-| Kernel shutdown on SIGSTOP | none in the 30 freeze captures of the two Pi fault sets (15 each). Standalone reproducer (no EdgeRT code): no shutdown in seven variant runs, about 125,000 cycles ([first](results/repro/kstop_20261207-063659_summary.txt), [rerun](results/repro/kstop_20261207-065821_summary.txt)) | says nothing about the rate; the x86_64 shutdowns were rare |
+| Kernel shutdown on SIGSTOP | none in the 80 SIGSTOP (freeze) captures of the three Pi fault sets (15 + 15 + 50). Standalone reproducer (no EdgeRT code): no shutdown in seven variant runs, about 125,000 cycles ([first](results/repro/kstop_20261207-063659_summary.txt), [rerun](results/repro/kstop_20261207-065821_summary.txt)) | says nothing about the rate; the x86_64 shutdowns were rare |
 | Stopped process ignores SIGKILL (standalone reproducer, no EdgeRT code) | 1 of 7 variant runs, at cycle 5,291; the process stayed STOPPED and the kernel stayed up; the same variant completed on rerun ([process state](results/repro/kstop_20261207-063659_stuck_process.txt)) | cause unknown |
 | Whole-OS freeze or kernel loss | **not tested on the Pi**; `stack_stop` above is not that | the board's trip on a real freeze is unshown |
 | Board or power failure | a soak attempt was cut off by a power loss and produced no result | not covered |

@@ -69,15 +69,15 @@ maximum lateness, single runs, over Wi-Fi SSH) are QNX on a different machine, n
 
 Virtual machine, QEMU with KVM, final build: 30 runs per case, 420 captures in total, none lost
 ([summary](results/repeats/faults_20261205-final30_summary.txt)). Times are ms from injection, min / median / max. The
-Raspberry Pi 4 column is **n = 3 per case, measured over Wi-Fi SSH**, median with range, on the build with the
-latch-release fix ([summary](results/repeats/faults_20261206-234649_summary.txt)); it is a first look, not a distribution.
+Raspberry Pi 4 column is **n = 10 per case, measured over Wi-Fi SSH**, median with range, on the build with the
+latch-release fix ([summary](results/repeats/faults_20261210-022043_summary.txt)); it is a small sample, not a distribution. The run was interrupted by a Wi-Fi drop (the phone hotspot turned off; the Pi stayed up) and resumed in a second session on the same boot, which the summary states.
 
-| Fault (kill ; freeze) | Caught by | Detection (VM) | Zero output (VM) | Zero output (Pi 4, n = 3) |
+| Fault (kill ; freeze) | Caught by | Detection (VM) | Zero output (VM) | Zero output (Pi 4, n = 10) |
 |---|---|---|---|---|
-| motiond | safetyd watchdog | 44/56/67 ; 47/51/60 | actuatord 44/56/67 ; 47/51/60 | 56 (56-56) ; 58 (58-59) |
-| safetyd | actuatord supervision | 82/94.5/106 ; 82/93.5/111 | actuatord 82/94.5/106 ; 82/93.5/111 | 103 (102-105) ; 102 (92-102) |
-| actuatord | motiond, drive_sim | controller 181/187/194 ; 181/186.5/204 | drive_sim 77/88.5/111 ; 81/94/111 | drive_sim 89 (89-99) ; 92 (92-102) |
-| riskd | motiond | 80/84/94 ; 80/85/95 | actuatord 182/184/200 ; 180/186/200 | 192 (192-193) ; 192 (192-192) |
+| motiond | safetyd watchdog | 44/56/67 ; 47/51/60 | actuatord 44/56/67 ; 47/51/60 | 56 (56-57) ; 58 (51-60) |
+| safetyd | actuatord supervision | 82/94.5/106 ; 82/93.5/111 | actuatord 82/94.5/106 ; 82/93.5/111 | 102 (91-104) ; 98 (90-104) |
+| actuatord | motiond, drive_sim | controller 181/187/194 ; 181/186.5/204 | drive_sim 77/88.5/111 ; 81/94/111 | drive_sim 89 (88-100) ; 97 (92-104) |
+| riskd | motiond | 80/84/94 ; 80/85/95 | actuatord 182/184/200 ; 180/186/200 | 192 (191-193) ; 192 (189-193) |
 | telemetryd | nothing needed | none | none | none |
 
 Input faults (VM, n = 30, ms from the scripted onset, [summary](results/repeats/sensor_kvm_final30_summary.txt)): stale
@@ -206,7 +206,7 @@ estimates; nothing has run on an FPGA board.
 ## Limits
 
 - **Mostly a virtual machine.** Most results are QEMU (TCG, later KVM) on a Windows/WSL2 host. The Raspberry Pi 4
-  results are n = 3 per fault case, one `approach` run and one soak on each of two builds, all over Wi-Fi SSH. No real-time claim
+  results are n = 10 per fault case (140 captures; an earlier n = 3 set is kept as history), one `approach` run and one soak on each of two builds, all over Wi-Fi SSH. No real-time claim
   beyond the captures. This is a research prototype and claims compliance with no standard.
 - **`drive_sim` is a software model of a deadman**, and it would not catch a loop that keeps pulsing while wedged.
   The ESP32-S3 deadman is real hardware but its output was never connected to an actuator or relay.
@@ -246,12 +246,12 @@ estimates; nothing has run on an FPGA board.
 | One stuck process | On the Pi, one stopped process in a standalone program ignored SIGKILL (1 of 7 variant runs). | Capture kernel state when it recurs; check with QNX whether it is expected. |
 | No learned AI component | The risk engine is a fixed physics model with hand-set thresholds; nothing adapts to data, and it cannot recognise objects or classify anything. | Any learned planner or perception would sit above this layer as an untrusted source (see Future work); none is built. |
 | No Linux baseline | No comparison with a Linux (for example PREEMPT_RT) build of the same stack. | Build the stack on Linux and run the same fault set. |
-| Pi results over Wi-Fi SSH, n = 3 | Pi fault figures are a first look and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
+| Pi results over Wi-Fi SSH, n = 10 | Pi fault figures are a small sample and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
 | ESP32 output pin not connected | The board decides to trip (10 of 10 in the runs), but its enable output drove nothing. | Connect the pin to a relay or the drive enable and measure the real stop. |
 
 ## Future work
 
-- **Raspberry Pi 4:** the fault set at n = 30 per case instead of 3, a CPU-load run, and a real
+- **Raspberry Pi 4:** the fault set at n = 30 per case instead of 10, a CPU-load run, and a real
   OS freeze or kernel-loss test with the board attached.
 - **ESP32-S3 external deadman:** wire the output to something that stops, find the cause of the set-1 false trip, test a
   killed `actuatord` and a lost serial link with the board.

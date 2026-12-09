@@ -57,7 +57,7 @@ from this one recording ([log](results/runtime/qnx_rearm_double_restart_rearm_20
 | 5 Operator reset | `reset_request` at 323301, `operator_reset` at 323361 | "Only an operator reset, with healthy inputs, releases it." |
 | 6 Normal | DEGRADED at 323363 (10 mm/s), NORMAL at 323863 | "Speed ramps back, and half a second later the state is normal." |
 
-Over 30 runs in the virtual machine, zero speed came 44 to 67 milliseconds after a motiond kill; on the Pi, three
+Over 30 runs in the virtual machine, zero speed came 44 to 67 milliseconds after a motiond kill; on the Pi, ten
 runs, 56 ([summary](results/repeats/faults_20261205-final30_summary.txt)). The 10 / 10 versus 0 / 10 figures are
 virtual machine, TCG emulation ([safety_policy.md](safety_policy.md)). Say "virtual machine"; it is not hardware timing.
 
@@ -101,14 +101,14 @@ through QEMU passthrough.
 
 ### 2:55 - 3:15 Tables  [EDITOR]
 
-**Screen, first 10 s:** fault table (ms after injection, min / median / max; KVM virtual machine, n = 30; Pi column n = 3
+**Screen, first 10 s:** fault table (ms after injection, min / median / max; KVM virtual machine, n = 30; Pi column n = 10
 median, over Wi-Fi SSH).
 
-| Fault: kill ; freeze | Zero output (VM) | Pi 4 (n = 3) |
+| Fault: kill ; freeze | Zero output (VM) | Pi 4 (n = 10) |
 |---|---|---|
 | motiond | 44/56/67 ; 47/51/60 | 56 ; 58 |
-| safetyd | 82/94.5/106 ; 82/93.5/111 | 103 ; 102 |
-| actuatord (deadman model) | 77/88.5/111 ; 81/94/111 | 89 ; 92 |
+| safetyd | 82/94.5/106 ; 82/93.5/111 | 102 ; 98 |
+| actuatord (deadman model) | 77/88.5/111 ; 81/94/111 | 89 ; 97 |
 | riskd | 182/184/200 ; 180/186/200 | 192 ; 192 |
 
 **Screen, next 10 s:** IPC table from [ipc_optimisation.md](ipc_optimisation.md) (median / worst µs, verdict).
@@ -122,7 +122,7 @@ median, over Wi-Fi SSH).
 | CPU placement | 176 / 2858 | reverted |
 | mlockall | 74 / 2948 | reverted |
 
-> "Every fault was repeated thirty times in the virtual machine, three on the Pi. I also tried five speed-ups. The two
+> "Every fault was repeated thirty times in the virtual machine, ten on the Pi. I also tried five speed-ups. The two
 > biggest made faults slower to detect, so I took them out."
 
 ### 3:15 - 3:30 Evidence viewer  [YOU FILM: screen recording]
@@ -137,10 +137,10 @@ The source window opens at the highlighted `DRIVE` line (413). **Scroll to the t
 
 ### 3:30 - 3:45 Limits  [EDITOR]
 
-**Screen:** bullets: mostly a virtual machine, Pi n = 3 over Wi-Fi; 8 unexplained trips in about 580 runs; 5 kernel
+**Screen:** bullets: mostly a virtual machine, Pi n = 10 over Wi-Fi; 8 unexplained trips in about 580 runs; 5 kernel
 shutdowns; deadman is a software model; board output not connected; prototype, not certified.
 
-> "Limits. Mostly a virtual machine; the Pi has three runs per fault, over Wi-Fi. Eight trips in 580 runs are
+> "Limits. Mostly a virtual machine; the Pi has ten runs per fault, over Wi-Fi. Eight trips in 580 runs are
 > unexplained, the kernel shut down five times, the deadman is a software model, and the board drives nothing."
 
 ### 3:45 - 4:00 Repository and CI  [YOU FILM: screen recording]
@@ -150,7 +150,7 @@ shutdowns; deadman is a software model; board output not connected; prototype, n
 > "Code, logs and checks are in the repository."
 
 **Before recording:** confirm the CI run on screen is green and is for the commit being shown (CI was green on
-`e98e51b`; any later push needs its own run).
+`c7de521`, the head commit before this wording change; this change and any later push need their own run, so film the run for the commit you show).
 
 ---
 

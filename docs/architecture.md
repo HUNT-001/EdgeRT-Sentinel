@@ -1,7 +1,7 @@
 # Architecture
 
 QNX 8.0 processes joined by synchronous messages and pulses. The same stack has run in a virtual machine (QEMU, x86_64,
-TCG or KVM) and on a Raspberry Pi 4 (4 GB, measured over Wi-Fi SSH; n = 3 per fault case). An ESP32-S3 external deadman
+TCG or KVM) and on a Raspberry Pi 4 (4 GB, measured over Wi-Fi SSH; n = 10 per fault case). An ESP32-S3 external deadman
 has run on a real board in two ways: through QEMU serial passthrough from the virtual machine, and on the Pi's mini UART.
 Its enable output is not connected to anything, and `drive_sim` is a software model of a deadman.
 
