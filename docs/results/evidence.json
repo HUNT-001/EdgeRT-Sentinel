@@ -3974,7 +3974,7 @@
      "label": "LUT",
      "value": "21,213",
      "unit": "of 63,400 (33%)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|Total            |        8|   20|   35743|  21213|",
      "run": "risk_kernel csynth",
      "date": "2026-11-11"
@@ -3983,7 +3983,7 @@
      "label": "Flip-flops",
      "value": "35,743",
      "unit": "of 126,800 (28%)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|Total            |        8|   20|   35743|  21213|",
      "run": "risk_kernel csynth",
      "date": "2026-11-11"
@@ -3992,7 +3992,7 @@
      "label": "DSP48",
      "value": "20",
      "unit": "of 240 (8%)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|Total            |        8|   20|   35743|  21213|",
      "run": "risk_kernel csynth",
      "date": "2026-11-11"
@@ -4001,7 +4001,7 @@
      "label": "BRAM 18K",
      "value": "8",
      "unit": "of 270 (2%)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|Total            |        8|   20|   35743|  21213|",
      "run": "risk_kernel csynth",
      "date": "2026-11-11"
@@ -4020,7 +4020,7 @@
      "value": "1",
      "unit": "cycle",
      "detail": "Pipeline report: iteration latency 94, II 1, trip count 1 to 256, pipelined.",
-     "source": "accelerator/reports/risk_kernel_Pipeline_risk_loop_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_Pipeline_risk_loop_csynth.rpt",
      "match": "|- risk_loop  |       93|      348|        94|          1|          1|  1 ~ 256|       yes|",
      "run": "risk_kernel_Pipeline_risk_loop csynth",
      "date": "2026-11-11"
@@ -4039,7 +4039,7 @@
      "label": "Target clock",
      "value": "8.00",
      "unit": "ns",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
      "run": "csynth",
      "date": "2026-11-11"
@@ -4048,7 +4048,7 @@
      "label": "Estimated clock period",
      "value": "6.603",
      "unit": "ns",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
      "run": "csynth",
      "date": "2026-11-11"
@@ -4057,7 +4057,7 @@
      "label": "Clock uncertainty",
      "value": "2.16",
      "unit": "ns",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|ap_clk  |  8.00 ns|  6.603 ns|     2.16 ns|",
      "run": "csynth",
      "date": "2026-11-11"
@@ -4066,7 +4066,7 @@
      "label": "Kernel latency (csynth)",
      "value": "113 to 368",
      "unit": "cycles (0.904 to 2.944 \u00b5s at the estimated clock)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "match": "|      113|      368|  0.904 us|  2.944 us|",
      "run": "csynth",
      "date": "2026-11-11"
@@ -4076,7 +4076,7 @@
      "value": "117/118/158 \u00b7 139/154/188",
      "unit": "cycles",
      "detail": "xsim, Verilog, status Pass.",
-     "source": "accelerator/reports/risk_kernel_cosim.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_cosim.rpt",
      "match": "|   Verilog|      Pass|            117|            118|            158|            139|            154|            188|",
      "run": "C/RTL cosim, xsim",
      "date": "2026-11-11"
@@ -4546,16 +4546,16 @@
    "reports": [
     {
      "label": "Vitis HLS C-synthesis report (top)",
-     "source": "accelerator/reports/risk_kernel_csynth.rpt",
+     "source": "docs/results/hls/risk_v2/risk_kernel_csynth.rpt",
      "detail": "Full csynth report for risk_kernel."
     },
     {
      "label": "Pipelined loop report",
-     "source": "accelerator/reports/risk_kernel_Pipeline_risk_loop_csynth.rpt"
+     "source": "docs/results/hls/risk_v2/risk_kernel_Pipeline_risk_loop_csynth.rpt"
     },
     {
      "label": "C/RTL co-simulation report",
-     "source": "accelerator/reports/risk_kernel_cosim.rpt"
+     "source": "docs/results/hls/risk_v2/risk_kernel_cosim.rpt"
     },
     {
      "label": "Host test log",
