@@ -150,7 +150,7 @@ shutdowns; deadman is a software model; board output not connected; prototype, n
 > "Code, logs and checks are in the repository."
 
 **Before recording:** confirm the CI run on screen is green and is for the commit being shown (CI was green on
-`c7de521`, the head commit before this wording change; this change and any later push need their own run, so film the run for the commit you show).
+`40e9c24`, the commit that carries the n = 10 Pi figures; any later push, including this note, needs its own run, so film the run for the commit you show).
 
 ---
 
