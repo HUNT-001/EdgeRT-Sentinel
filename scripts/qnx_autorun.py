@@ -123,13 +123,17 @@ def main():
     ap.add_argument("--ssh-opt", action="append", default=[], help="--ssh: extra ssh/scp option, as for -o (repeatable), e.g. HostName=192.168.1.7")
     ap.add_argument("--target-desc", help="--ssh: how reports describe the target, e.g. the board model and the connection")
     ap.add_argument("--ssh-cmd", help="--ssh: command that opens the target shell (testing the driver with a local shell)")
+    ap.add_argument("--reconnect-tries", type=int, default=5, help="--ssh: attempts to open the target shell (also after a job lost the connection) before giving up; waits --reconnect-wait, doubling, at most 60 s")
+    ap.add_argument("--reconnect-wait", type=float, default=10.0, help="--ssh: first wait between connection attempts, seconds")
+    ap.add_argument("--resume-log", action="append", default=[], metavar="LOG", help="console log of an earlier, interrupted run of the same job list: the jobs given now (run once) are the missing ones, and the report merges these logs with this run's (qnx_repeat_report.py); the report keeps the earlier run's stamp")
+    ap.add_argument("--run-note", help="text added to the header of the merged report (e.g. when and why the earlier run was interrupted)")
     ap.add_argument("--esp32", metavar="DEV", help="with --ssh: the target's serial device wired to the board (e.g. /dev/ser1); otherwise the host serial device of the ESP32 deadman board, given to the guest as its second serial port (/dev/ser2); for esp32:<case> jobs")
     a = ap.parse_args()
     if a.ssh_cmd and not a.ssh: a.ssh = "local-test"
     if a.ssh:
         if a.kvm or a.build: sys.exit("--ssh drives an existing target: --kvm and --build do not apply (cross-build with ARCH=aarch64le scripts/build_qnx.sh)")
         if not re.fullmatch(r"[A-Za-z0-9]+", a.target_label) or a.target_label in ("kvm", "tcg"): sys.exit("--target-label: letters and digits, not kvm/tcg")
-        if a.repeat <= 1: a.no_import = True   # single runs are never imported over the QEMU recordings; only the console log is kept
+        if a.repeat <= 1 and not a.resume_log: a.no_import = True   # single runs are never imported over the QEMU recordings; only the console log is kept
     jobs = []
     names = []
     for j in a.jobs:  # "faults" = the 10 process-fault cases + the 3 sensor-fault scenarios
@@ -192,12 +196,26 @@ def main():
         con.log.close()
 
     def boot(k):
+        """Open the target. Over SSH a connection that does not come up (the Wi-Fi is gone for a while) is retried with a growing wait;
+        everything else (a stale image, a missing file) is not retried."""
+        tries = max(1, a.reconnect_tries) if a.ssh else 1
+        for j in range(tries):
+            try:
+                return boot_once(k, j)
+            except (TimeoutError, OSError) as e:
+                if j + 1 >= tries: raise
+                wait = min(60.0, a.reconnect_wait * 2 ** j)
+                print(f"connection attempt {j + 1}/{tries} failed ({type(e).__name__}); next attempt in {wait:g} s", flush=True)
+                time.sleep(wait)
+
+    def boot_once(k, j=0):
         lf = logf if k == 0 else logf.with_name(f"{logf.stem}_boot{k}.log")
-        if k: logs.append(lf)
+        if j: lf = lf.with_name(f"{lf.stem}_try{j}.log")
+        if k or j: logs.append(lf)
         con = Console(cmd, lf)
         try:
             if a.ssh:
-                print(f"connecting to {a.ssh} ..." if k == 0 else f"connecting again (retry {k}) ...", flush=True)
+                print(f"connecting to {a.ssh} ..." if k == 0 and j == 0 else f"connecting again (retry {k}, attempt {j + 1}) ...", flush=True)
                 time.sleep(1); con.send("\r"); con.sync(30, "the target shell")
                 con.send(f"cd {shlex.quote(a.ssh_dir)}\r"); con.sync(20, "prompt after cd")
                 if not a.ssh_cmd:   # a retry must not meet processes left over from the failed job
@@ -289,7 +307,7 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("# QNX soak diagnostics, grep of the target's telemetry.jsonl after the soak run\n" + "\n".join(diag)); print("wrote", p.relative_to(ROOT))
     if a.ssh:   # before anything copies them into the results: the login banner of a real target can print credentials
-        subprocess.run([sys.executable, str(ROOT / "scripts" / "scrub_ssh_log.py"), *map(str, logs)], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "scrub_ssh_log.py"), *a.resume_log, *map(str, logs)], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
     print("console log:", logf)
     if a.ssh and not a.ssh_cmd:   # runs on a real target are not imported over the virtual-machine records; they get their own directory
         out = ROOT / "docs" / "results" / a.target_label; out.mkdir(parents=True, exist_ok=True)
@@ -304,8 +322,10 @@ def main():
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repro_report.py"), stamp, where, *map(str, logs)], cwd=ROOT).returncode)
     if jobs[0][0].startswith("esp32:"):
         sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_esp32_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
-    if not a.no_import and a.repeat > 1:
-        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), *map(str, logs), stamp], cwd=ROOT).returncode)
+    if not a.no_import and (a.repeat > 1 or a.resume_log):
+        if a.run_note: os.environ["EDGERT_RUN_NOTE"] = a.run_note
+        rstamp = Path(a.resume_log[0]).stem.replace("qnx_autorun_", "") if a.resume_log else stamp   # a resumed run is one result: it keeps the first run's stamp
+        sys.exit(subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_repeat_report.py"), *a.resume_log, *map(str, logs), rstamp], cwd=ROOT).returncode)
     if not a.no_import:
         r = subprocess.run([sys.executable, str(ROOT / "scripts" / "import_qnx_capture.py"), str(logf)], cwd=ROOT)
         for extra in logs[1:]:

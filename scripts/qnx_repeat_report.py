@@ -129,6 +129,7 @@ with gzip.open(OUT / f"faults_{stamp}_console.log.gz", "wb") as dst:
         with open(lg, "rb") as src: shutil.copyfileobj(src, dst)
 
 lines = [f"# QNX repeated fault run {stamp}: {len(rows)} complete captures, {sum(failed.values())} jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; {WHERE}. source: faults_{stamp}.csv"]
+if os.environ.get("EDGERT_RUN_NOTE"): lines.append("# note: " + os.environ["EDGERT_RUN_NOTE"])
 stats = {}
 for case in dict.fromkeys(r["case"] for r in rows):
     rs = [r for r in rows if r["case"] == case]; bad = sum(1 for r in rs if r["problems"])
