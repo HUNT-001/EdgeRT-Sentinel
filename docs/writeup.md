@@ -177,6 +177,25 @@ execution time improve, deadline misses stay 0 and fault results match. Baseline
 The two larger gains were given up because faults were detected later. Details are in
 [ipc_optimisation.md](ipc_optimisation.md).
 
+## The risk engine (RACE)
+
+RACE decides the speed limit from one obstacle measurement. It is a **physics-based stopping-distance and
+time-to-collision model, not machine learning**: deterministic, fixed-point (no floating point), with no stored
+weights, lookup tables or training. Every threshold is set by hand in the configuration, as an engineering choice, not
+learned or validated on a plant. The full contract is [risk_spec.md](risk_spec.md).
+
+- **Inputs:** distance, closing speed, ego speed, sensor age and confidence.
+- **Checks first:** configuration, input ranges, sensor age, then confidence. Any failure returns the fail-safe output
+  (risk 32767, level INVALID, speed limit `v_invalid`, or 0 for a bad configuration), so a rejected frame never looks safe.
+- **Valid frames:** time-to-collision (capped at 60 s) and stopping distance (`ve^2 / 2a` plus the reaction distance).
+  From them a distance risk and a time risk; `risk_q15` is the larger of the two. Four levels map to four speed limits.
+- **Maximum safe speed:** from the free distance, using an integer square root and a rounding that stays conservative
+  (the braking term is rounded up, so it never allows a stop that needs more distance than is available).
+- **Three implementations must agree bit for bit:** the Python golden model, the C++ core shared by `riskd` and HLS, and
+  the HLS kernel (evidence under Risk engine and FPGA below).
+- **Limits of the model** (from risk_spec.md): one obstacle, straight-line approach, constant deceleration. A research
+  prototype, not certified.
+
 ## Risk engine and FPGA
 
 One fixed-point specification, three implementations (Python, C++, HLS) required to agree bit for bit: 10,096
@@ -225,6 +244,7 @@ estimates; nothing has run on an FPGA board.
 | Replayed sensors | The risk engine saw recorded distance files, not a live sensor, and no real plant dynamics. | Feed one live range sensor and compare the response with the replay. |
 | Unexplained kernel shutdowns | 5 QNX guest kernel shutdowns right after SIGSTOP, same instruction; cause not found; a standalone reproducer did not reproduce them. | Collect a kernel dump and report it to QNX; until then treat freeze tests as able to lose the guest. |
 | One stuck process | On the Pi, one stopped process in a standalone program ignored SIGKILL (1 of 7 variant runs). | Capture kernel state when it recurs; check with QNX whether it is expected. |
+| No learned AI component | The risk engine is a fixed physics model with hand-set thresholds; nothing adapts to data, and it cannot recognise objects or classify anything. | Any learned planner or perception would sit above this layer as an untrusted source (see Future work); none is built. |
 | No Linux baseline | No comparison with a Linux (for example PREEMPT_RT) build of the same stack. | Build the stack on Linux and run the same fault set. |
 | Pi results over Wi-Fi SSH, n = 3 | Pi fault figures are a first look and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
 | ESP32 output pin not connected | The board decides to trip (10 of 10 in the runs), but its enable output drove nothing. | Connect the pin to a relay or the drive enable and measure the real stop. |
