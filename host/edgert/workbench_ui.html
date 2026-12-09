@@ -40,10 +40,10 @@ header{display:flex;align-items:center;gap:14px;padding:8px 20px;flex-wrap:wrap;
 /* state bar */
 .sbar{max-width:1500px;margin:0 auto;padding:0 20px 10px;display:grid;grid-template-columns:minmax(250px,1.5fr) minmax(150px,1fr) repeat(5,minmax(88px,.62fr));gap:8px}
 .tile{overflow:hidden;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:0;position:relative}
-.tile .l{overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700;white-space:nowrap}
+.tile .l{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700;line-height:1.3}
 .tile .v{font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
 .tile .v small{font-size:12px;font-weight:500;color:var(--ink2);letter-spacing:0}
-.tile .s{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .s{font-size:12px;color:var(--ink2);line-height:1.3}
 .tile.state{display:flex;gap:12px;align-items:center;border-width:1px;transition:border-color .25s,box-shadow .25s,background .25s}
 .tile.state .v{font-size:24px}
 .tile.state.s0{border-color:color-mix(in srgb,var(--good) 65%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--good) 14%,var(--panel)),var(--panel))}
@@ -168,7 +168,7 @@ input[type=file]{width:100%;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .tabbadge{font-size:10px;font-weight:800;padding:1px 6px;border-radius:9px;background:var(--raised);border:1px solid var(--line2);margin-left:4px}.tabbadge.ok{color:var(--goodt)}.tabbadge.warn{color:var(--warnt)}.tabbadge.bad{color:var(--critt)}
-.recs{display:grid;gap:6px;margin-bottom:8px}.rec{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}.rec b{word-break:break-all}
+.recs{display:grid;gap:6px;margin-bottom:8px;max-height:230px;overflow:auto}.rec{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}.rec b{word-break:break-all}
 .kvl dd{text-align:left;word-break:break-word}.kvl h4{grid-column:1/-1;margin:8px 0 0;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)}.kvl dd.nd{color:var(--ink3);font-weight:500;font-style:italic}
 .evlist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px}.evrow{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;padding:4px 8px;font-size:11.5px;font-variant-numeric:tabular-nums;border-radius:0}.evrow time{color:var(--ink3);min-width:62px}.evrow.sel{background:var(--raised);box-shadow:inset 3px 0 var(--blue)}
 .evsel{font-size:11px;white-space:pre-wrap;word-break:break-all;margin:6px 0 0;color:var(--ink2)}
@@ -595,11 +595,11 @@ function updateBar(){const S=D,c=S.cur,s=c.state,now=performance.now();
   else if(!af.length){setT("#afault","None injected");$("#afault").className="v";setT("#afdet",S.simv?"sensor and services nominal":" ");}
   else{setT("#afault","▲ "+af[0]);$("#afault").className="v";$("#afault").style.color="var(--warnt)";setT("#afdet",af.length>1?"+ "+(af.length-1)+" more: "+af.slice(1).join(", "):"injected from this workbench");}
   if(af===null||!af.length)$("#afault").style.color="";
-  setNum("#kapp",c.app);setT("#kcmd",c.state===null?" ":"commanded "+c.spd+" mm/s");setNum("#kvmax",c.vmax);
+  setNum("#kapp",c.app);setT("#kcmd",c.state===null?" ":"commanded "+c.spd+"\u00a0mm/s");setNum("#kvmax",c.vmax);
   const sv=S.simv,dist=(live&&sv)?sv.dist:c.sdist;setNum("#kdist",dist,v=>(v/1000).toFixed(2));setT("#kdsrc",live&&sv?"true · sensed "+(c.sdist==null?"-":(c.sdist/1000).toFixed(2)):c.sdist==null?" ":"as sensed by motiond");
   setNum("#krisk",S.cyc.length?c.q:null,v=>v.toFixed(2));setT("#klevel",S.cyc.length?(LEVEL[c.lvl]||""):" ");
   const g=$("#gauge"),cc=c.q>.66?"var(--crit)":c.q>.33?"var(--warn)":"var(--good)";g.style.width=(S.cyc.length?c.q*100:0).toFixed(0)+"%";g.style.background="linear-gradient(90deg,var(--good),"+cc+")";
-  setNum("#kttc",c.ttc,v=>v>=60000?"∞":(v/1000).toFixed(1));setT("#kstop",c.stop==null?" ":"stopping distance "+(c.stop/1000).toFixed(2)+" m");
+  setNum("#kttc",c.ttc,v=>v>=60000?"∞":(v/1000).toFixed(1));setT("#kstop",c.stop==null?" ":"stopping distance "+(c.stop/1000).toFixed(2)+"\u00a0m");
   const stale=live&&c.state!==null&&c.cycT&&now-c.cycT>1000;$("#staleb").style.display=stale?"block":"none";$$(".sbar .tile:not(.state):not(.t-fault)").forEach(t=>t.style.opacity=stale?".5":"1");
   if(S.dirty){S.dirty=false;const L=$("#log");L.innerHTML="";for(const x of S.log.slice(0,120)){const d=document.createElement("div"),tm=document.createElement("time"),sp=document.createElement("span");tm.textContent=mmss(S,x.t);sp.textContent=({g:"✓ ",w:"▲ ",c:"■ ",i:"• "})[x.cls]+x.txt;sp.className=x.cls;d.append(tm,sp);L.append(d);}
     if(!S.log.length){L.innerHTML='<div><span class="i">No events yet.</span></div>';}}
