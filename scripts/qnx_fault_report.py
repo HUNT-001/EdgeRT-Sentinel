@@ -74,7 +74,8 @@ def sensor_case(stem):
     seq = " > ".join(f"{STATE.get(e['v0'], e['v0'])}({names.get(e['v1'], e['v1'])})" for e in sc)
     cyc = [e for e in ev if e["ev"] == "control_cycle"]
     obs = {"state_changes": [(e["t_ms"], STATE.get(e["v0"]), names.get(e["v1"], e["v1"])) for e in sc], "max_state_seen": max([state_of(e) for e in cyc] + [e["v0"] for e in sc] + [0])}
-    return obs, rec, f"state sequence: {seq or 'no state change'}; scenario run on QNX under QEMU (single run)"
+    lead = "QNX run: a 100 ms burst of invalid frames, not the held fault of the host run; " if stem == "invalid_frame" else ""
+    return obs, rec, lead + f"state sequence: {seq or 'no state change'}; scenario run on QNX under QEMU (single run)"
 
 
 j = json.loads(OUT.read_text()); qnx = {}

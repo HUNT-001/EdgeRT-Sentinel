@@ -48,6 +48,9 @@ CASES = [
                      ("telemetryd", ("workbench loses telemetry; control and safety are unaffected on the runtime side", ""))]
      for a, exp in [("kill", exps[0]), ("freeze", exps[0])]]
 
+# shown beside the host result: the QNX column of the same row comes from a scripted scenario, not from this held fault
+NOTES = {"invalid": "this host run holds the fault on for the whole 6 s (the QNX column is a 100 ms burst: a different experiment)"}
+
 def run(kind, key, title, how, expected):
     if kind == "svc": key, act = key, how.split()[0]
     wb.WB.stack.stop(); time.sleep(1); EV.clear(); wb.WB.stack.start()
@@ -83,7 +86,7 @@ def run(kind, key, title, how, expected):
     app2 = [e for e in after if e["ev"] == "actuator_applied"]
     obs["after_restore_and_reset"] = {"state": STATE.get(state_of(cyc2[-1])) if cyc2 else None, "speed_applied_again": any(e["v0"] > 0 for e in app2),
                                        "reset_events": [(e["src"], e["v0"]) for e in after if e["ev"] == "operator_reset"]}
-    return {"fault": title, "how": how, "expected": expected, "observed": obs, "baseline_normal": ok}
+    return {"fault": title, "how": how, "expected": expected, "observed": obs, "baseline_normal": ok, **({"note": NOTES[key]} if key in NOTES else {})}
 
 res = []
 for kind, key, title, how, exp in CASES:

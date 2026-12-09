@@ -260,6 +260,20 @@ def test_demo_inspector_compare_ui_present(server):
         assert needle in html, needle
 
 
+def test_ui_layout_fixes_present(server):
+    """UI-only: the coverage table must not be height-clipped (all rows visible) and the controls column must
+    span the rows beside it, so the replay timeline does not leave a blank half-screen next to the scene."""
+    import json
+    st, html = call(server, "GET", "/")
+    text = html.decode()
+    assert ".fcov .tblw{max-height:none" in text
+    assert "#pCtrl{grid-row:span 3;align-self:start}" in text
+    # every case in the stored coverage record is rendered by one table row each (no slice, no cap)
+    j = json.loads(Path(__file__).resolve().parents[2].joinpath("docs/results/workbench/fault_coverage.json").read_text())
+    assert len(j["cases"]) == 14
+    assert "for(const c of j.cases)" in text and "j.cases.slice" not in text
+
+
 def test_fault_coverage_record_is_readable_and_honest(server):
     import json
     st, src = call(server, "GET", "/api/source?path=docs/results/workbench/fault_coverage.json")

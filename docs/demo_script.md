@@ -7,15 +7,20 @@ output is shown. Workbench live mode is a host simulation and must not stand in 
 Replay shots use the workbench (`edgert workbench`, then **Recorded replay**) and its causal timeline. The Pi and board
 shots are filmed or taken from their logs; there is no workbench replay for them.
 
+**Who films what.** Each shot carries a tag. **[YOU FILM]**: a physical shot (the Pi, the ESP32 board) or a screen
+recording of the workbench or terminal that only you can run. **[EDITOR]**: made in editing from text, a slide or a
+table in this repo; no filming. The operator-story shot is a screen recording of one existing QNX recording, so it
+needs no QNX run.
+
 ---
 
-### 0:00 - 0:15 Title and problem
+### 0:00 - 0:15 Title and problem  [EDITOR]
 
 **Screen:** title "EdgeRT Sentinel: a QNX safety runtime"; one line under it.
 
 > "A robot must stop safely when its own software fails, including the software that is supposed to notice the failure."
 
-### 0:15 - 0:45 Architecture
+### 0:15 - 0:45 Architecture  [EDITOR]
 
 **Screen:** slide drawn from [architecture.md](architecture.md): five processes, `drive_sim` (software model), the
 ESP32-S3 with its output marked "not connected".
@@ -25,7 +30,7 @@ ESP32-S3 with its output marked "not connected".
 > heartbeat, and the actuator watches the safety process. Behind the actuator is a deadman, modelled in software. An
 > external ESP32 board watches for the whole system dying; its output is not yet wired to anything."
 
-### 0:45 - 1:15 Healthy approach run on the Pi
+### 0:45 - 1:15 Healthy approach run on the Pi  [YOU FILM]
 
 **Screen:** the Pi on camera, its console showing the `approach` run and the `MOTION summary` line
 (`cycles=476 misses=0 late=0 max_late_us=573`, from
@@ -37,24 +42,37 @@ ESP32-S3 with its output marked "not connected".
 If the run is filmed fresh, read the numbers from that run's own summary line. This recorded run is on the build before
 the latch-release fix; say "recorded 6 December" rather than implying it is the latest build.
 
-### 1:15 - 1:45 Kill motiond
+### 1:15 - 2:05 The operator story: fault, trip, latch, reset, REARM_PENDING, normal  [YOU FILM: screen recording]
 
-**Screen:** replay `qnx_fault_kill_motiond_20261203-021216` (virtual machine); walk the causal timeline: injection,
-watchdog trip, actuator at zero.
+**Screen:** workbench **Recorded replay**, recording `qnx_rearm_double_restart_rearm_20261203-021713` (virtual machine,
+`hold_far` scenario). Play it once and pause on each beat; the timeline and state strip carry the labels. Numbers are
+from this one recording ([log](results/runtime/qnx_rearm_double_restart_rearm_20261203-021713_stack.txt)).
 
-> "I kill the motion controller. Its heartbeat stops. The safety process trips and commands the actuator directly,
-> without going through motion. In this recording the heartbeat gap was 67 milliseconds. Over 30 runs in the virtual
-> machine, zero speed came 44 to 67 milliseconds after the kill; on the Pi, three runs, 56. The virtual machine is not
-> hardware timing, and three Pi runs are a first look."
+| Beat | On screen | Narration |
+|---|---|---|
+| 1 Fault | `INJECT action=kill target=motiond` at t_ms 316903 | "I kill the motion controller." |
+| 2 Trip | `watchdog_trip` (gap 71 ms), then `ACT applied=0 src=safetyd` at 316973 | "Its heartbeat stops. The safety process trips and tells the actuator to stop: zero speed 70 milliseconds after the kill." |
+| 3 Latch | state strip stays SAFE STOP; `restart_all` marker at 318016 | "The stop is latched. Nothing the software does by itself releases it. I restart the processes anyway." |
+| 4 REARM_PENDING | `ACT REARM_PENDING`, `MOTION REARM_PENDING` (318127 / 318154), `reason=10`, speed 0 | "Here is the hole I found. Without a guard the restarted processes forgot the stop and the robot drove again, 10 runs out of 10 with no operator. Now they come up stopped, in rearm-pending: 0 out of 10." |
+| 5 Operator reset | `reset_request` at 323301, `operator_reset` at 323361 | "Only an operator reset, with healthy inputs, releases it." |
+| 6 Normal | DEGRADED at 323363 (10 mm/s), NORMAL at 323863 | "Speed ramps back, and half a second later the state is normal." |
 
-### 1:45 - 2:05 Freeze actuatord
+Over 30 runs in the virtual machine, zero speed came 44 to 67 milliseconds after a motiond kill; on the Pi, three
+runs, 56 ([summary](results/repeats/faults_20261205-final30_summary.txt)). The 10 / 10 versus 0 / 10 figures are
+virtual machine, TCG emulation ([safety_policy.md](safety_policy.md)). Say "virtual machine"; it is not hardware timing.
+
+**Check before filming:** the viewer's state list includes "REARM PENDING" (state 3), so it should appear in the state
+strip. I have not looked at this recording rendered; confirm that label and the `operator_reset` markers are on screen.
+If they are not, film the log lines next to the state strip rather than narrating a label that is not visible.
+
+### 2:05 - 2:25 Freeze actuatord  [YOU FILM: screen recording]
 
 **Screen:** replay `qnx_fault_freeze_actuatord_20261203-021402`; highlight `DRIVE ... output=0 src=deadman`.
 
 > "Now the actuator itself freezes. No software command can reach it. The deadman stops seeing refreshes and drives the
 > output to zero. Here it is a software model; real hardware needs a real one."
 
-### 2:05 - 2:25 Freeze the whole OS: the ESP32
+### 2:25 - 2:45 Freeze the whole OS: the ESP32  [YOU FILM: board and screen]
 
 **Screen:** the board on camera, then its `ESP trip` report line (for example
 `ESP trip t_us=17111628 gap_us=100008 ...` in [set 1](results/esp32/esp32_20261206-034903_console.log.gz)). The onboard
@@ -73,21 +91,15 @@ through QEMU passthrough.
   100.009 ms.
 - a real OS freeze or kernel loss on the Pi: it was not tested.
 
-### 2:25 - 2:40 Kill safetyd
+### 2:45 - 2:55 Kill safetyd  [YOU FILM: screen recording]
 
-**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258`; highlight `ACT SUPERVISOR_LOST`.
+**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258`; highlight the timeline line
+"actuatord: safetyd supervisor lost (gap 111 ms)".
 
 > "Kill the watchdog. The actuator notices the missing supervisor pulses, here after 111 milliseconds, and latches
 > itself stopped."
 
-### 2:40 - 3:00 Restart without and with REARM_PENDING
-
-**Screen:** two columns, "without: drove with no reset, 10 / 10" and "with: 0 / 10" (virtual machine, emulation).
-
-> "Here is a hole I found. After a stop, restart the processes and they forget it. In 10 out of 10 runs the robot drove
-> again with no operator. With rearm-pending, a restarted process comes up stopped and needs a reset: 0 out of 10."
-
-### 3:00 - 3:20 Tables
+### 2:55 - 3:15 Tables  [EDITOR]
 
 **Screen, first 10 s:** fault table (ms after injection, min / median / max; KVM virtual machine, n = 30; Pi column n = 3
 median, over Wi-Fi SSH).
@@ -113,15 +125,17 @@ median, over Wi-Fi SSH).
 > "Every fault was repeated thirty times in the virtual machine, three on the Pi. I also tried five speed-ups. The two
 > biggest made faults slower to detect, so I took them out."
 
-### 3:20 - 3:35 Evidence viewer
+### 3:15 - 3:30 Evidence viewer  [YOU FILM: screen recording]
 
 **Screen:** **Evidence** tab. Pick "QNX fault: kill actuatord, drive_sim ... output 0 by deadman lapse" (103 ms), open its
 source; show `INJECT t_ms 35790` and `DRIVE t_ms 35893` in `qnx_fault_kill_actuatord_20261201-170511_stack.txt`.
 
+The source window opens at the highlighted `DRIVE` line (413). **Scroll to the top** to show `INJECT t_ms=35790` on line 3.
+
 > "Every number points to a file. This one is 103 milliseconds: the injection line, and the line where the output went to
 > zero, in the raw log."
 
-### 3:35 - 3:50 Limits
+### 3:30 - 3:45 Limits  [EDITOR]
 
 **Screen:** bullets: mostly a virtual machine, Pi n = 3 over Wi-Fi; 8 unexplained trips in about 580 runs; 5 kernel
 shutdowns; deadman is a software model; board output not connected; prototype, not certified.
@@ -129,7 +143,7 @@ shutdowns; deadman is a software model; board output not connected; prototype, n
 > "Limits. Mostly a virtual machine; the Pi has three runs per fault, over Wi-Fi. Eight trips in 580 runs are
 > unexplained, the kernel shut down five times, the deadman is a software model, and the board drives nothing."
 
-### 3:50 - 4:00 Repository and CI
+### 3:45 - 4:00 Repository and CI  [YOU FILM: screen recording]
 
 **Screen:** `github.com/HUNT-001/EdgeRT-Sentinel`, the README, then a CI run.
 
@@ -142,6 +156,7 @@ shutdowns; deadman is a software model; board output not connected; prototype, n
 
 ## Before recording
 
+- [ ] Operator-story recording `qnx_rearm_double_restart_rearm_20261203-021713` opens and shows the six beats above
 - [ ] Each replay recording opens and its timeline shows the narrated events
 - [ ] Board shot: LED red on trip, the `ESP trip` line visible, no "dark LED" claim
 - [ ] Rehearse with a timer; the narration has not been timed aloud (the limits segment is the tightest, about 2.5 words a second)

@@ -4120,12 +4120,12 @@
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "85",
+     "value": "86",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_20261207.txt",
-     "match": "85 passed in",
+     "source": "docs/results/host/run_tests_20261209.txt",
+     "match": "86 passed in",
      "run": "run_tests.sh (pytest)",
-     "date": "2026-12-07",
+     "date": "2026-12-09",
      "detail": "The earlier 19 are the golden-model property tests."
     },
     {

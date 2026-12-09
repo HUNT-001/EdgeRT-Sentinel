@@ -10,6 +10,15 @@ A robot's speed command must go to zero when something in the control path fails
 to notice failures. I built a small runtime where each of those failures has a named process that catches it, and
 then injected them on QNX to see what actually happens.
 
+## An illustrative scenario
+
+*Illustrative only: no such system was built, tested or assessed, and nothing here is a compliance claim.* Picture a
+small warehouse cart that carries totes between shelves at walking pace. Its navigation software may crash, hang or be
+restarted, and when it does the cart must not keep rolling on its last command. Here that maps to: `motiond` stands in
+for the navigation software, `riskd` for the distance check, `actuatord` for the motor-controller interface, and
+`safetyd`, the deadman model and the ESP32 board for the layers that stop the cart if any of them fails. The runtime
+was only ever driven by replayed sensor files and a software motor model (see Limits).
+
 ## Design
 
 ```
@@ -40,10 +49,21 @@ Diagram: [architecture.md](architecture.md). Contracts and transition tables: [c
 
 ## Why QNX
 
-The control path is small processes joined by synchronous message passing and pulses, with SCHED_FIFO priorities.
-One finding was specific to this model: a client blocked in REPLY state is not released by `TimerTimeout` while the
-server is stopped, so a SIGSTOP'd `riskd` or `actuatord` stalled the control loop until I moved those calls to a worker
-thread with a deadline.
+The control path is small processes joined by synchronous message passing and pulses, with SCHED_FIFO priorities,
+which is the model QNX is built around. **No Linux baseline was run.** I did not build or measure the same stack on
+Linux, so I make no claim that QNX is faster, more deterministic or safer than Linux for this job. What follows is what
+each QNX mechanism gave this stack, and the file that shows it.
+
+| QNX mechanism | What it gave us | Evidence |
+|---|---|---|
+| `name_attach` channels (`qnx/runtime/src/ipc_qnx.cpp`) | Each service is found by name and clients call it with synchronous message passing; no broker or ports. | Over a 10-minute soak `riskd_err=0 act_err=0` in 30076 control cycles: `docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt`. Round trip to `riskd`, p50 82.4 µs (TCG): `docs/results/runtime/ipc_test_qemu.txt`. |
+| Pulses (`MsgSendPulse`, no reply, sender never blocks) | The 20 ms heartbeat to `safetyd`, the supervisor pulse to `actuatord` and the refresh pulse to `drive_sim`; each receiver turns silence into a stop. | Heartbeat: kill `motiond` gives zero speed 44/56/67 ms after the injection, n = 30 (`docs/results/repeats/faults_20261205-final30_summary.txt`). Supervisor: `actuatord: safetyd supervisor lost (gap 111 ms)` in `docs/results/runtime/qnx_fault_kill_safetyd_20261203-021258_stack.txt`. Refresh: `DRIVE ... output=0 src=deadman` 103 ms after the kill in `docs/results/runtime/qnx_fault_kill_actuatord_20261201-170511_stack.txt`. |
+| Priority scheduling (`SCHED_FIFO`) | A fixed priority per process and helper thread, so the 50 Hz loop is released on time. | 30076 cycles, 0 deadline misses, 3 late cycles, max release lateness 9243 µs (TCG, logs in RAM): same soak file. Lateness varies between runs. Stress with CPU burners and a telemetry flood: `docs/results/repeats/faults_20261203-041521_summary.txt` (2 of 80 captures had a fail-safe trip the injection does not explain). |
+| `_NTO_CHF_UNBLOCK` on `name_attach` channels, and `TimerTimeout` | **A cost, not a gain.** A client blocked in REPLY state on a SIGSTOP'd server is not released by `TimerTimeout`; the server only gets an unblock pulse. So calls to servers that may freeze run on a worker thread with a deadline (`TimedCaller`). | Freeze `riskd` before the change (2026-11-22): `safetyd` trips (heartbeat gap 66 ms), consistent with `motiond` being stuck: `docs/results/runtime/qnx_fault_freeze_riskd_20261122-174233_stack.txt`. After (2026-12-01): `motiond` itself latches SAFE STOP, no `safetyd` trip: `qnx_fault_freeze_riskd_20261201-124918_stack.txt`. A direct call without the flag detected the freeze about 10 ms later and was reverted: `docs/ipc_optimisation.md`. |
+| Process isolation and signals | A killed or frozen service takes nothing else down; faults are injected with SIGKILL and SIGSTOP. | 30 captures per fault case, 420 in total, none lost: `faults_20261205-final30_summary.txt`. SIGSTOP is also the trigger of the 5 kernel shutdowns listed under Limits. |
+
+Not shown by any file: that QNX scheduling is better than Linux's for this loop. The two Pi 4 soaks (565 and 993 µs
+maximum lateness, single runs, over Wi-Fi SSH) are QNX on a different machine, not a Linux comparison.
 
 ## Fault results
 
@@ -157,6 +177,25 @@ execution time improve, deadline misses stay 0 and fault results match. Baseline
 The two larger gains were given up because faults were detected later. Details are in
 [ipc_optimisation.md](ipc_optimisation.md).
 
+## The risk engine (RACE)
+
+RACE decides the speed limit from one obstacle measurement. It is a **physics-based stopping-distance and
+time-to-collision model, not machine learning**: deterministic, fixed-point (no floating point), with no stored
+weights, lookup tables or training. Every threshold is set by hand in the configuration, as an engineering choice, not
+learned or validated on a plant. The full contract is [risk_spec.md](risk_spec.md).
+
+- **Inputs:** distance, closing speed, ego speed, sensor age and confidence.
+- **Checks first:** configuration, input ranges, sensor age, then confidence. Any failure returns the fail-safe output
+  (risk 32767, level INVALID, speed limit `v_invalid`, or 0 for a bad configuration), so a rejected frame never looks safe.
+- **Valid frames:** time-to-collision (capped at 60 s) and stopping distance (`ve^2 / 2a` plus the reaction distance).
+  From them a distance risk and a time risk; `risk_q15` is the larger of the two. Four levels map to four speed limits.
+- **Maximum safe speed:** from the free distance, using an integer square root and a rounding that stays conservative
+  (the braking term is rounded up, so it never allows a stop that needs more distance than is available).
+- **Three implementations must agree bit for bit:** the Python golden model, the C++ core shared by `riskd` and HLS, and
+  the HLS kernel (evidence under Risk engine and FPGA below).
+- **Limits of the model** (from risk_spec.md): one obstacle, straight-line approach, constant deceleration. A research
+  prototype, not certified.
+
 ## Risk engine and FPGA
 
 One fixed-point specification, three implementations (Python, C++, HLS) required to agree bit for bit: 10,096
@@ -196,6 +235,20 @@ estimates; nothing has run on an FPGA board.
 - The Pi has 4 cores and the stress cases were chosen for the virtual machine's 2.
 - The HLS reports that `evidence.json` cites are not in git, so a clean clone lists those entries as not verified.
 
+## Limits and next steps
+
+| Limit | What it means | Next step |
+|---|---|---|
+| `drive_sim` is a software model | The "output goes to zero" lines are a process, not a motor driver; it would not catch a loop that keeps pulsing while wedged. | Wire a real relay or drive and repeat the actuator-fault cases. |
+| No real actuator | Nothing physical was ever moved or stopped. | Run against one real actuator on a bench, current-limited. |
+| Replayed sensors | The risk engine saw recorded distance files, not a live sensor, and no real plant dynamics. | Feed one live range sensor and compare the response with the replay. |
+| Unexplained kernel shutdowns | 5 QNX guest kernel shutdowns right after SIGSTOP, same instruction; cause not found; a standalone reproducer did not reproduce them. | Collect a kernel dump and report it to QNX; until then treat freeze tests as able to lose the guest. |
+| One stuck process | On the Pi, one stopped process in a standalone program ignored SIGKILL (1 of 7 variant runs). | Capture kernel state when it recurs; check with QNX whether it is expected. |
+| No learned AI component | The risk engine is a fixed physics model with hand-set thresholds; nothing adapts to data, and it cannot recognise objects or classify anything. | Any learned planner or perception would sit above this layer as an untrusted source (see Future work); none is built. |
+| No Linux baseline | No comparison with a Linux (for example PREEMPT_RT) build of the same stack. | Build the stack on Linux and run the same fault set. |
+| Pi results over Wi-Fi SSH, n = 3 | Pi fault figures are a first look and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
+| ESP32 output pin not connected | The board decides to trip (10 of 10 in the runs), but its enable output drove nothing. | Connect the pin to a relay or the drive enable and measure the real stop. |
+
 ## Future work
 
 - **Raspberry Pi 4:** the fault set at n = 30 per case instead of 3, a CPU-load run, and a real
@@ -206,6 +259,15 @@ estimates; nothing has run on an FPGA board.
   speed command, with the planner as an untrusted source above it. Nothing of this is built or tested.
 - Reconnect logic, so a lone restarted service can rejoin without a stack restart.
 - Authentication of the latch release and of operator commands.
+
+## What real safety-standard work would need
+
+This project makes no compliance claim and was not assessed against any standard. Work toward a standard for a real
+robot would start with a hazard analysis and a safety requirements specification that the thresholds here are traced
+back to (they are engineering choices today), a safety case with independent assessment, a development process with
+requirements traceability, coverage and tool qualification, a qualified operating-system and hardware platform, and
+validation on the real plant and sensors with measured, not emulated, timing. A certified runtime would also need the
+open issues above (kernel shutdowns, the unexplained trips) explained, not just counted.
 
 ## Screenshots, demo and team
 

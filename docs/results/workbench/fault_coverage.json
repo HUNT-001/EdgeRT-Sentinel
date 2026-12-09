@@ -88,7 +88,8 @@
      ]
     }
    },
-   "baseline_normal": true
+   "baseline_normal": true,
+   "note": "this host run holds the fault on for the whole 6 s (the QNX column is a 100 ms burst: a different experiment)"
   },
   {
    "fault": "Low-confidence reading",
@@ -598,7 +599,7 @@
    }
   },
   "Invalid sensor frame": {
-   "text": "state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(risk invalid: rejected frame) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
+   "text": "QNX run: a 100 ms burst of invalid frames, not the held fault of the host run; state sequence: DEGRADED(none) > NORMAL(none) > DEGRADED(risk invalid: rejected frame) > NORMAL(none) > DEGRADED(sensor silent/stale) > SAFE STOP(sensor silent/stale); scenario run on QNX under QEMU (single run)",
    "source": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
    "recording": "docs/results/recordings/qnx_invalid_frame_20261203-021616.jsonl",
    "observed": {
