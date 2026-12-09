@@ -13,25 +13,36 @@ host workbench for fault-injection experiments.
   source), `drive_sim` (a software model of a hardware deadman) and the `opctl` / `faultinj` tools.
 - **Risk engine** (`accelerator/`): Python golden model, C++ core shared by `riskd` and HLS, HLS kernel. `riskd` runs it
   on the CPU; the FPGA kernel has been synthesised and co-simulated, not run on a board.
+- **Targets**: QNX 8.0 under QEMU (TCG and KVM) and a Raspberry Pi 4 (measured over Wi-Fi SSH); an ESP32-S3 external
+  deadman (`hw/esp32_deadman`) whose output pin was not connected to anything.
 - **Workbench** (`host/`): live host processes with a simulated plant, replay of QNX recordings with a causal timeline of
   injected faults, and an evidence viewer that checks each number against its source file.
 
-## Try it on Linux (no QNX needed)
+## Quick start: see it in about 5 minutes (Linux or WSL, no QNX)
+
+Needs Python 3.10+ and `g++`. The first block takes about 2 minutes.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install -e "host[dev]"   # also needs g++
-edgert workbench                       # http://127.0.0.1:8765, localhost only
-bash scripts/run_tests.sh              # all off-target tests
-bash scripts/run_sanitizers.sh         # ASan/UBSan and full-range fuzz
-PYTHONPATH=host python3 scripts/verify_evidence.py
+python3 -m venv .venv && . .venv/bin/activate && pip install -e "host[dev]"
+(cd qnx/runtime && make HOST=1)        # builds the five services for this machine
+edgert workbench                       # open http://127.0.0.1:8765 (localhost only)
 ```
+
+1. **Recorded replay** tab: pick `qnx_fault_kill_motiond_20261203-021216` (a recording from the QNX virtual machine).
+   The causal timeline shows the injected kill, the watchdog trip and the actuator going to zero.
+2. **Interactive** tab: the real services on this machine with a simulated robot. Use **Guided demo**: inject a fault,
+   watch the stop, remove the fault, press **Operator reset**. This is a host simulation, not a QNX run.
+3. **Evidence** tab: click a number to see the line in its source file; **Fault coverage** lists what was and was not tested.
+
+Checks (separate terminal, venv active): `PYTHONPATH=host python3 scripts/verify_evidence.py` (about 10 s; 13 entries
+cite HLS reports that are not in git and are listed as not verified), `bash scripts/run_tests.sh` (about 2 min, all
+off-target tests), `bash scripts/run_sanitizers.sh` (ASan/UBSan and full-range fuzz).
 
 Host runs are not real time; their numbers are not QNX numbers.
 
 ## Run it on QNX 8.0 under QEMU
 
-Needs the QNX SDP (`~/qnx800`) and a QEMU image directory; see [docs/gate1.md](docs/gate1.md) and
-[docs/runtime_test.md](docs/runtime_test.md).
+Needs the QNX SDP (`~/qnx800`) and a QEMU image directory; see [docs/runtime_test.md](docs/runtime_test.md).
 
 ```bash
 bash scripts/qnx_autorun.sh --build approach crash wedge
