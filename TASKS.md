@@ -1,6 +1,6 @@
-# Engineering plan until the Dec 12 engineering freeze (maintainer, 2026-12-04; freeze moved from Dec 10 to Dec 12 on 2026-12-09)
+# Engineering plan until the Dec 12 freeze (maintainer; moved from Dec 10 on 2026-12-09)
 
-Rules: one commit per step; no push; no attribution lines; claims from captured logs, in evidence.json; after the freeze (Dec 12): no runtime or safety-logic changes; only doc wording, video, and fixes for anything the clean-clone test finds, each with a test and a CI run. Never force-push; tell the maintainer before any push.
+Rules: one commit per step; no push; no attribution lines; claims from captured logs, in evidence.json; after Dec 12: no runtime or safety-logic changes; only doc wording, video, and fixes for anything the clean-clone test finds, each with a test and a CI run. Tell the maintainer before pushing; never force-push.
 
 1. Open work from the IPC tier: final-build reruns, TimedCaller growth check, docs/ipc_optimisation.md. DONE 2026-12-04.
 2. ESP32-S3 external deadman, time-boxed to Dec 8. Software DONE (firmware compiles; guest side rehearsed with a software stand-in). WAITING FOR HARDWARE: attach with usbipd, flash, 4 x 10 runs
@@ -13,7 +13,7 @@ Rules: one commit per step; no push; no attribution lines; claims from captured 
 # Earlier: work plan after Tier B (replaces the old Tier C, which is not to be started)
 
 Rules: one commit per change; call out safety-logic changes; no push; no attribution lines; every claim from a captured QNX log, in evidence.json with source and match.
-Engineering freeze Dec 12 (moved from Dec 10 on 2026-12-09; earlier note said Dec 12 -> Dec 10 on 2026-12-04, now reverted).
+Feature freeze Dec 12 (maintainer, 2026-12-09; it was briefly Dec 10).
 
 In order:
 - (a) REARM_PENDING default in all scripts (flag to disable), full fault set rerun, commit. DONE 2026-12-03.

@@ -65,5 +65,5 @@ Captures land in `docs/results/{recordings,runtime}`.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The QNX SDP, target images, AMD tools and the final HLS reports (`accelerator/reports/`) are
-not part of this repository.
+MIT. See [LICENSE](LICENSE). The QNX SDP, target images and AMD tools are not part of this repository. The final HLS reports are
+committed in `docs/results/hls/risk_v2/`; `accelerator/reports/` is regenerated output and is not versioned.

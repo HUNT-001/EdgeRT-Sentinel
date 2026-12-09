@@ -241,8 +241,9 @@ def test_evidence_missing_file_is_reported(tmp_path):
     assert "error" in ev.evidence_doc(tmp_path, tmp_path / "absent.json")
 
 
-def test_evidence_verification_fails_on_bad_citations(tmp_path):
+def test_evidence_verification_fails_on_bad_citations(tmp_path, monkeypatch):
     from edgert import evidence as ev
+    monkeypatch.setattr(ev, "UNVERSIONED", ("accelerator/reports/",))
     (tmp_path / "log.txt").write_text("value=5\n")
     rows = [("ok", "log.txt", "value=5"), ("wrong", "log.txt", "value=6"), ("gone", "nope.txt", "x"),
             ("ignored", "accelerator/reports/a.rpt", "x"), ("outside", "../x.txt", "x")]

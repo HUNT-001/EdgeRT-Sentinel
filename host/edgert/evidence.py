@@ -98,7 +98,8 @@ def evidence_doc(root: Path, path: Path) -> dict:
 
 
 # Sources that are cited but deliberately not in git (see .gitignore): they cannot be checked in a clean checkout.
-UNVERSIONED = ("accelerator/reports/",)
+# Empty: the HLS reports are cited from their committed copies in docs/results/hls/risk_v2/, so every citation must verify.
+UNVERSIONED: tuple[str, ...] = ()
 
 
 def failures(doc: dict) -> tuple[list[str], list[str]]:
