@@ -1,6 +1,6 @@
 # Raspberry Pi bring-up
 
-**Status (2026-12-06): clean runs and one 3-repeat fault set on a Raspberry Pi 4 (4 GB). Each fault case has 3 samples; `drive_sim` is the only deadman.**
+**Status (2026-12-10): clean runs, 3-repeat fault sets and one 10-repeat fault set on a Raspberry Pi 4 (4 GB). The newest set has 10 samples per case; `drive_sim` is the only deadman.**
 
 ## Results: Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
 
@@ -13,6 +13,8 @@ Single runs, no injected fault, logs in RAM, `drive_sim` (software model, no ext
 
 The soak ended with `safetyd: stopped beats=30134 tripped=0` and `drive_sim ... deadman_lapses=0`; its telemetry has no `deadline_miss`, gap or watchdog-trip line
 (`docs/results/pi4/qnx_soak_diag_20261206-031542.txt`). The one `ACT SUPERVISOR_LOST` line in each run comes with the stack shutdown, which stops safetyd while actuatord is still running.
+Fault set x10 (2026-12-10, Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH): 140 complete captures (14 cases x 10), none lost, 0 unexplained trips, same build and binaries as the x3 set (`docs/results/repeats/faults_20261210-022043_summary.txt`). **The run was interrupted and resumed:** repeats 1-9 ran from 02:20:43 AEDT; at about 02:57:29 AEDT (15:57:29 UTC), during repeat 10, the host-to-Pi Wi-Fi was interrupted when the phone hotspot turned off and the driver lost its SSH session; the Pi stayed up (BootTime 2026-12-09 12:10:41 UTC, unchanged). The cut-off capture has no END marker and is not counted. Repeat 10 (all 14 cases) ran in a second session from 04:07:27 AEDT (17:07:27 UTC) on the same Pi boot. The driver now retries a lost connection (`--reconnect-tries`, `--reconnect-wait`) and can merge an earlier console log (`--resume-log`, `--run-note`).
+
 Fault set x3: 42 captures, none lost, 0 unexplained trips, run twice: before the latch-release fix (`faults_20261206-042133`) and on the fixed build (`faults_20261206-234649`, in `docs/results/repeats/`).
 
 External deadman link (ESP32-S3 on the Pi mini UART `/dev/ser1`, GPIO14/15): the QNX login console owns that port, so it is stopped with `bash scripts/pi_ser1_console.sh disable` (SLM component `console`, no file edited, lasts until the next reboot). Undo: `bash scripts/pi_ser1_console.sh enable`, or reboot. No-press link test 2026-12-07: 500 keepalives Pi to board, then 500 with both directions, board counters ok=1000 bad=0 stale=0, 25 of 25 report lines well-formed (`docs/results/esp32/link_test_20261207_summary.txt`).
