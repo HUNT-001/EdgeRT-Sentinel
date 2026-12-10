@@ -11,11 +11,11 @@ flowchart TB
         direction TB
         sensor["sensor_replayd (prio 30)<br/>scenario source"]
         opctl["opctl<br/>operator reset"]
-        motion["motiond (launched 50; control loop ran at 10)<br/>50 Hz control, SAFE STOP latch"]
+        motion["motiond (prio 50)<br/>50 Hz control, SAFE STOP latch"]
         risk["riskd (prio 50)<br/>risk engine"]
-        safety["safetyd (launched 60; watchdog loop ran at 10)<br/>heartbeat watchdog"]
-        act["actuatord (launched 55; main thread seen at 10 or 50)<br/>only place a speed is applied"]
-        drive["drive_sim (launched 58; seen at 10 or 50)<br/>software model of a deadman"]
+        safety["safetyd (prio 60)<br/>heartbeat watchdog"]
+        act["actuatord (prio 61)<br/>only place a speed is applied"]
+        drive["drive_sim (prio 62)<br/>software model of a deadman"]
         tele["telemetryd (prio 20)<br/>no control role"]
 
         sensor -- "SensorMsg (MsgSend)" --> motion
@@ -51,8 +51,10 @@ arrow is the stop path that does not pass through `motiond`. The dashed box mark
 - Clients connect once at start. There is no reconnect after a server restarts on its own.
 - Message layouts: [ipc_protocol.md](ipc_protocol.md). Per-process contracts: [contracts.md](contracts.md).
 
-"Launched" is the SCHED_FIFO value the stack scripts pass with `RT=1`; where a thread was seen running at another priority
-(sampled on the Pi, [summary](results/esp32/esp32_20261210-232640_summary.txt)), both are shown. Cause: `SIGEV_PULSE_PRIO_INHERIT` (`qnx/runtime/src/ipc_qnx.cpp`, pulse sends and the periodic timer) lowers the receiving thread to priority 10, so `safetyd`'s watchdog loop and `motiond`'s control loop run at 10, not at the 60 and 50 the processes are launched with. Found and reproduced on the Pi. A fix is proposed and **not applied**. The priorities were not sampled in the virtual machine. Effect under load: [safety_policy.md](safety_policy.md), "Independent watchdog".
+Priorities are the SCHED_FIFO values the stack scripts pass with `RT=1`. Server threads and the periodic timer use fixed-priority
+channels (`_NTO_CHF_FIXED_PRIORITY`), so a message or pulse does not change the receiver's priority; `actuatord` and `drive_sim` sit
+above `safetyd`, which calls them. Before 2026-12-11 the watchdog and control loops ran at 10 instead; most results in this repository
+were measured then. See [safety_policy.md](safety_policy.md), "Independent watchdog".
 
 ## Deadman layers
 

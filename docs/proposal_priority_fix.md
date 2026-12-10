@@ -1,6 +1,6 @@
 # Proposal: keep the stack threads at their launch priorities
 
-2026-12-11. Applied on branch `fix/fixed-priority-channels` for evaluation. **Not on main.**
+2026-12-11. **Merged into main on 2026-12-11** (written while it was under evaluation on `fix/fixed-priority-channels`).
 
 ## Problem
 
@@ -132,7 +132,7 @@ min / median / max after the load started; the three coincided to the millisecon
 | Board stayed armed through the load | 10 of 10 | 10 of 10 |
 | Non-zero command applied after the trip | 0 of 10 | 0 of 10 |
 
-Keepalives to the board slowed during the load in 5 of 10 runs at each priority. Cause not established.
+Keepalives to the board slowed during the load in 5 of 10 runs at each priority (gaps up to 54.5 ms, timeout 100 ms). Cause not established.
 
 ## Other risks
 

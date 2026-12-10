@@ -4156,12 +4156,12 @@
     },
     {
      "label": "Host package tests (CLI, workbench, closed-loop stack)",
-     "value": "107",
+     "value": "132",
      "unit": "passed",
-     "source": "docs/results/host/run_tests_20261210_esp32hog.txt",
-     "match": "107 passed in",
+     "source": "docs/results/host/run_tests_20261211_merged.txt",
+     "match": "132 passed in",
      "run": "run_tests.sh (pytest)",
-     "date": "2026-12-10",
+     "date": "2026-12-11",
      "detail": "The earlier 19 are the golden-model property tests."
     },
     {
@@ -4883,6 +4883,54 @@
      "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
      "connection": "Wi-Fi SSH from the WSL host",
      "detail": "Six runs completed 20000 cycles each; the first ipc kill run stopped at cycle 5291, where one target survived SIGKILL while stopped (unkillable, STOPPED); the rerun of that variant completed. The kernel kept running."
+    },
+    {
+     "label": "Pi 4: 4 busy loops at priority 50: safetyd trip after load start, fixed-priority build (min / median / max)",
+     "value": "80 / 86.5 / 91",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261211-042619_summary.txt",
+     "match": "safetyd_trip_after_load_start_ms n=10 min=80 median=86.5 max=91",
+     "run": "esp32:load_equal x10; actuatord 61, drive_sim 62",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le; ESP32-S3 external deadman on its mini UART",
+     "connection": "Wi-Fi SSH from the WSL host; board figures read over the board's USB port",
+     "date": "2026-12-11",
+     "detail": "Board stayed armed in 10 of 10."
+    },
+    {
+     "label": "Pi 4: 4 busy loops at priority 56: safetyd trip after load start, fixed-priority build (min / median / max)",
+     "value": "84 / 87.5 / 92",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261211-042619_summary.txt",
+     "match": "safetyd_trip_after_load_start_ms n=10 min=84 median=87.5 max=92",
+     "run": "esp32:load_56 x10; actuatord 61, drive_sim 62",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le; ESP32-S3 external deadman on its mini UART",
+     "connection": "Wi-Fi SSH from the WSL host; board figures read over the board's USB port",
+     "date": "2026-12-11",
+     "detail": "Board stayed armed in 10 of 10."
+    },
+    {
+     "label": "Pi 4: largest keepalive gap at the board under the priority-56 load (board timeout 100 ms)",
+     "value": "54.5",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261211-042619_summary.txt",
+     "match": "max_gap_us n=10 min=43155 median=52361 max=54505",
+     "run": "esp32:load_56 x10",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le; ESP32-S3 external deadman on its mini UART",
+     "connection": "Wi-Fi SSH from the WSL host; board figures read over the board's USB port",
+     "date": "2026-12-11",
+     "detail": "Cause of the slowed keepalives unknown."
+    },
+    {
+     "label": "Pi 4: 4 busy loops at priority 63: external board trip after load start; no software stop during the load (min / median / max)",
+     "value": "101 / 112 / 124",
+     "unit": "ms",
+     "source": "docs/results/esp32/esp32_20261211-031613_summary.txt",
+     "match": "trip_after_load_start_ms n=10 min=101 median=112 max=124",
+     "run": "esp32:cpu_hog_all x10; fixed-priority channels, actuatord still 55 and drive_sim 58",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le; ESP32-S3 external deadman on its mini UART",
+     "connection": "Wi-Fi SSH from the WSL host; board figures read over the board's USB port",
+     "date": "2026-12-11",
+     "detail": "safetyd ran only after the 8 s load ended; drive output stayed at 1000. Priorities 60-61 unmeasured."
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."
