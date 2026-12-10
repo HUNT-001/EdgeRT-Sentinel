@@ -49,10 +49,21 @@ def say(text):
     print(f">>> {text}", flush=True)
 
 
+HOG_CASES = ("load_equal", "cpu_hog")   # a load that can take the Pi away: a lost run ends the set, nothing is retried
+
+
+def usb_lines(path, offset):
+    """The board's own lines that the host reader has written since byte `offset` (USB, not through the target)."""
+    if not path or not os.path.exists(path): return []
+    with open(path, "rb") as f:
+        f.seek(offset); return [x for x in f.read().decode("latin1").split("\n") if " ESP " in x]
+
+
 def esp32_prompts(con, case, n, tmo):
     """What the person at the board reads. Every line follows something the target script printed; guest_stop is left to the caller after arming."""
     say("WAIT - do not press")
     if case == "stack_stop": say("stack_stop: a second blue blink is expected, DO NOT PRESS")
+    if case in HOG_CASES: say(f"{case}: press only for the PRESS BOOT NOW line. If the LED later turns red or blinks blue again, DO NOT PRESS")
     got = con.expect(r"@@ESP-ARM-NOW[^\n]*\n|ESP-ARMED-WAIT armed=\d|ESP32-NO-PORT", tmo, "the board to wait for BOOT")
     if "@@ESP-ARM-NOW" in got:
         say(f"RUN {n}, case {case}: PRESS BOOT NOW\a")
@@ -60,6 +71,9 @@ def esp32_prompts(con, case, n, tmo):
     if "armed=1" not in got:
         say(f"RUN {n}, case {case}: NOT ARMED - WAIT - do not press"); return
     say("ARMED (green) - DO NOT PRESS ANYTHING")
+    if case in HOG_CASES:
+        say("WAIT - load phase, DO NOT PRESS, even if the LED turns red or blinks blue" +
+            (" (this screen may pause for about 10 s)" if case == "load_equal" else " (about 15 s)"))
     if case == "stack_stop":
         con.expect(r"label=after_stack_stop", tmo, "the end of the stack stop")
         say("stack_stop: a second blue blink is expected, DO NOT PRESS (it is happening now)\a")
@@ -69,6 +83,12 @@ def esp32_result(row):
     """One line about the run that just finished, from its row in the report CSV."""
     case = row["case"]
     if row.get("armed") != "1": return "not armed"
+    if case in HOG_CASES:
+        if not row.get("tripped"): return "board result not measured (no USB lines or no load marks)"
+        board = (f"board TRIPPED {row['trip_after_load_start_ms']} ms after the load started" if row["tripped"] == "1" else
+                 f"board did not trip (largest keepalive gap {int(row.get('max_gap_us') or 0) / 1000:.1f} ms)")
+        alive = [v for k, v in row.items() if k.startswith("alive_") and v]
+        return f"{board}; safetyd trips {row.get('safetyd_trips')}; actuator output at end {row.get('actuator_applied_at_end')}; {alive.count('1')}/{len(alive)} processes alive"
     if case == "healthy":
         gap = row.get("max_gap_us")
         return f"trips during the run: {row.get('trips_during_run') or 'unknown'} (0 expected)" + (f", largest keepalive gap {int(gap) / 1000:.1f} ms" if gap else "")
@@ -179,7 +199,8 @@ def main():
             c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
         elif j.startswith("esp32:"):
             c = j[6:]
-            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop>")
+            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop", *HOG_CASES): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog>")
+            if c in HOG_CASES and not (a.ssh and os.environ.get("ESP_READER_LOG")): sys.exit(f"esp32:{c} needs --ssh and the host reader of the board's USB port (ESP_READER_LOG; use scripts/pi_esp32_runs.sh)")
             if (c == "guest_stop") == bool(a.ssh) and c in ("guest_stop", "stack_stop"): sys.exit("guest_stop pauses the QEMU guest (not with --ssh); stack_stop is the real-target variant (needs --ssh)")
             jobs.append((j, f"esp32_{c}", (f"ESPDEV={shlex.quote(a.esp32 or '')} " + (f"ARM_WAIT_S={int(os.environ['ARM_WAIT_S'])} " if os.environ.get("ARM_WAIT_S") else "") + "".join(f"{k}={int(os.environ['ESP_' + k])} " for k in ("LOAD", "LOAD_PRIO") if os.environ.get("ESP_" + k)) if a.ssh else "") + f"sh ./qnx_esp32case.sh {c}", 200))
         elif j.startswith("repro:"):
@@ -300,6 +321,8 @@ def main():
         while idx < len(jobs):
             key, name, cmdline, tmo = jobs[idx]
             t0 = time.time(); print(f"[{key}] running ... ({idx + 1}/{len(jobs)})", flush=True)
+            hogcase = key.startswith("esp32:") and key[6:] in HOG_CASES
+            reader = os.environ.get("ESP_READER_LOG"); usb_from = os.path.getsize(reader) if hogcase and os.path.exists(reader) else 0
             try:
                 con.send(cmdline + "\r")
                 if key.startswith("esp32:"):
@@ -312,7 +335,15 @@ def main():
                             con.send(text); time.sleep(pause)
                 con.expect(rf"@@EDGERT-CAPTURE-END name={name}", tmo, f"end of capture {name}")
                 con.sync(30, "prompt after the capture")
+                if hogcase:
+                    time.sleep(1)
+                    con.log.write(("\n@@USB-BEGIN\n" + "".join(f"USB {x}\n" for x in usb_lines(reader, usb_from)) + "@@USB-END\n").encode()); con.log.flush()
             except (TimeoutError, OSError) as e:
+                if hogcase:   # no reconnect, no next run: the person has to look at the Pi
+                    seen = [x for x in usb_lines(reader, usb_from) if " ESP status " not in x]
+                    say(f"STOP - the Pi stopped answering in run {idx + 1}/{len(jobs)} ({key[6:]}). Nothing is retried. Please power-cycle the Pi.\a")
+                    print("board lines read over USB during that run:\n" + ("\n".join(seen) or "(none)"), flush=True)
+                    raise RuntimeError(f"the Pi stopped answering during {key} ({type(e).__name__}); {idx} earlier run(s) are saved (stamp {stamp}); host reader log {reader}")
                 # the guest hung or its kernel shut down: record it, reboot, go on with the next job (the failed one is NOT retried or hidden)
                 failures.append(f"job {idx + 1}/{len(jobs)} {key}: {type(e).__name__}: {str(e)[-700:]}")
                 print(f"[{key}] FAILED ({type(e).__name__}); restart {restarts + 1}/{MAX_RESTARTS}", flush=True)
