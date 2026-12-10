@@ -1,0 +1,140 @@
+# Proposal: keep the stack threads at their launch priorities
+
+2026-12-11. Applied on branch `fix/fixed-priority-channels` for evaluation. **Not on main.**
+
+## Problem
+
+Under 4 busy loops at SCHED_FIFO 50 on the Pi, safetyd tripped only after the load ended (about 10,008 ms in 10 of 10
+runs) and the software drive output stayed at 980-990 of 1000 throughout. The external deadman tripped at 105-126 ms.
+Source: `docs/results/esp32/esp32_20261210-232640_summary.txt`.
+
+safetyd's watchdog loop and motiond's control loop were running at priority 10, not the 60 and 50 they are launched with.
+
+## Cause (reproduced)
+
+`qnx/repro/pulseprio.c` (no EdgeRT code), Raspberry Pi 4, QNX 8.0, 2026-12-11. A thread set to FIFO 60:
+
+| Receives | As the runtime does it | Pulse carries priority 60 | Fixed-priority channel |
+|---|---|---|---|
+| pulse from a thread at 30 | **30** | 60 | 60 |
+| pulse from a thread at 50 | **50** | 60 | 60 |
+| timer pulse | **10** | 60 | 60 |
+| then a receive that times out | **10** | 60 | 60 |
+| message from a thread at 30 (while serving, and after reply) | **30** | **30** | 60 |
+
+With the process started at priority 15, the timer pulse left the thread at 15: it falls back to the process's starting priority.
+
+The chain in the stack:
+1. `ticker_open` makes motiond's timer pulse with `SIGEV_PULSE_PRIO_INHERIT`: the control loop drops to 10 on its first tick.
+2. motiond's heartbeat (`client_pulse`, also `SIGEV_PULSE_PRIO_INHERIT`) carries that to safetyd: the watchdog loop drops to 10.
+
+Effect, 10 ms timer under 4 loops at 50 for 3 s, 3 tries each, same result every time:
+
+| Variant | Lowest priority seen | Longest gap between wake-ups |
+|---|---|---|
+| as the runtime does it | 10 | **2,982 ms** |
+| pulse carries priority 60 | 60 | 11 ms |
+| fixed-priority channel | 60 | 11 ms |
+
+## Proposed fix
+
+Create both kinds of channel with `_NTO_CHF_FIXED_PRIORITY`, in `qnx/runtime/src/ipc_qnx.cpp` only:
+
+```diff
+ Server* server_open(const char* name) {
+-    name_attach_t* a = name_attach(nullptr, name, 0);
+-    if (!a) return nullptr;
++    // A server thread keeps the priority it was given: without this it takes the priority of whoever last sent to it.
++    const int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT | _NTO_CHF_COID_DISCONNECT | _NTO_CHF_UNBLOCK);
++    if (chid == -1) return nullptr;
++    dispatch_t* d = dispatch_create_channel(chid, 0);
++    if (!d) { ChannelDestroy(chid); return nullptr; }
++    name_attach_t* a = name_attach(d, name, 0);
++    if (!a) { dispatch_destroy(d); return nullptr; }
+     return new Server{a, 0, 0};
+ }
+@@ Ticker* ticker_open(uint32_t period_ms) {
+-    t->chid = ChannelCreate(0);
++    t->chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY);
+```
+
+On the Pi, `scripts/qnx_priocheck.sh` fails on the old build (5 threads at the wrong priority) and passes on the fixed one (all 9).
+`timedcall_test`, `ipc_test` and the latch cases pass on the fixed build.
+
+Not chosen: sending pulses with an explicit priority. It fixes the two pulse paths, but servers would still drop to a
+client's priority on every message, and each new sender would have to get the number right.
+
+## Who calls whom, and at what priority
+
+"Before" is what `pidin` showed on the old build; "after" is the launch priority the thread now keeps.
+
+| # | Client thread (before / after) | Server thread (before / after) | Kind | Carries | Caller above server after the fix? |
+|---|---|---|---|---|---|
+| 1 | safetyd call worker (60 / 60) | actuatord loop (the caller's 60 / **55**) | message, 10 ms deadline | SAFE_STOP, release | **yes: new inversion** |
+| 2 | safetyd watchdog (10 / 60) | actuatord loop (10 / **55**) | pulse | "supervisor alive" | **yes** (late pulses end in SUPERVISOR_LOST, a stop) |
+| 3 | motiond control (10 / 50) | safetyd watchdog (10 / 60) | pulse | heartbeat | no |
+| 4 | motiond actuator worker (50 / 50) | actuatord loop (50 / 55) | message, 10 ms | speed command | no |
+| 5 | motiond risk worker (50 / 50) | riskd (50 / 50) | message, 10 ms | risk request | no (equal) |
+| 6 | actuatord loop (10 or 50 / 55) | drive_sim (the sender's / 58) | pulse | drive refresh | no |
+| 7 | drive_sim (10 / 58) | serial driver (inherits the caller; not our channel) | write | keepalive to the board | no |
+| 8 | sensor_replayd (30 / 30) | motiond receiver (30 / 45) | message | sensor frame | no |
+| 9 | motiond receiver's worker (45 / 45) | safetyd watchdog (45 / 60) | message | operator reset | no |
+| 10 | opctl (10 / 10) | motiond receiver (10 / 45) | message | operator reset | no |
+| 11 | telemetry senders (20 / 20) | telemetryd (20 / 20) | message, 5 ms | events | no (equal) |
+| - | motiond's timer | motiond control (10 / 50) | pulse | 20 ms tick | - |
+
+## Which loads can delay a safety stop
+
+A busy load at priority L on **all four cores** delays every thread at priority L or lower (SCHED_FIFO: equal priority waits too).
+One busy core delays nothing, because the threads move to another core.
+
+| Load priority L | Before the fix | After the fix |
+|---|---|---|
+| 1-9 | no delay | no delay |
+| 10-49 | **delayed for as long as the load lasts** (watchdog and control loop were at 10) | no delay of the stop. From 30 up the sensor source starves, which motiond treats as stale data |
+| 50-54 | delayed | motiond and riskd starve; safetyd sees no heartbeat and actuatord applies the stop (measured at 50: see the ESP32 results) |
+| 55-57 | delayed | **safetyd cannot get the stop through actuatord (55)**; drive_sim (58) still runs, so its own deadman should zero the output (not measured) |
+| 58-59 | delayed | actuatord and drive_sim starve: only the external board acts (not measured) |
+| 60-63 | delayed | safetyd starves too: only the external board acts (measured at 63) |
+
+No load is worse after the fix than before it.
+
+## Priority configuration
+
+The fix solves the observed defect with the launch priorities as they are. **It does need one configuration change to be complete:**
+with the server no longer inheriting, safetyd (60) calls into actuatord (55), so a load at 55-59 can hold up the stop.
+Suggested: actuatord 55 -> 61 and drive_sim 58 -> 62 (launch arguments in the stack scripts; no safety logic). That keeps
+the stop path working for loads up to 60. **Not applied**: it is a separate decision and needs its own test and re-run.
+
+## Other risks
+
+- The control loop now really runs at 50, above sensor_replayd (30) and telemetryd (20). Before, it ran below both.
+- **Every earlier timing result was measured with the old behaviour.** It stays true for that build and does not carry over.
+
+## Deadline misses: what motiond counts
+
+`motiond.cpp` counts two different things:
+- `misses`: execution time from **the moment the cycle woke up** exceeded 20 ms (`now - wake > cycle`).
+- `late`: the wake-up was more than 5 ms after **the absolute schedule** (`start + k * period`).
+
+A cycle that wakes 10 s late and runs for 1 ms is therefore not a miss. Ticks queue up while the thread is starved and are then
+run back to back, which is the "about 500 late cycles, 0 misses".
+
+Check of the published claims: of 1,125 distinct `MOTION summary` lines in `docs/results`, 1,056 have worst lateness plus worst
+execution under 20 ms, so no cycle in them finished after its next release by either definition. That includes every healthy
+run and RAM soak cited in `evidence.json` (e.g. Pi `approach`: 476 cycles, 573 us worst lateness) - **those claims hold.**
+Of the other 69, 67 report 0 misses; they include the runs that stall the stack on purpose (stack_stop, guest_stop,
+load_equal), loaded fault runs and the disk-logging soaks. "0 misses" must not be quoted for those without the lateness.
+
+## Not fixed by this
+
+1. In 8 of 10 runs, after the load ended, the actuator's command timeout set the output to 0 and then accepted motiond's next
+   command (990 or 1000) before safetyd's stop arrived. The command timeout does not latch.
+2. The `misses` counter does not see a late release (above).
+
+Both deserve their own decision.
+
+## Before merging
+
+1. QNX re-runs: Pi fault set, KVM 30-pass set, the ESP32 cases, a 10-minute soak.
+2. Update the docs that quote priorities (`docs/architecture.md`, `docs/safety_policy.md`) and add the new evidence.

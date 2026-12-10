@@ -27,7 +27,7 @@ def captures():
         if done: yield done
 
 
-HOG_CASES = ("load_equal", "cpu_hog")
+HOG_CASES = ("load_equal", "cpu_hog", "cpu_hog_all")
 
 
 def hog(c, row):
@@ -45,6 +45,11 @@ def hog(c, row):
     if stops:
         row.update(load_ran_ms=max(int(m.group(2)) for m in stops), load_stopped_by_own_timer=sum(m.group(3) == "timer" for m in stops))
     if not row["armed"]: return row
+    if "--- pidin before the load" in L:   # main-thread priorities as read on the target just before the load, in this run
+        for x in L[L.index("--- pidin before the load") + 1:]:
+            m = re.match(r"\s*\d+\s+1\s+\./(safetyd|motiond|actuatord|riskd|drive_sim)\s+(\d+)[a-z]", x)
+            if m and f"prio_{m.group(1)}_main" not in row: row[f"prio_{m.group(1)}_main"] = int(m.group(2))
+            if x.startswith(("MARK ", "--- ")): break
     mark = {m.group(2): int(m.group(1)) for m in found(r"MARK t_ms=(\d+) label=(\w+)")}
     start = min((int(m.group(1)) for m in starts), default=mark.get("load_start"))
     end = max((int(m.group(1)) for m in stops), default=mark.get("load_end"))
@@ -71,6 +76,8 @@ def hog(c, row):
     row["supervisor_lost"] = len(before(r"ACT SUPERVISOR_LOST t_ms=(\d+)"))
     row["motion_faults"] = len(before(r"MOTION FAULT \w+ t_ms=(\d+)"))
     act = before(r"ACT t_ms=(\d+) applied=(-?\d+) src=\w+ reason=(\d+)")
+    zero = next((int(m.group(1)) for m in act if int(m.group(1)) >= start and int(m.group(2)) == 0), None)
+    if zero is not None: row["actuator_zero_after_load_start_ms"] = zero - start
     if act: row.update(actuator_applied_at_end=int(act[-1].group(2)), actuator_reason_at_end=int(act[-1].group(3)))
     drive = before(r"DRIVE t_ms=(\d+) output=(-?\d+) ")
     if drive: row["drive_output_at_end"] = int(drive[-1].group(2))
@@ -183,15 +190,9 @@ for c in dict.fromkeys(r["case"] for r in rows if r["case"] in HOG_CASES):
     lines.append(f"{c} counts: board tripped {sum(r['tripped'] for r in rs)} of {len(rs)} | non-zero actuator command applied after the load ended, then stopped by the end: "
                  f"{sum(r.get('actuator_max_applied_after_load', 0) > 0 and r.get('actuator_applied_at_end') == 0 for r in rs)} of {len(rs)} | actuator stop reason at the end: "
                  + ", ".join(f"{k}: {reasons.count(k)}" for k in sorted(set(reasons), key=str)) + " (0 none, 6 heartbeat lost, 9 supervisor lost)")
-if hogs: lines += [
-    "note priorities, all SCHED_FIFO (pidin on the Pi, 40 samples with the stack running, 2026-12-10; thread roles from the order the code creates them). launched with -> seen: "
-    "safetyd 60 -> main thread = WATCHDOG LOOP 10, telemetry sender 20, actuatord call worker 60 | motiond 50 -> main thread = CONTROL LOOP 10, telemetry sender 20, receiver 30, call workers 45, 50, 50 | "
-    "riskd 50 -> 50 | actuatord 55 -> main thread 10 or 50, helper 20 | telemetryd 20 -> 20 | drive_sim 58 -> 10 or 50 | sensor_replayd 30 -> 30",
-    "note the highest stack thread is safetyd's at 60, so the equal-priority load (50) does not run above THAT thread. It does run above safetyd's watchdog loop and motiond's control loop, both seen at 10. "
-    "The priorities given before these runs called the 60 thread the monitor: that was wrong",
-    "note load_equal starts 2 s after the sensor replay starts, after the board is armed (cpu_hog: 3 s after). Why: 4 busy loops at 50 leave ssh (priority 10) no CPU, "
-    "so the BOOT prompts could not reach the person and the board might never arm",
-    "note cpu_hog occupies one of the 4 cores; it does not show what a priority-63 load on every core would do"]
+if hogs: lines += ["note the loads start after the board is armed, 2 s (load_equal) or 3 s (cpu_hog, cpu_hog_all) after the sensor replay starts: busy loops on every core leave ssh (priority 10) no CPU, "
+                   "so the BOOT prompts could not reach the person and the board might never arm. prio_*_main columns are read with pidin in each run, just before the load"]
+if any(r["case"] == "cpu_hog" for r in rows): lines.append("note cpu_hog occupies one of the 4 cores; cpu_hog_all occupies all 4")
 (out / f"esp32_{stamp}_summary.txt").write_text("\n".join(lines) + "\n")
 with gzip.open(out / f"esp32_{stamp}_console.log.gz", "wt") as g:
     for lg in logs: g.write(Path(lg).read_text(errors="replace"))
