@@ -37,7 +37,8 @@ motiond, actuatord, safetyd -> telemetryd (no control role)
 ```
 
 - `motiond` decides speed; SAFE STOP is latched and needs an operator reset with healthy inputs.
-- `safetyd` watches only motiond's heartbeat and commands actuatord directly.
+- `safetyd` watches only motiond's heartbeat and commands actuatord directly. Under enough CPU load it does not run
+  (see Limits).
 - `actuatord` watches `safetyd` in turn and latches by itself if it disappears.
 - Calls to servers that may be frozen are bounded by a worker thread with a deadline.
 - Telemetry never blocks a sender.
@@ -58,7 +59,7 @@ each QNX mechanism gave this stack, and the file that shows it.
 |---|---|---|
 | `name_attach` channels (`qnx/runtime/src/ipc_qnx.cpp`) | Each service is found by name and clients call it with synchronous message passing; no broker or ports. | Over a 10-minute soak `riskd_err=0 act_err=0` in 30076 control cycles: `docs/results/runtime/qnx_soak_ram_20261202-185059_stack.txt`. Round trip to `riskd`, p50 82.4 µs (TCG): `docs/results/runtime/ipc_test_qemu.txt`. |
 | Pulses (`MsgSendPulse`, no reply, sender never blocks) | The 20 ms heartbeat to `safetyd`, the supervisor pulse to `actuatord` and the refresh pulse to `drive_sim`; each receiver turns silence into a stop. | Heartbeat: kill `motiond` gives zero speed 44/56/67 ms after the injection, n = 30 (`docs/results/repeats/faults_20261205-final30_summary.txt`). Supervisor: `actuatord: safetyd supervisor lost (gap 111 ms)` in `docs/results/runtime/qnx_fault_kill_safetyd_20261203-021258_stack.txt`. Refresh: `DRIVE ... output=0 src=deadman` 103 ms after the kill in `docs/results/runtime/qnx_fault_kill_actuatord_20261201-170511_stack.txt`. |
-| Priority scheduling (`SCHED_FIFO`) | A fixed priority per process and helper thread, so the 50 Hz loop is released on time. | 30076 cycles, 0 deadline misses, 3 late cycles, max release lateness 9243 µs (TCG, logs in RAM): same soak file. Lateness varies between runs. Stress with CPU burners and a telemetry flood: `docs/results/repeats/faults_20261203-041521_summary.txt` (2 of 80 captures had a fail-safe trip the injection does not explain). |
+| Priority scheduling (`SCHED_FIFO`) | A fixed priority per process and helper thread was intended, but the control loop and the watchdog loop actually ran at 10, not the 50 and 60 they are launched with (see Limits). | 30076 cycles, 0 deadline misses, 3 late cycles, max release lateness 9243 µs (TCG, logs in RAM): same soak file. Lateness varies between runs. Stress with CPU burners and a telemetry flood: `docs/results/repeats/faults_20261203-041521_summary.txt` (2 of 80 captures had a fail-safe trip the injection does not explain). |
 | `_NTO_CHF_UNBLOCK` on `name_attach` channels, and `TimerTimeout` | **A cost, not a gain.** A client blocked in REPLY state on a SIGSTOP'd server is not released by `TimerTimeout`; the server only gets an unblock pulse. So calls to servers that may freeze run on a worker thread with a deadline (`TimedCaller`). | Freeze `riskd` before the change (2026-11-22): `safetyd` trips (heartbeat gap 66 ms), consistent with `motiond` being stuck: `docs/results/runtime/qnx_fault_freeze_riskd_20261122-174233_stack.txt`. After (2026-12-01): `motiond` itself latches SAFE STOP, no `safetyd` trip: `qnx_fault_freeze_riskd_20261201-124918_stack.txt`. A direct call without the flag detected the freeze about 10 ms later and was reverted: `docs/ipc_optimisation.md`. |
 | Process isolation and signals | A killed or frozen service takes nothing else down; faults are injected with SIGKILL and SIGSTOP. | 30 captures per fault case, 420 in total, none lost: `faults_20261205-final30_summary.txt`. SIGSTOP is also the trigger of the 5 kernel shutdowns listed under Limits. |
 
@@ -233,7 +234,8 @@ estimates; nothing has run on an FPGA board.
   is never used again until the stack is restarted.
 - `safetyd` is one process and actuatord does not authenticate who releases its latch.
 - Thresholds are engineering choices, not derived from a standard or validated on a plant.
-- Load was tested with CPU burners and a telemetry flood, not with an overload of both CPUs above the stack priorities.
+- **CPU load can starve the watchdog.** With four busy loops at SCHED_FIFO priority 50 for 10 s (Raspberry Pi 4), `safetyd`'s watchdog did not run until the load ended: it tripped 10007 / 10008 / 10008 after the load started (min / median / max). The software drive output stayed at 980 / 990 / 990 for the whole load. Only the external ESP32 board tripped (10 of 10, 105 / 110.5 / 126 after the load started), and its output pin is not connected to anything. In 8 of 10 runs one more non-zero command was applied after the load ended, before the stop. Cause: `SIGEV_PULSE_PRIO_INHERIT` (`qnx/runtime/src/ipc_qnx.cpp`, pulse sends and the periodic timer) lowers the receiving thread to priority 10, so `safetyd`'s watchdog loop and `motiond`'s control loop run at 10, not at the 60 and 50 the processes are launched with. Found and reproduced on the Pi. A fix is proposed and **not applied**. The priorities were not sampled in the virtual machine. ([summary](results/esp32/esp32_20261210-232640_summary.txt))
+- The other load tests used CPU burners and a telemetry flood that left at least one CPU free or ran at low priority.
 - The Pi has 4 cores and the stress cases were chosen for the virtual machine's 2.
 - The HLS reports that `evidence.json` cites are not in git, so a clean clone lists those entries as not verified.
 
@@ -247,6 +249,7 @@ estimates; nothing has run on an FPGA board.
 | Unexplained kernel shutdowns | 5 QNX guest kernel shutdowns (1 TCG, 4 KVM, none on the Pi) right after SIGSTOP, same instruction; cause not found; a standalone reproducer did not reproduce them. | Collect a kernel dump and report it to QNX; until then treat freeze tests as able to lose the guest. |
 | One stuck process | On the Pi, one stopped process in a standalone program ignored SIGKILL (1 of 7 variant runs). | Capture kernel state when it recurs; check with QNX whether it is expected. |
 | No learned AI component | The risk engine is a fixed physics model with hand-set thresholds; nothing adapts to data, and it cannot recognise objects or classify anything. | Any learned planner or perception would sit above this layer as an untrusted source (see Future work); none is built. |
+| Watchdog and control loop run at priority 10 | Four busy loops at priority 50 stopped `safetyd` for the whole 10 s load; only the unconnected ESP32 board tripped (10 of 10, 105 / 110.5 / 126). | Apply the proposed priority fix (a safety-logic change: test and QNX re-run), then repeat this load test. |
 | No Linux baseline | No comparison with a Linux (for example PREEMPT_RT) build of the same stack. | Build the stack on Linux and run the same fault set. |
 | Pi results over Wi-Fi SSH, n = 10 | Pi fault figures are a small sample and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
 | ESP32 output pin not connected | The board decides to trip (10 of 10 in the runs), but its enable output drove nothing. | Connect the pin to a relay or the drive enable and measure the real stop. |

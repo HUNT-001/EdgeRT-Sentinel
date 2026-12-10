@@ -30,7 +30,11 @@ An unhealthy cycle restarts the healthy and critical streaks.
 ## Independent watchdog (safetyd)
 Sees only motiond's heartbeat (cycle counter). Trips if no beat for 60 ms (3 cycles), if the counter does not
 advance between beats (wedged loop with live timer), or if no first beat within 500 ms of start.
-Latched until reset. Knows nothing about risk or sensors, so a bug in the control path cannot disable it.
+Latched until reset. Knows nothing about risk or sensors, so a bug in the control path cannot disable it. CPU load can, though:
+
+**Measured limitation (2026-12-10): the watchdog can be starved.** With four busy loops at SCHED_FIFO priority 50 for 10 s (Raspberry Pi 4), `safetyd`'s watchdog did not run until the load ended: it tripped 10007 / 10008 / 10008 after the load started (min / median / max). The software drive output stayed at 980 / 990 / 990 for the whole load. Only the external ESP32 board tripped (10 of 10, 105 / 110.5 / 126 after the load started), and its output pin is not connected to anything. In 8 of 10 runs one more non-zero command was applied after the load ended, before the stop. ([summary](results/esp32/esp32_20261210-232640_summary.txt))
+
+Cause: `SIGEV_PULSE_PRIO_INHERIT` (`qnx/runtime/src/ipc_qnx.cpp`, pulse sends and the periodic timer) lowers the receiving thread to priority 10, so `safetyd`'s watchdog loop and `motiond`'s control loop run at 10, not at the 60 and 50 the processes are launched with. Found and reproduced on the Pi. A fix is proposed and **not applied**. The priorities were not sampled in the virtual machine.
 
 ## Supervision of safetyd (actuatord watches the watchdog)
 safetyd is a single process, so it is supervised in turn. It sends actuatord a pulse (`PULSE_SUPERVISOR`, counter
@@ -264,8 +268,8 @@ kernel shut down (`Shutdown[0]`, fault inside `nto_process`, riskd the running t
 SIGSTOP of motiond, one silent hang in a telemetryd freeze case; `faults_20261202-repeat30_failures.txt`). The cause is not known: it may be the QNX kernel, the virtual hardware, or how SIGSTOP is
 used here. No process in this stack can act once the kernel is gone. Only an independent hardware deadman covers this case; `drive_sim` is a software model inside the same guest and stops with it.
 
-## CPU burner just below motiond (2026-12-04, KVM)
-One `loadgen burn --prio 49` (motiond and riskd run at 50, motiond's receiver at 45), 10 runs of each of the four stress cases. One burner on 2 CPUs: it takes one CPU for the whole run and
+## CPU burner at priority 49 (2026-12-04, KVM)
+One `loadgen burn --prio 49`, 10 runs of each of the four stress cases. The burner was chosen to sit just below motiond and riskd (launched at 50, motiond's receiver at 45), but motiond's control loop and safetyd's watchdog loop actually ran at 10 (see "Independent watchdog"), below the burner. One burner on 2 CPUs: it takes one CPU for the whole run and
 outranks the sensor replay, motiond's receiver, telemetryd and the test shell. Two burners were not tried, since they would also have starved the test itself.
 
 40 captures, 0 jobs lost, 0 unexplained trips. Min / median / max after injection: kill motiond, watchdog trip 47 / 48 / 69 ms; freeze safetyd, zero speed 81 / 94.5 / 105 ms; kill actuatord,
@@ -326,7 +330,7 @@ so no speed-up is claimed. Side effect: up to 20 ms of events (before: 5 ms) can
 Later changes are compared with run 1 (74 / 3316 us) and need the same replication.
 
 ### IPC change 4: explicit priorities and runmask - reverted
-All processes and helper threads already had explicit SCHED_FIFO priorities; nothing to change there. Tried: motiond, riskd, actuatord pinned to CPU 1, the others to CPU 0 (masks confirmed in the
+All processes and helper threads already had explicit SCHED_FIFO priorities set in the code, so nothing was changed there (found later: safetyd's watchdog loop and motiond's control loop actually ran at 10; see "Independent watchdog"). Tried: motiond, riskd, actuatord pinned to CPU 1, the others to CPU 0 (masks confirmed in the
 logs). KVM `approach` x20: motiond execution median 176 us against 74 us, worst 2858 against 3316 us, 0 misses. **Reverted** on the median; the fault sets were not run. The reason for the slowdown
 was not investigated. Other placements were not tried.
 

@@ -11,11 +11,11 @@ flowchart TB
         direction TB
         sensor["sensor_replayd (prio 30)<br/>scenario source"]
         opctl["opctl<br/>operator reset"]
-        motion["motiond (prio 50)<br/>50 Hz control, SAFE STOP latch"]
+        motion["motiond (launched 50; control loop ran at 10)<br/>50 Hz control, SAFE STOP latch"]
         risk["riskd (prio 50)<br/>risk engine"]
-        safety["safetyd (prio 60)<br/>heartbeat watchdog"]
-        act["actuatord (prio 55)<br/>only place a speed is applied"]
-        drive["drive_sim (prio 58)<br/>software model of a deadman"]
+        safety["safetyd (launched 60; watchdog loop ran at 10)<br/>heartbeat watchdog"]
+        act["actuatord (launched 55; main thread seen at 10 or 50)<br/>only place a speed is applied"]
+        drive["drive_sim (launched 58; seen at 10 or 50)<br/>software model of a deadman"]
         tele["telemetryd (prio 20)<br/>no control role"]
 
         sensor -- "SensorMsg (MsgSend)" --> motion
@@ -51,7 +51,8 @@ arrow is the stop path that does not pass through `motiond`. The dashed box mark
 - Clients connect once at start. There is no reconnect after a server restarts on its own.
 - Message layouts: [ipc_protocol.md](ipc_protocol.md). Per-process contracts: [contracts.md](contracts.md).
 
-Priorities are the SCHED_FIFO values the stack scripts pass with `RT=1`.
+"Launched" is the SCHED_FIFO value the stack scripts pass with `RT=1`; where a thread was seen running at another priority
+(sampled on the Pi, [summary](results/esp32/esp32_20261210-232640_summary.txt)), both are shown. Cause: `SIGEV_PULSE_PRIO_INHERIT` (`qnx/runtime/src/ipc_qnx.cpp`, pulse sends and the periodic timer) lowers the receiving thread to priority 10, so `safetyd`'s watchdog loop and `motiond`'s control loop run at 10, not at the 60 and 50 the processes are launched with. Found and reproduced on the Pi. A fix is proposed and **not applied**. The priorities were not sampled in the virtual machine. Effect under load: [safety_policy.md](safety_policy.md), "Independent watchdog".
 
 ## Deadman layers
 

@@ -35,7 +35,7 @@ Changes 4 and 5 are compared with change 3 (the last kept configuration).
 2. On QNX the kernel timeout did free motiond from a frozen riskd without the flag. The delay comes from the replaced `TimedCaller`: it reports a still-stuck riskd at once, while a direct call
    waits its full 10 ms in every frozen cycle. Skipping the call until riskd answers again was not tried.
 3. The 3-6 % difference in the median is within this VM's run-to-run variation, so no speed-up is claimed. Side effect: up to 20 ms of events (before: 5 ms) can be lost when a process exits.
-4. All processes and helper threads already had explicit SCHED_FIFO priorities; only the placement was new. The slowdown was not investigated and other placements were not tried.
+4. All processes and helper threads already had explicit SCHED_FIFO priorities set in the code; only the placement was new. (Found later: `safetyd`'s watchdog loop and `motiond`'s control loop actually ran at 10, see [safety_policy.md](safety_policy.md).) The slowdown was not investigated and other placements were not tried.
 5. `mlockall` succeeded in all four processes. No gain on this workload; that does not say it is useless on a loaded or paging system.
 
 ## Final configuration
