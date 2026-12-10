@@ -8,9 +8,17 @@
 # stack_stop (a real target has no hypervisor to pause): SIGSTOP to every stack process at once (drive_sim included) for 8 s, then SIGCONT.
 # The kernel keeps running; this is NOT a frozen OS. Marks: before_stack_stop / after_stack_stop.
 # Env: ESPDEV (default /dev/ser2)  ARM_WAIT_S (default 90)  BIN  LOGDIR  RT  REARM
+# LOAD=N (default 0) runs N "loadgen burn" CPU burners at SCHED_FIFO priority LOAD_PRIO (default 5, below every stack process
+# and the shell) from before the BOOT prompt to the end of the case. They are killed on every exit path (trap). stack_stop does not stop them.
 CASE=$1
 case "$CASE" in healthy) CSV=approach_stop.csv;; freeze_actuatord|kill_drive|guest_stop|stack_stop) CSV=hold_far.csv;; *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop"; exit 2;; esac
 BIN=${BIN:-.}; ESPDEV=${ESPDEV:-/dev/ser2}; ARM_WAIT_S=${ARM_WAIT_S:-90}
+LOAD=${LOAD:-0}; LOAD_PRIO=${LOAD_PRIO:-5}; LOAD_PIDS=""
+case "$LOAD$LOAD_PRIO" in *[!0-9]*) echo "LOAD and LOAD_PRIO must be numbers"; exit 2;; esac
+[ "$LOAD" = 0 ] || [ -x "$BIN/loadgen" ] || { echo "missing $BIN/loadgen"; echo "@@EDGERT-CAPTURE-END name=esp32_$CASE"; exit 2; }
+stop_load() { [ -n "$LOAD_PIDS" ] && { kill $LOAD_PIDS 2>/dev/null; sleep 1; kill -9 $LOAD_PIDS 2>/dev/null; LOAD_PIDS=""; }; return 0; }
+trap stop_load EXIT
+trap 'exit 129' HUP; trap 'exit 130' INT; trap 'exit 143' TERM
 [ -x "$BIN/motiond" ] && [ -x "$BIN/faultinj" ] && [ -f "$CSV" ] || { echo "missing binaries or $CSV"; exit 2; }
 [ -e "$ESPDEV" ] || { echo "ESP32-NO-PORT $ESPDEV"; echo "@@EDGERT-CAPTURE-END name=esp32_$CASE"; exit 2; }
 if [ "$(uname -s)" = "QNX" ]; then RT=${RT:-1}; LOGDIR=${LOGDIR:-/dev/shmem/edgert}; else LOGDIR=${LOGDIR:-/tmp/edgert_fault}; fi
@@ -25,6 +33,7 @@ echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"
 echo "@@INFO target_clock=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) (guest clock, not verified)"
 echo "@@INFO scenario=$CSV rt=${RT:-0} case=$CASE espdev=$ESPDEV rearm=$REARM"
+[ "$LOAD" = 0 ] || echo "@@INFO load=${LOAD}x_loadgen_burn prio=$LOAD_PRIO"
 echo "@@STACKLOG-BEGIN"
 "$BIN/telemetryd" $P_TELE > "$LOGDIR/telemetry.jsonl" 2> "$LOGDIR/telemetryd.log" & PT=$!
 sleep 1
@@ -36,7 +45,18 @@ sleep 1
 sleep 1
 "$BIN/motiond" $SD $P_MOT > "$LOGDIR/motiond.log" 2>&1 & PM=$!
 sleep 1
-echo "@@ESP-ARM-NOW case=$CASE (press BOOT while the LED blinks blue)"
+i=0
+while [ $i -lt "$LOAD" ]; do
+  i=$((i + 1))
+  "$BIN/loadgen" burn --prio "$LOAD_PRIO" > "$LOGDIR/load$i.log" 2>&1 & LOAD_PIDS="$LOAD_PIDS $!"
+done
+# ask for the press only when the board itself reports that it is latched and being sent keepalives (LED blinking blue)
+i=0; WAITING=0
+while [ $i -lt "${BOARD_WAIT_S:-10}" ]; do
+  case "$(grep "ESP status" "$LOGDIR/drive_sim.log" 2>/dev/null | tail -1)" in *state=LATCHED*) WAITING=1; break;; *state=ARMED*) break;; esac
+  sleep 1; i=$((i + 1))
+done
+if [ "$WAITING" = 1 ]; then echo "@@ESP-ARM-NOW case=$CASE (press BOOT while the LED blinks blue)"; else echo "@@ESP-BOARD-NOT-WAITING case=$CASE"; fi
 i=0; ARMED=0
 while [ $i -lt "$ARM_WAIT_S" ]; do
   if grep -q "ESP armed" "$LOGDIR/drive_sim.log"; then ARMED=1; break; fi
@@ -55,11 +75,17 @@ if [ "$ARMED" = 1 ]; then
     guest_stop) sleep 5; "$BIN/faultinj" mark before_guest_stop; echo "@@ESP-STOP-NOW"; sleep 8; "$BIN/faultinj" mark after_guest_stop;;
   esac
 fi
+if [ "$LOAD" != 0 ]; then   # count the burners still running at the end of the case, then stop them
+  n=0; for p in $LOAD_PIDS; do kill -0 $p 2>/dev/null && n=$((n + 1)); done
+  echo "ESP-LOAD alive_at_end=$n of=$LOAD"
+  stop_load
+fi
 kill $PM $PS 2>/dev/null; sleep 1
 kill $PD $PA 2>/dev/null; sleep 1
 for p in $PX $PM $PR $PS $PA $PD $PT; do kill -9 $p 2>/dev/null; done
 sleep 1
 for f in actuatord drive_sim safetyd riskd motiond sensor; do echo "--- $f"; cat "$LOGDIR/$f.log" 2>/dev/null; done
+i=0; while [ $i -lt "$LOAD" ]; do i=$((i + 1)); echo "--- load$i"; cat "$LOGDIR/load$i.log" 2>/dev/null; done
 echo "--- telemetry ($(wc -l < "$LOGDIR/telemetry.jsonl") events)"; cat "$LOGDIR/telemetryd.log"
 echo "@@STACKLOG-END rc=0"
 echo "@@TELEMETRY-BEGIN"

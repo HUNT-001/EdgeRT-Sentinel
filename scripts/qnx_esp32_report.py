@@ -33,6 +33,11 @@ def esp(lines, kind):
 def one(c):
     L = c["lines"]; case = c["case"][6:]
     row = {"case": case, "armed": int(any("ESP-ARMED-WAIT armed=1" in x for x in L)), "sim": int(any(" sim=1" in x for x in L))}
+    load = next((m for x in L for m in [re.match(r".*@@INFO load=(\d+)x_loadgen_burn prio=(\d+)", x)] if m), None)
+    if load:
+        row["load_procs"] = int(load.group(1)); row["load_prio"] = int(load.group(2))
+        alive = next((int(m.group(1)) for x in L for m in [re.match(r"ESP-LOAD alive_at_end=(\d+) ", x)] if m), None)
+        if alive is not None: row["load_alive_at_end"] = alive
     if not row["armed"]: return row
     trips, gaps, status = esp(L, "trip"), esp(L, "gap"), esp(L, "status")
     mark = {m.group(2): int(m.group(1)) for x in L for m in [re.match(r"MARK t_ms=(\d+) label=(\w+)", x)] if m}
@@ -89,7 +94,9 @@ head = ("REHEARSAL with the software stand-in: NOT evidence about the board" if 
         "ESP32-S3 board (UART0 to the Pi mini UART /dev/ser1, GPIO14/15, no DTR/RTS lines); drive_sim and the rest of the stack on the Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH"
         if os.environ.get("ESP_TARGET") == "pi4" else
         "ESP32-S3 board on a real serial line; drive_sim and the rest of the stack in a QNX virtual machine")
-lines = [f"# External deadman runs {stamp}: {head}. source: esp32_{stamp}.csv"]
+loads = sorted({(r.get("load_procs", 0), r.get("load_prio", 0)) for r in rows})
+note = "" if loads == [(0, 0)] else " CPU load during the runs: " + "; ".join(f"{n} x 'loadgen burn' busy loop at SCHED_FIFO priority {p}" if n else "some runs with no load" for n, p in loads) + "."
+lines = [f"# External deadman runs {stamp}: {head}.{note} source: esp32_{stamp}.csv"]
 for case in dict.fromkeys(r["case"] for r in rows):
     rs = [r for r in rows if r["case"] == case]
     parts = [f"{case}: n={len(rs)} armed={sum(r['armed'] for r in rs)}"]

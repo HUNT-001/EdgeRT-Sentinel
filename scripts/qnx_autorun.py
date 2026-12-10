@@ -12,7 +12,7 @@ Jobs: faults (10 process faults + 3 sensor-fault scenarios, about 6 min; updates
 Console log: ~/qnx_autorun_<time>.log. Results are imported into docs/results/{recordings,runtime}.
 Soak mode writes no telemetry dump (too large for the console); after it the telemetry file on the target is
 summarised (deadline misses, gaps, trips) into docs/results/runtime/qnx_soak_diag_<time>.txt."""
-import argparse, atexit, gzip, shlex, tempfile, getpass, os, pty, re, select, subprocess, sys, time
+import argparse, atexit, csv, gzip, shlex, shutil, tempfile, getpass, os, pty, re, select, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +43,40 @@ DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.json
 
 
 TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh", "qnx_latchcase.sh")
+
+
+def say(text):
+    print(f">>> {text}", flush=True)
+
+
+def esp32_prompts(con, case, n, tmo):
+    """What the person at the board reads. Every line follows something the target script printed; guest_stop is left to the caller after arming."""
+    say("WAIT - do not press")
+    if case == "stack_stop": say("stack_stop: a second blue blink is expected, DO NOT PRESS")
+    got = con.expect(r"@@ESP-ARM-NOW[^\n]*\n|ESP-ARMED-WAIT armed=\d|ESP32-NO-PORT", tmo, "the board to wait for BOOT")
+    if "@@ESP-ARM-NOW" in got:
+        say(f"RUN {n}, case {case}: PRESS BOOT NOW\a")
+        got = con.expect(r"ESP-ARMED-WAIT armed=\d|ESP32-NO-PORT", tmo, "the arm result")
+    if "armed=1" not in got:
+        say(f"RUN {n}, case {case}: NOT ARMED - WAIT - do not press"); return
+    say("ARMED (green) - DO NOT PRESS ANYTHING")
+    if case == "stack_stop":
+        con.expect(r"label=after_stack_stop", tmo, "the end of the stack stop")
+        say("stack_stop: a second blue blink is expected, DO NOT PRESS (it is happening now)\a")
+
+
+def esp32_result(row):
+    """One line about the run that just finished, from its row in the report CSV."""
+    case = row["case"]
+    if row.get("armed") != "1": return "not armed"
+    if case == "healthy":
+        gap = row.get("max_gap_us")
+        return f"trips during the run: {row.get('trips_during_run') or 'unknown'} (0 expected)" + (f", largest keepalive gap {int(gap) / 1000:.1f} ms" if gap else "")
+    if row.get("board_reset_after_kill") == "1": return "NOT MEASURED, the board reset"
+    if row.get("tripped") != "1": return "DID NOT TRIP"
+    early = f" BUT {row['trips_before_inject']} trip(s) BEFORE the fault" if row.get("trips_before_inject") not in (None, "", "0") else ""
+    if row.get("inject_to_trip_ms"): return f"tripped, {row['inject_to_trip_ms']} ms after the fault{early}"
+    return f"tripped, after {int(row['trip_gap_us']) / 1000:.3f} ms of silence{early}"
 
 
 class Console:
@@ -147,7 +181,7 @@ def main():
             c = j[6:]
             if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop"): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop>")
             if (c == "guest_stop") == bool(a.ssh) and c in ("guest_stop", "stack_stop"): sys.exit("guest_stop pauses the QEMU guest (not with --ssh); stack_stop is the real-target variant (needs --ssh)")
-            jobs.append((j, f"esp32_{c}", (f"ESPDEV={shlex.quote(a.esp32 or '')} " + (f"ARM_WAIT_S={int(os.environ['ARM_WAIT_S'])} " if os.environ.get("ARM_WAIT_S") else "") if a.ssh else "") + f"sh ./qnx_esp32case.sh {c}", 200))
+            jobs.append((j, f"esp32_{c}", (f"ESPDEV={shlex.quote(a.esp32 or '')} " + (f"ARM_WAIT_S={int(os.environ['ARM_WAIT_S'])} " if os.environ.get("ARM_WAIT_S") else "") + "".join(f"{k}={int(os.environ['ESP_' + k])} " for k in ("LOAD", "LOAD_PRIO") if os.environ.get("ESP_" + k)) if a.ssh else "") + f"sh ./qnx_esp32case.sh {c}", 200))
         elif j.startswith("repro:"):
             _, variant, cycle, n, *how = j.split(":")
             if how not in ([], ["spawn"]): sys.exit("repro:<variant>:<cont|kill>:<n>[:spawn]")
@@ -244,6 +278,19 @@ def main():
     def qemu_line():
         return subprocess.run(["pgrep", "-a", "-f", r"^(\S*/)?qemu-system"], capture_output=True, text=True).stdout.strip()
 
+    def save_esp32():
+        """After every esp32 run: write the report over the runs so far (same file names, overwritten), so a run set that stops early keeps
+        what it measured. It works on scrubbed COPIES; the open console logs are not touched."""
+        with tempfile.TemporaryDirectory() as td:
+            copies = [shutil.copy(f, td) for f in logs if f.suffix == ".log"]
+            subprocess.run([sys.executable, str(ROOT / "scripts" / "scrub_ssh_log.py"), *copies], cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "qnx_esp32_report.py"), *copies, stamp], cwd=ROOT, capture_output=True, text=True,
+                               env={**os.environ, "ESP_TARGET": a.target_label})
+        if r.returncode: print(f"intermediate save failed: {r.stderr.strip()[-300:]}", flush=True); return None
+        found = list(ROOT.glob(f"docs/results/esp32/esp32_{stamp}.csv"))
+        if not found: return None
+        with found[0].open(newline="") as f: return list(csv.DictReader(f))
+
     con = boot(0); restarts = 0; idx = 0
     target_info = ""
     if a.ssh:   # what the target says about itself, kept with the results
@@ -256,11 +303,7 @@ def main():
             try:
                 con.send(cmdline + "\r")
                 if key.startswith("esp32:"):
-                    case = key[6:]
-                    print(f"[{key}] >>> run {idx + 1}/{len(jobs)}, case {case}: PRESS BOOT once, when the LED blinks blue <<<", flush=True)
-                    print(f"[{key}]     green = armed: do NOT press.  red = latched: do NOT press.  Missed it? The run counts as not armed after 90 s.", flush=True)
-                    if case == "stack_stop":
-                        print(f"[{key}]     stack_stop: press once only, ignore the second blue blink (after the stack resumes). DO NOT press then.", flush=True)
+                    esp32_prompts(con, key[6:], f"{idx + 1}/{len(jobs)}", tmo)
                 if key == "esp32:guest_stop":
                     got = con.expect(r"@@ESP-STOP-NOW[\r\n]|ESP-ARMED-WAIT armed=0|ESP32-NO-PORT", tmo, "the stop marker")
                     if "@@ESP-STOP-NOW" in got:   # freeze the whole guest from outside, through the QEMU monitor
@@ -274,11 +317,18 @@ def main():
                 failures.append(f"job {idx + 1}/{len(jobs)} {key}: {type(e).__name__}: {str(e)[-700:]}")
                 print(f"[{key}] FAILED ({type(e).__name__}); restart {restarts + 1}/{MAX_RESTARTS}", flush=True)
                 stop(con); idx += 1
+                if key.startswith("esp32:"):
+                    say(f"RESULT {idx}/{len(jobs)} {key[6:]}: RUN LOST (connection or target failure) - WAIT - do not press\a")
+                    if a.ssh: save_esp32()
                 if restarts >= MAX_RESTARTS: raise RuntimeError("too many guest failures; giving up")
                 restarts += 1
                 if idx < len(jobs): con = boot(restarts)
                 continue
             print(f"[{key}] done in {time.time() - t0:.0f} s", flush=True); idx += 1
+            if key.startswith("esp32:") and a.ssh:
+                rows = save_esp32()
+                say(f"RESULT {idx}/{len(jobs)} {key[6:]}: " + (esp32_result(rows[-1]) if rows else "saved result not readable"))
+                say("WAIT - do not press" if idx < len(jobs) else "ALL RUNS DONE - nothing more to press")
             if key in ("soak", "soakdisk"):
                 ld = "/data/home/root/stack" if key == "soakdisk" else "/dev/shmem/edgert"
                 for c in DIAG:
