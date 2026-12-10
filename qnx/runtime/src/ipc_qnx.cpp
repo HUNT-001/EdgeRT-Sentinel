@@ -26,8 +26,14 @@ struct Ticker {
 };
 
 Server* server_open(const char* name) {
-    name_attach_t* a = name_attach(nullptr, name, 0);
-    if (!a) return nullptr;
+    // Fixed priority: a server thread keeps the priority it was given. Without this flag it takes the priority of whoever last sent to it,
+    // and a SIGEV_PULSE_PRIO_INHERIT timer pulse drops it to the process's starting priority (docs/proposal_priority_fix.md).
+    const int chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_DISCONNECT | _NTO_CHF_COID_DISCONNECT | _NTO_CHF_UNBLOCK);
+    if (chid == -1) return nullptr;
+    dispatch_t* d = dispatch_create_channel(chid, 0);
+    if (!d) { ChannelDestroy(chid); return nullptr; }
+    name_attach_t* a = name_attach(d, name, 0);
+    if (!a) { dispatch_destroy(d); return nullptr; }
     return new Server{a, 0, 0};
 }
 
@@ -99,7 +105,7 @@ void client_close(Client* c) {
 Ticker* ticker_open(uint32_t period_ms) {
     Ticker* t = new Ticker();  // zero-initialised (timer_t is an integer type on QNX, not a pointer)
     t->period_ns = static_cast<uint64_t>(period_ms) * 1000000ULL;
-    t->chid = ChannelCreate(0);
+    t->chid = ChannelCreate(_NTO_CHF_FIXED_PRIORITY);   // the thread waiting for ticks keeps its priority
     if (t->chid == -1) { delete t; return nullptr; }
     t->coid = ConnectAttach(0, 0, t->chid, _NTO_SIDE_CHANNEL, 0);
     if (t->coid == -1) { ChannelDestroy(t->chid); delete t; return nullptr; }

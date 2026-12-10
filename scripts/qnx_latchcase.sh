@@ -4,7 +4,7 @@
 #   sh ./qnx_latchcase.sh        Env: BIN (default .)  LOGDIR (default /dev/shmem/edgert on QNX, /tmp/edgert_latch on Linux)
 BIN=${BIN:-.}
 [ -x "$BIN/latch_test" ] && [ -x "$BIN/actuatord" ] && [ -x "$BIN/safetyd" ] || { echo "missing binaries"; exit 2; }
-if [ "$(uname -s)" = "QNX" ]; then LOGDIR=${LOGDIR:-/dev/shmem/edgert}; PA_P="--prio 55"; PS_P="--prio 60"; else LOGDIR=${LOGDIR:-/tmp/edgert_latch}; fi
+if [ "$(uname -s)" = "QNX" ]; then LOGDIR=${LOGDIR:-/dev/shmem/edgert}; PA_P="--prio 61"; PS_P="--prio 60"; else LOGDIR=${LOGDIR:-/tmp/edgert_latch}; fi
 mkdir -p "$LOGDIR"
 echo "@@EDGERT-CAPTURE-BEGIN name=latch run=$(date +%Y%m%d-%H%M%S 2>/dev/null)"
 echo "@@INFO uname=$(uname -a)"

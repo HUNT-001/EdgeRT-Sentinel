@@ -42,14 +42,14 @@ DIAG = ["cd $LD", "ls -l telemetry.jsonl", "grep -c deadline_miss telemetry.json
         "grep watchdog_trip telemetry.jsonl", "cd /data/home/root"]
 
 
-TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh", "qnx_latchcase.sh")
+TARGET_SCRIPTS = ("stack_run.sh", "qnx_capture.sh", "qnx_faultcase.sh", "qnx_resetcase.sh", "qnx_combo.sh", "qnx_esp32case.sh", "qnx_repro.sh", "qnx_latchcase.sh", "qnx_priocheck.sh")
 
 
 def say(text):
     print(f">>> {text}", flush=True)
 
 
-HOG_CASES = ("load_equal", "cpu_hog")   # a load that can take the Pi away: a lost run ends the set, nothing is retried
+HOG_CASES = ("load_equal", "cpu_hog", "cpu_hog_all", "load_56")   # a load that can take the Pi away: a lost run ends the set, nothing is retried
 
 
 def usb_lines(path, offset):
@@ -73,7 +73,7 @@ def esp32_prompts(con, case, n, tmo):
     say("ARMED (green) - DO NOT PRESS ANYTHING")
     if case in HOG_CASES:
         say("WAIT - load phase, DO NOT PRESS, even if the LED turns red or blinks blue" +
-            (" (this screen may pause for about 10 s)" if case == "load_equal" else " (about 15 s)"))
+            (" (about 15 s)" if case == "cpu_hog" else " (this screen may pause for about 10 s)"))
     if case == "stack_stop":
         con.expect(r"label=after_stack_stop", tmo, "the end of the stack stop")
         say("stack_stop: a second blue blink is expected, DO NOT PRESS (it is happening now)\a")
@@ -199,7 +199,7 @@ def main():
             c = j[6:]; jobs.append((j, (c if c.startswith(("recover_", "rearm_")) else f"fault_combo_{c}") + ("" if not c.startswith(("recover_", "rearm_")) else "_norearm" if a.no_rearm else "_rearm" if c == "rearm_double_restart" else ""), f"sh ./qnx_combo.sh {c}", 120))
         elif j.startswith("esp32:"):
             c = j[6:]
-            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop", *HOG_CASES): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog>")
+            if c not in ("healthy", "freeze_actuatord", "kill_drive", "guest_stop", "stack_stop", *HOG_CASES): sys.exit("esp32:<healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog|cpu_hog_all|load_56>")
             if c in HOG_CASES and not (a.ssh and os.environ.get("ESP_READER_LOG")): sys.exit(f"esp32:{c} needs --ssh and the host reader of the board's USB port (ESP_READER_LOG; use scripts/pi_esp32_runs.sh)")
             if (c == "guest_stop") == bool(a.ssh) and c in ("guest_stop", "stack_stop"): sys.exit("guest_stop pauses the QEMU guest (not with --ssh); stack_stop is the real-target variant (needs --ssh)")
             jobs.append((j, f"esp32_{c}", (f"ESPDEV={shlex.quote(a.esp32 or '')} " + (f"ARM_WAIT_S={int(os.environ['ARM_WAIT_S'])} " if os.environ.get("ARM_WAIT_S") else "") + "".join(f"{k}={int(os.environ['ESP_' + k])} " for k in ("LOAD", "LOAD_PRIO") if os.environ.get("ESP_" + k)) if a.ssh else "") + f"sh ./qnx_esp32case.sh {c}", 200))

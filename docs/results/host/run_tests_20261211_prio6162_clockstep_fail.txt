@@ -1,0 +1,36 @@
+== protocol contract (compile-time layout + round trip)
+PROTOCOL TEST: PASS
+== RACE C++ vs golden model (directed + 10000 random)
+GATE RISK TB: PASS (10096 vectors, 6402 batches, 0 errors)
+GATE RISK TB: PASS (496 vectors, 271 batches, 0 errors)
+== python: golden model properties + host CLI/scenarios
+...................                                                      [100%]
+19 passed in 0.91s
+........................................................................ [ 54%]
+................F...........................................             [100%]
+=================================== FAILURES ===================================
+___________ test_drive_sim_zeroes_output_when_actuatord_dies[freeze] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-pavan/pytest-21/test_drive_sim_zeroes_output_w1')
+action = 'freeze'
+
+    @pytest.mark.parametrize("action", ["kill", "freeze"])
+    def test_drive_sim_zeroes_output_when_actuatord_dies(tmp_path, action):
+        """drive_sim is a SOFTWARE MODEL of a hardware deadman: with actuatord killed or frozen, its output goes to 0 within
+        about 100 ms and without any command from actuatord (no ACT line after the injection)."""
+        p, logs, pid, t_fault = _fault_run(tmp_path, "actuatord", action, observe_s=1.0)
+        t_inj_ms = (time.monotonic() - (time.time() - t_fault)) * 1000  # CLOCK_MONOTONIC ms at the injection
+        try:
+            drv = [(int(a), int(b), c) for a, b, c in DRIVE.findall((logs / "drive_sim.log").read_text())]
+            assert any(o > 0 and src == "actuatord" for _, o, src in drv), drv      # it followed actuatord before the fault
+            zero = [t for t, o, src in drv if o == 0 and src == "deadman" and t >= t_inj_ms - 50]
+            assert zero, drv
+>           assert zero[0] - t_inj_ms <= 200, zero[0] - t_inj_ms                  # deadline 100 ms + poll + scheduling
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: 2521.320319036022
+E           assert (12992549 - 12990027.679680964) <= 200
+
+tests/test_stack.py:322: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stack.py::test_drive_sim_zeroes_output_when_actuatord_dies[freeze]
+1 failed, 131 passed in 419.24s (0:06:59)

@@ -42,8 +42,8 @@ def sim():
 
 
 def wait(pred, timeout=8.0):
-    end = time.time() + timeout
-    while time.time() < end:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
         if pred():
             return True
         time.sleep(0.05)
@@ -63,8 +63,8 @@ def collect(port, seconds):
     c = http.client.HTTPConnection("127.0.0.1", port, timeout=seconds + 5)
     c.request("GET", "/api/stream")
     r = c.getresponse()
-    out, end = [], time.time() + seconds
-    while time.time() < end:
+    out, end = [], time.monotonic() + seconds
+    while time.monotonic() < end:
         line = r.fp.readline()
         if line.startswith(b"data:"):
             out.extend(json.loads(line[5:]))
@@ -181,8 +181,8 @@ def test_svc_failure_events_carry_injection_timestamp(server):
     q = wb.HUB.subscribe()
     try:
         cmd(server, c="svc", name="telemetryd", action="kill")
-        seen, deadline = None, time.time() + 4
-        while seen is None and time.time() < deadline:
+        seen, deadline = None, time.monotonic() + 4
+        while seen is None and time.monotonic() < deadline:
             try:
                 batch = q.get(timeout=0.3)
             except Exception:
