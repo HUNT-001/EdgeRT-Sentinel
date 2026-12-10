@@ -1,9 +1,9 @@
 #!/bin/sh
 # External deadman (ESP32-S3) runs. The board must be attached to the guest as a serial port (qnx_autorun.py --esp32 DEV).
-#   sh ./qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog|cpu_hog_all
+#   sh ./qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog|cpu_hog_all|load_56
 # load_equal: hold_far.csv; 2 s after the sensor replay starts (board already armed), 4 SCHED_FIFO busy loops at priority 50 (the priority
 #   of motiond's control threads and riskd) for 10 s. cpu_hog: 3 s after, ONE busy loop at priority 63 (above every stack thread) for 8 s.
-#   cpu_hog_all: as cpu_hog but 4 loops, one for every core of the Pi.
+#   cpu_hog_all: as cpu_hog but 4 loops, one for every core of the Pi. load_56: as load_equal but at priority 56.
 #   All stop by themselves (loadgen --seconds, with its alarm fallback); nothing from the host is needed. While 4 loops run, this shell and
 #   ssh (priority 10) get no CPU. Then 4 s of observation and "ESP-ALIVE" (which stack processes still run). Nothing restarts a process.
 # The stack starts without sensor input; someone presses BOOT on the board (LED blinking blue). The case starts once the
@@ -21,7 +21,8 @@ case "$CASE" in healthy) CSV=approach_stop.csv;; freeze_actuatord|kill_drive|gue
   load_equal) CSV=hold_far.csv; HOG_N=4; HOG_PRIO=50; HOG_S=${HOG_S:-10}; HOG_LEAD=2;;
   cpu_hog) CSV=hold_far.csv; HOG_N=1; HOG_PRIO=63; HOG_S=${HOG_S:-8}; HOG_LEAD=3;;
   cpu_hog_all) CSV=hold_far.csv; HOG_N=4; HOG_PRIO=63; HOG_S=${HOG_S:-8}; HOG_LEAD=3;;
-  *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog|cpu_hog_all"; exit 2;; esac
+  load_56) CSV=hold_far.csv; HOG_N=4; HOG_PRIO=56; HOG_S=${HOG_S:-10}; HOG_LEAD=2;;
+  *) echo "usage: qnx_esp32case.sh healthy|freeze_actuatord|kill_drive|guest_stop|stack_stop|load_equal|cpu_hog|cpu_hog_all|load_56"; exit 2;; esac
 BIN=${BIN:-.}; ESPDEV=${ESPDEV:-/dev/ser2}; ARM_WAIT_S=${ARM_WAIT_S:-90}
 LOAD=${LOAD:-0}; LOAD_PRIO=${LOAD_PRIO:-5}; LOAD_PIDS=""
 case "$LOAD$LOAD_PRIO" in *[!0-9]*) echo "LOAD and LOAD_PRIO must be numbers"; exit 2;; esac
@@ -38,7 +39,7 @@ mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
 REARM=${REARM:-1}; SD=""
 rm -f "$LOGDIR"/hog[1-4].log "$LOGDIR/state/actuatord.started" "$LOGDIR/state/safetyd.started" "$LOGDIR/state/motiond.started"
 if [ "$REARM" != 0 ]; then mkdir -p "$LOGDIR/state" 2>/dev/null; SD="--state-dir $LOGDIR/state"; fi
-if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
+if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 62"; P_SAFE="--prio 60"; P_ACT="--prio 61"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
 NAME="esp32_$CASE"; RUN=$(date +%Y%m%d-%H%M%S 2>/dev/null)
 echo "@@EDGERT-CAPTURE-BEGIN name=$NAME run=$RUN"
 echo "@@INFO uname=$(uname -a)"
@@ -84,7 +85,7 @@ if [ "$ARMED" = 1 ]; then
     kill_drive) sleep 5; "$BIN/faultinj" kill $PD drive_sim; sleep 2
                 echo "--- esp reports after drive_sim was killed" ; "$BIN/drive_sim" --esp32 "$ESPDEV" --listen-ms 1500;;
     stack_stop) sleep 5; "$BIN/faultinj" mark before_stack_stop; kill -STOP $PD $PA $PS $PR $PM $PX $PT; sleep 8; kill -CONT $PD $PA $PS $PR $PM $PX $PT; "$BIN/faultinj" mark after_stack_stop; sleep 3;;
-    load_equal|cpu_hog|cpu_hog_all)
+    load_equal|cpu_hog|cpu_hog_all|load_56)
       sleep $HOG_LEAD
       if command -v pidin >/dev/null; then echo "--- pidin before the load"; pidin | grep -E "safetyd|motiond|actuatord|riskd|telemetryd|drive_sim|sensor_replayd"; fi
       "$BIN/faultinj" mark load_start

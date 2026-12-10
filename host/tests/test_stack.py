@@ -108,8 +108,8 @@ def _launch(tmp_path, scenario, extra_motiond=()):
 
 
 def _wait_log(path, pattern, timeout=20):
-    end = time.time() + timeout
-    while time.time() < end:
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
         if path.exists() and re.search(pattern, path.read_text()):
             return True
         time.sleep(0.05)
@@ -228,7 +228,7 @@ def _fault_run(tmp_path, service, action, observe_s=1.5):
         time.sleep(0.5)
         pid = _pid(service)
         os.kill(pid, signal.SIGKILL if action == "kill" else signal.SIGSTOP)
-        t_fault = time.time()
+        t_fault = time.monotonic()
         time.sleep(observe_s)
         return p, logs, pid, t_fault
     except BaseException:
@@ -313,7 +313,7 @@ def test_drive_sim_zeroes_output_when_actuatord_dies(tmp_path, action):
     """drive_sim is a SOFTWARE MODEL of a hardware deadman: with actuatord killed or frozen, its output goes to 0 within
     about 100 ms and without any command from actuatord (no ACT line after the injection)."""
     p, logs, pid, t_fault = _fault_run(tmp_path, "actuatord", action, observe_s=1.0)
-    t_inj_ms = (time.monotonic() - (time.time() - t_fault)) * 1000  # CLOCK_MONOTONIC ms at the injection
+    t_inj_ms = t_fault * 1000                    # CLOCK_MONOTONIC ms at the injection (the wall clock can step, e.g. on WSL)
     try:
         drv = [(int(a), int(b), c) for a, b, c in DRIVE.findall((logs / "drive_sim.log").read_text())]
         assert any(o > 0 and src == "actuatord" for _, o, src in drv), drv      # it followed actuatord before the fault
@@ -428,8 +428,8 @@ def test_drive_sim_sends_keepalives_only_while_its_deadman_is_healthy(tmp_path):
     got = bytearray()
 
     def drain(seconds):
-        end = time.time() + seconds
-        while time.time() < end:
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
             try:
                 got.extend(os.read(master, 4096))
             except BlockingIOError:

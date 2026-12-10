@@ -27,7 +27,7 @@ def captures():
         if done: yield done
 
 
-HOG_CASES = ("load_equal", "cpu_hog", "cpu_hog_all")
+HOG_CASES = ("load_equal", "cpu_hog", "cpu_hog_all", "load_56")
 
 
 def hog(c, row):
@@ -190,7 +190,7 @@ for c in dict.fromkeys(r["case"] for r in rows if r["case"] in HOG_CASES):
     lines.append(f"{c} counts: board tripped {sum(r['tripped'] for r in rs)} of {len(rs)} | non-zero actuator command applied after the load ended, then stopped by the end: "
                  f"{sum(r.get('actuator_max_applied_after_load', 0) > 0 and r.get('actuator_applied_at_end') == 0 for r in rs)} of {len(rs)} | actuator stop reason at the end: "
                  + ", ".join(f"{k}: {reasons.count(k)}" for k in sorted(set(reasons), key=str)) + " (0 none, 6 heartbeat lost, 9 supervisor lost)")
-if hogs: lines += ["note the loads start after the board is armed, 2 s (load_equal) or 3 s (cpu_hog, cpu_hog_all) after the sensor replay starts: busy loops on every core leave ssh (priority 10) no CPU, "
+if hogs: lines += ["note the loads start after the board is armed, 2 s (load_equal, load_56) or 3 s (cpu_hog, cpu_hog_all) after the sensor replay starts: busy loops on every core leave ssh (priority 10) no CPU, "
                    "so the BOOT prompts could not reach the person and the board might never arm. prio_*_main columns are read with pidin in each run, just before the load"]
 if any(r["case"] == "cpu_hog" for r in rows): lines.append("note cpu_hog occupies one of the 4 cores; cpu_hog_all occupies all 4")
 (out / f"esp32_{stamp}_summary.txt").write_text("\n".join(lines) + "\n")

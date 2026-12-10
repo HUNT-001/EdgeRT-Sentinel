@@ -52,7 +52,7 @@ def stack_stubs(tmp_path, loadgen):
     return tgt
 
 
-@pytest.mark.parametrize("case,n,prio", [("load_equal", 4, 50), ("cpu_hog", 1, 63), ("cpu_hog_all", 4, 63)])
+@pytest.mark.parametrize("case,n,prio", [("load_equal", 4, 50), ("cpu_hog", 1, 63), ("cpu_hog_all", 4, 63), ("load_56", 4, 56)])
 def test_case_script_runs_the_stated_load_and_reports_the_processes(tmp_path, loadgen, case, n, prio):
     tgt = stack_stubs(tmp_path, loadgen)
     r = subprocess.run(["sh", str(ROOT / "scripts" / "qnx_esp32case.sh"), case], cwd=tgt, capture_output=True, text=True, timeout=90,

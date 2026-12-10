@@ -25,7 +25,7 @@ mkdir -p "$LOGDIR" && rm -f "$LOGDIR"/*.log "$LOGDIR"/*.jsonl
 REARM=${REARM:-1}; SD=""
 rm -f "$LOGDIR/state/actuatord.started" "$LOGDIR/state/safetyd.started" "$LOGDIR/state/motiond.started"
 if [ "$REARM" != 0 ]; then mkdir -p "$LOGDIR/state" 2>/dev/null; SD="--state-dir $LOGDIR/state"; fi
-if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 58"; P_SAFE="--prio 60"; P_ACT="--prio 55"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
+if [ -n "$RT" ]; then P_TELE="--prio 20"; P_DRIVE="--prio 62"; P_SAFE="--prio 60"; P_ACT="--prio 61"; P_RISK="--prio 50"; P_MOT="--prio 50"; P_SENS="--prio 30"; fi
 case "$CASE" in recover_*|rearm_*) NAME="$CASE";; *) NAME="fault_combo_$CASE";; esac
 # names: unsuffixed = default (REARM on); _norearm = disabled. The item 9 case always says which one it was.
 case "$CASE" in   # concurrent cases restart nothing, so the flag does not change them and their names stay comparable

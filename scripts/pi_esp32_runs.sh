@@ -7,7 +7,7 @@
 # --load N (first argument): N CPU burners (loadgen burn, SCHED_FIFO priority ESP_LOAD_PRIO, default 5) on the Pi during every run; the case
 # script starts and stops them, and this script kills any left over on exit, also after a failure.
 # Each run's results are saved under docs/results/esp32/ as soon as it finishes.
-# esp32:load_equal / esp32:cpu_hog / esp32:cpu_hog_all (busy loops at or above the stack's priority, see qnx_esp32case.sh): the board's result is read from the
+# esp32:load_equal / esp32:cpu_hog / esp32:cpu_hog_all / esp32:load_56 (busy loops at or above the stack's priority, see qnx_esp32case.sh): the board's result is read from the
 # host reader; if the Pi stops answering the set ends at once, with no reconnect (power-cycle the Pi).
 #   READER_PY  python with pyserial (default the PlatformIO venv)   BOARD_DEV  host device of the board USB-UART   PI_HOST / PI_IP as for pi_run.sh   READER_LOG  host reader output (default ~/esp32_host_reader_<time>.txt)
 cd "$(dirname "$0")/.." || exit 2
@@ -37,5 +37,5 @@ stop_pi_load() {   # exit 1 from the remote test = a loadgen is still there; ret
 trap 'kill $RP 2>/dev/null; wait $RP 2>/dev/null; stop_pi_load; echo "host reader log: $READER_LOG"' EXIT
 sleep 4; kill -0 $RP 2>/dev/null || { echo "host reader did not start"; exit 2; }
 HOGOPTS=""
-case " $* " in *" esp32:load_equal "*|*" esp32:cpu_hog "*|*" esp32:cpu_hog_all "*) HOGOPTS="--reconnect-tries 1 --ssh-opt ServerAliveCountMax=12";; esac   # ssh may get no CPU for 10 s
+case " $* " in *" esp32:load_equal "*|*" esp32:cpu_hog "*|*" esp32:cpu_hog_all "*|*" esp32:load_56 "*) HOGOPTS="--reconnect-tries 1 --ssh-opt ServerAliveCountMax=12";; esac   # ssh may get no CPU for 10 s
 ESP_TARGET=pi4 ESP_READER_LOG="$READER_LOG" bash scripts/pi_run.sh --esp32 /dev/ser1 $HOGOPTS "$@"

@@ -9,7 +9,7 @@ import pytest
 from edgert import scenario as sc
 
 ROOT = sc.repo_root()
-GOOD = {("safetyd", 1): 60, ("safetyd", 3): 60, ("motiond", 1): 50, ("motiond", 3): 45, ("actuatord", 1): 55, ("drive_sim", 1): 58,
+GOOD = {("safetyd", 1): 60, ("safetyd", 3): 60, ("motiond", 1): 50, ("motiond", 3): 45, ("actuatord", 1): 61, ("drive_sim", 1): 62,
         ("riskd", 1): 50, ("telemetryd", 1): 20, ("sensor_replayd", 1): 30}
 
 

@@ -66,45 +66,60 @@ client's priority on every message, and each new sender would have to get the nu
 
 ## Who calls whom, and at what priority
 
-"Before" is what `pidin` showed on the old build; "after" is the launch priority the thread now keeps.
+"Old build" is what `pidin` showed before the fix. "Now" is the branch: fixed-priority channels, plus actuatord moved from
+55 to 61 and drive_sim from 58 to 62 (launch arguments only; no safety logic).
 
-| # | Client thread (before / after) | Server thread (before / after) | Kind | Carries | Caller above server after the fix? |
-|---|---|---|---|---|---|
-| 1 | safetyd call worker (60 / 60) | actuatord loop (the caller's 60 / **55**) | message, 10 ms deadline | SAFE_STOP, release | **yes: new inversion** |
-| 2 | safetyd watchdog (10 / 60) | actuatord loop (10 / **55**) | pulse | "supervisor alive" | **yes** (late pulses end in SUPERVISOR_LOST, a stop) |
-| 3 | motiond control (10 / 50) | safetyd watchdog (10 / 60) | pulse | heartbeat | no |
-| 4 | motiond actuator worker (50 / 50) | actuatord loop (50 / 55) | message, 10 ms | speed command | no |
-| 5 | motiond risk worker (50 / 50) | riskd (50 / 50) | message, 10 ms | risk request | no (equal) |
-| 6 | actuatord loop (10 or 50 / 55) | drive_sim (the sender's / 58) | pulse | drive refresh | no |
-| 7 | drive_sim (10 / 58) | serial driver (inherits the caller; not our channel) | write | keepalive to the board | no |
-| 8 | sensor_replayd (30 / 30) | motiond receiver (30 / 45) | message | sensor frame | no |
-| 9 | motiond receiver's worker (45 / 45) | safetyd watchdog (45 / 60) | message | operator reset | no |
-| 10 | opctl (10 / 10) | motiond receiver (10 / 45) | message | operator reset | no |
-| 11 | telemetry senders (20 / 20) | telemetryd (20 / 20) | message, 5 ms | events | no (equal) |
-| - | motiond's timer | motiond control (10 / 50) | pulse | 20 ms tick | - |
+| # | Client thread (old build / now) | Server thread (old build / now) | Kind | Carries |
+|---|---|---|---|---|
+| 1 | safetyd call worker (60 / 60) | actuatord loop (the caller's 60 / 61) | message, 10 ms deadline | SAFE_STOP, release |
+| 2 | safetyd watchdog (10 / 60) | actuatord loop (10 / 61) | pulse | "supervisor alive" |
+| 3 | motiond control (10 / 50) | safetyd watchdog (10 / 60) | pulse | heartbeat |
+| 4 | motiond actuator worker (50 / 50) | actuatord loop (50 / 61) | message, 10 ms | speed command |
+| 5 | motiond risk worker (50 / 50) | riskd (50 / 50) | message, 10 ms | risk request |
+| 6 | actuatord loop (10 or 50 / 61) | drive_sim (the sender's / 62) | pulse | drive refresh |
+| 7 | drive_sim (10 / 62) | serial driver (inherits the caller; not our channel) | write | keepalive to the board |
+| 8 | sensor_replayd (30 / 30) | motiond receiver (30 / 45) | message | sensor frame |
+| 9 | motiond receiver's worker (45 / 45) | safetyd watchdog (45 / 60) | message | operator reset |
+| 10 | opctl (10 / 10) | motiond receiver (10 / 45) | message | operator reset |
+| 11 | telemetry senders (20 / 20) | telemetryd (20 / 20) | message, 5 ms | events |
+| - | motiond's timer | motiond control (10 / 50) | pulse | 20 ms tick |
+
+**Now: in every pair the server is at or above its caller** (`host/tests/test_launch_priorities.py`).
+
+With the fix alone (actuatord 55), pairs 1 and 2 were a new inversion: safetyd at 60 calling into a server at 55.
 
 ## Which loads can delay a safety stop
 
 A busy load at priority L on **all four cores** delays every thread at priority L or lower (SCHED_FIFO: equal priority waits too).
 One busy core delays nothing, because the threads move to another core.
 
-| Load priority L | Before the fix | After the fix |
+| Load priority L | Old build | Fix alone (55 / 58) | Fix and 61 / 62 |
+|---|---|---|---|
+| 1-9 | no delay | no delay | no delay |
+| 10-49 | **delayed for as long as the load lasts** | no delay | no delay |
+| 50-54 | delayed | safetyd trips, actuatord applies (**measured at 50**) | same (expected; run pending) |
+| 55-59 | delayed | safetyd's stop blocked at actuatord | safetyd trips, actuatord applies (expected; run at 56 pending) |
+| 60 | delayed | safetyd starves | safetyd starves; actuatord should stop on supervisor loss (not measured) |
+| 61 | delayed | only the board | drive_sim's own deadman should zero the output (not measured) |
+| 62-63 | delayed | only the board | only the board (**measured at 63** with the fix alone) |
+
+From 30 up the sensor source also starves, which motiond treats as stale data. No load is worse than on the old build.
+
+actuatord and drive_sim now run above safetyd. Both only act when a message or timer wakes them, so they do not hold a core.
+
+## Measured on the Pi with the ESP32 board (fix alone, 55 / 58)
+
+10 runs each, 2026-12-11. Source: `docs/results/esp32/esp32_20261211-031613_summary.txt`. Times are min / median / max
+after the load started.
+
+| | 4 loops at 50 for 10 s | 4 loops at 63 for 8 s |
 |---|---|---|
-| 1-9 | no delay | no delay |
-| 10-49 | **delayed for as long as the load lasts** (watchdog and control loop were at 10) | no delay of the stop. From 30 up the sensor source starves, which motiond treats as stale data |
-| 50-54 | delayed | motiond and riskd starve; safetyd sees no heartbeat and actuatord applies the stop (measured at 50: see the ESP32 results) |
-| 55-57 | delayed | **safetyd cannot get the stop through actuatord (55)**; drive_sim (58) still runs, so its own deadman should zero the output (not measured) |
-| 58-59 | delayed | actuatord and drive_sim starve: only the external board acts (not measured) |
-| 60-63 | delayed | safetyd starves too: only the external board acts (measured at 63) |
+| Board tripped | 0 of 10 | 10 of 10, at 101 / 112 / 124 ms |
+| safetyd tripped | 10 of 10, at 75 / 82.5 / 93 ms | 10 of 10, at 8001 / 8001 / 8002 ms (after the load) |
+| Software drive output during the load | 0 after the trip | stayed at 1000 |
 
-No load is worse after the fix than before it.
-
-## Priority configuration
-
-The fix solves the observed defect with the launch priorities as they are. **It does need one configuration change to be complete:**
-with the server no longer inheriting, safetyd (60) calls into actuatord (55), so a load at 55-59 can hold up the stop.
-Suggested: actuatord 55 -> 61 and drive_sim 58 -> 62 (launch arguments in the stack scripts; no safety logic). That keeps
-the stop path working for loads up to 60. **Not applied**: it is a separate decision and needs its own test and re-run.
+In 4 of the 10 runs at priority 50 the keepalives to the board slowed during the load (worst gap 55 ms, timeout 100 ms).
+Cause not established.
 
 ## Other risks
 
@@ -128,8 +143,9 @@ load_equal), loaded fault runs and the disk-logging soaks. "0 misses" must not b
 
 ## Not fixed by this
 
-1. In 8 of 10 runs, after the load ended, the actuator's command timeout set the output to 0 and then accepted motiond's next
-   command (990 or 1000) before safetyd's stop arrived. The command timeout does not latch.
+1. On the old build, in 8 of 10 runs, after the load ended, the actuator's command timeout set the output to 0 and then accepted motiond's next
+   command (990 or 1000) before safetyd's stop arrived. The command timeout does not latch. With the fix this did not occur
+   in 20 runs, but the behaviour of the timeout is unchanged.
 2. The `misses` counter does not see a late release (above).
 
 Both deserve their own decision.

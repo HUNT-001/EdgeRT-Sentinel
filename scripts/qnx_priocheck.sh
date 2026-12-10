@@ -9,8 +9,8 @@ EXPECT="safetyd 1 60 watchdog_loop
 safetyd 3 60 actuator_call_worker
 motiond 1 50 control_loop
 motiond 3 45 receiver
-actuatord 1 55 server_loop
-drive_sim 1 58 server_loop
+actuatord 1 61 server_loop
+drive_sim 1 62 server_loop
 riskd 1 50 server_loop
 telemetryd 1 20 server_loop
 sensor_replayd 1 30 replay_loop"
