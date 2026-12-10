@@ -1,0 +1,6 @@
+# Totals over faults_*_summary.txt headers and 'unexpected safety trips' lines (scripts/repeat_totals.py).
+# Excludes soaks, sensor sets, ESP32 runs and standalone reproducers. Platform: header; no (tcg)/(kvm) tag = TCG (KVM first used 2026-12-04).
+QEMU TCG: 6 sets, 630 captures, 8 unexplained trips, 2 jobs lost
+QEMU KVM: 23 sets, 1273 captures, 2 unexplained trips, 7 jobs lost
+Raspberry Pi 4: 3 sets, 224 captures, 0 unexplained trips, 0 jobs lost
+TOTAL: 32 sets, 2,127 captures, 10 unexplained trips, 9 jobs lost

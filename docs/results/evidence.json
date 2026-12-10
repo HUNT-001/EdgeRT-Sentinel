@@ -3958,6 +3958,42 @@
       "kstop target SCHED_FIFO 50",
       "2 busy loops at priority 5"
      ]
+    },
+    {
+     "label": "QNX fault repeats, all sets: captures with an unexplained safety trip, total",
+     "value": "10 of 2,127",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_totals.txt",
+     "match": "TOTAL: 32 sets, 2,127 captures, 10 unexplained trips",
+     "run": "scripts/repeat_totals.py over the 32 faults_*_summary.txt headers; excludes soaks, sensor sets, ESP32 runs and standalone reproducers",
+     "date": "2026-12-10"
+    },
+    {
+     "label": "QNX fault repeats, TCG: unexplained trips",
+     "value": "8 of 630",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_totals.txt",
+     "match": "QEMU TCG: 6 sets, 630 captures, 8 unexplained trips",
+     "run": "scripts/repeat_totals.py over the 32 faults_*_summary.txt headers; excludes soaks, sensor sets, ESP32 runs and standalone reproducers",
+     "date": "2026-12-10"
+    },
+    {
+     "label": "QNX fault repeats, KVM: unexplained trips",
+     "value": "2 of 1,273",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_totals.txt",
+     "match": "QEMU KVM: 23 sets, 1273 captures, 2 unexplained trips",
+     "run": "scripts/repeat_totals.py over the 32 faults_*_summary.txt headers; excludes soaks, sensor sets, ESP32 runs and standalone reproducers",
+     "date": "2026-12-10"
+    },
+    {
+     "label": "QNX fault repeats, Raspberry Pi 4: unexplained trips",
+     "value": "0 of 224",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_totals.txt",
+     "match": "Raspberry Pi 4: 3 sets, 224 captures, 0 unexplained trips",
+     "run": "scripts/repeat_totals.py over the 32 faults_*_summary.txt headers; excludes soaks, sensor sets, ESP32 runs and standalone reproducers",
+     "date": "2026-12-10"
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
