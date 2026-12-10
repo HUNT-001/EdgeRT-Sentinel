@@ -97,8 +97,8 @@ One busy core delays nothing, because the threads move to another core.
 |---|---|---|---|
 | 1-9 | no delay | no delay | no delay |
 | 10-49 | **delayed for as long as the load lasts** | no delay | no delay |
-| 50-54 | delayed | safetyd trips, actuatord applies (**measured at 50**) | same (expected; run pending) |
-| 55-59 | delayed | safetyd's stop blocked at actuatord | safetyd trips, actuatord applies (expected; run at 56 pending) |
+| 50-54 | delayed | safetyd trips, actuatord applies (**measured at 50**) | same (**measured at 50**) |
+| 55-59 | delayed | safetyd's stop blocked at actuatord | safetyd trips, actuatord applies (**measured at 56**) |
 | 60 | delayed | safetyd starves | safetyd starves; actuatord should stop on supervisor loss (not measured) |
 | 61 | delayed | only the board | drive_sim's own deadman should zero the output (not measured) |
 | 62-63 | delayed | only the board | only the board (**measured at 63** with the fix alone) |
@@ -120,6 +120,19 @@ after the load started.
 
 In 4 of the 10 runs at priority 50 the keepalives to the board slowed during the load (worst gap 55 ms, timeout 100 ms).
 Cause not established.
+
+## Measured with 61 / 62
+
+10 runs each, 2026-12-11, 4 loops for 10 s. Source: `docs/results/esp32/esp32_20261211-042619_summary.txt`. Times are
+min / median / max after the load started; the three coincided to the millisecond in every run.
+
+| | priority 56 | priority 50 |
+|---|---|---|
+| safetyd trip, actuatord applies 0, drive output 0 | 84 / 87.5 / 92 ms | 80 / 86.5 / 91 ms |
+| Board stayed armed through the load | 10 of 10 | 10 of 10 |
+| Non-zero command applied after the trip | 0 of 10 | 0 of 10 |
+
+Keepalives to the board slowed during the load in 5 of 10 runs at each priority. Cause not established.
 
 ## Other risks
 
