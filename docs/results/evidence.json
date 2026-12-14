@@ -3994,6 +3994,348 @@
      "match": "Raspberry Pi 4: 3 sets, 224 captures, 0 unexplained trips",
      "run": "scripts/repeat_totals.py over the 32 faults_*_summary.txt headers; excludes soaks, sensor sets, ESP32 runs and standalone reproducers",
      "date": "2026-12-10"
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, detection (safetyd watchdog trip), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "45 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_motiond: n=30 | watchdog_trip_ms n=30 min=45 median=56 max=67",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "45 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_motiond: n=30 | watchdog_trip_ms n=30 min=45 median=56 max=67 | zero_speed_ms n=30 min=45 median=56 max=67",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill motiond, drive_sim output 0, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "45 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_motiond: n=30 | watchdog_trip_ms n=30 min=45 median=56 max=67 | zero_speed_ms n=30 min=45 median=56 max=67 | drive_zero_ms n=30 min=45 median=56 max=67",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, detection (safetyd watchdog trip), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "48 / 53 / 66",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_motiond: n=30 | watchdog_trip_ms n=30 min=48 median=53 max=66",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "48 / 53 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_motiond: n=30 | watchdog_trip_ms n=30 min=48 median=53 max=66 | zero_speed_ms n=30 min=48 median=53 max=67",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze motiond, drive_sim output 0, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "48 / 53 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_motiond: n=30 | watchdog_trip_ms n=30 min=48 median=53 max=66 | zero_speed_ms n=30 min=48 median=53 max=67 | drive_zero_ms n=30 min=48 median=53 max=67",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, detection (actuatord SUPERVISOR_LOST), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "81 / 88 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_safetyd: n=30 | detect_ms n=30 min=181 median=186 max=192 | supervisor_lost_ms n=30 min=81 median=88 max=109",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "81 / 88 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_safetyd: n=30 | detect_ms n=30 min=181 median=186 max=192 | supervisor_lost_ms n=30 min=81 median=88 max=109 | zero_speed_ms n=30 min=81 median=88 max=109",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill safetyd, drive_sim output 0, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "81 / 88 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_safetyd: n=30 | detect_ms n=30 min=181 median=186 max=192 | supervisor_lost_ms n=30 min=81 median=88 max=109 | zero_speed_ms n=30 min=81 median=88 max=109 | drive_zero_ms n=30 min=81 median=88 max=109",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, detection (actuatord SUPERVISOR_LOST), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "84 / 94 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_safetyd: n=30 | detect_ms n=30 min=182 median=185.5 max=193 | supervisor_lost_ms n=30 min=84 median=94 max=106",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "84 / 94 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_safetyd: n=30 | detect_ms n=30 min=182 median=185.5 max=193 | supervisor_lost_ms n=30 min=84 median=94 max=106 | zero_speed_ms n=30 min=84 median=94 max=106",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze safetyd, drive_sim output 0, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "84 / 94 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_safetyd: n=30 | detect_ms n=30 min=182 median=185.5 max=193 | supervisor_lost_ms n=30 min=84 median=94 max=106 | zero_speed_ms n=30 min=84 median=94 max=106 | drive_zero_ms n=30 min=84 median=94 max=106",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill actuatord, detection (controller left NORMAL), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "183 / 187 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_actuatord: n=30 | detect_ms n=30 min=183 median=187 max=193",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill actuatord, drive_sim output 0 by deadman lapse, no actuatord command, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "77 / 89 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_actuatord: n=30 | detect_ms n=30 min=183 median=187 max=193 | drive_zero_ms n=30 min=77 median=89 max=102",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze actuatord, detection (controller left NORMAL), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "183 / 186 / 201",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_actuatord: n=30 | detect_ms n=30 min=183 median=186 max=201",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze actuatord, drive_sim output 0 by deadman lapse, no actuatord command, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "80 / 95 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_actuatord: n=30 | detect_ms n=30 min=183 median=186 max=201 | drive_zero_ms n=30 min=80 median=95 max=109",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill riskd, detection (controller left NORMAL), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "83 / 86 / 92",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_riskd: n=30 | detect_ms n=30 min=83 median=86 max=92",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill riskd, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "183 / 186.5 / 192",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_riskd: n=30 | detect_ms n=30 min=83 median=86 max=92 | zero_speed_ms n=30 min=183 median=186.5 max=192",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze riskd, detection (controller left NORMAL), min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "82 / 87 / 93",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_riskd: n=30 | detect_ms n=30 min=82 median=87 max=93",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze riskd, zero speed applied by actuatord, min / median / max over 30 runs (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "182 / 187 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_riskd: n=30 | detect_ms n=30 min=82 median=87 max=93 | zero_speed_ms n=30 min=182 median=187 max=193",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: kill telemetryd: control and safety unaffected (no detection expected, none seen) (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "none:30 final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "unit": "final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": [
+      "fault_kill_telemetryd: n=30",
+      "final=none:30"
+     ],
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: freeze telemetryd: control and safety unaffected (no detection expected, none seen) (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "none:30 final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "unit": "final-state counts (none = no state change visible, telemetry is the faulted service)",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": [
+      "fault_freeze_telemetryd: n=30",
+      "final=none:30"
+     ],
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX fault repeats: captures with a safety trip the injected fault does not explain (fail-safe direction) (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "0 of 420 captures",
+     "unit": "captures",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "unexpected safety trips: 0 of 420 captures",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
+    },
+    {
+     "label": "QNX repeated fault run: jobs lost to a guest hang or kernel shutdown (QEMU/KVM, fixed build 9cd0c37)",
+     "value": "0 of 420 jobs",
+     "unit": "",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "420 complete captures, 0 jobs lost to a guest hang or kernel shutdown",
+     "run": "qnx_autorun.py --build --kvm --repeat 30 faults, fixed build 9cd0c37 (fixed-priority channels, actuatord 61, drive_sim 62), 2026-12-11; no job lost. Times are ms from the INJECT line to the first matching captured event, min/median/max over the n runs. Virtual machine (QEMU/KVM), guest clock; raw console in faults_20261211-044646_console.log.gz, per-run rows in faults_20261211-044646.csv.",
+     "date": "2026-12-11",
+     "prov": [
+      "QNX 8.0.0 (QEMU x86_64, KVM)",
+      "SCHED_FIFO (RT=1)",
+      "30-pass fault set, fixed build 9cd0c37"
+     ]
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
