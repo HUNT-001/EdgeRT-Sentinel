@@ -1,5 +1,7 @@
 # IPC optimisation tier: what was tried, what was kept
 
+All figures here were measured before the priority fix (builds older than 9cd0c37).
+
 All numbers: QNX 8.0 x86_64 guest under QEMU with KVM, 2 virtual CPUs, on a Windows/WSL2 host. A virtual machine, not real hardware. Single sessions, 2026-12-04.
 
 ## Keep/revert rule (fixed before measuring any change)

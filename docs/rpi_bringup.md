@@ -4,6 +4,8 @@
 
 ## Results: Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
 
+The figures in this section were measured before the priority fix (builds older than 9cd0c37). Fixed-build fault and ESP32 tables: [writeup.md](writeup.md).
+
 Single runs, no injected fault, logs in RAM, `drive_sim` (software model, no external deadman).
 
 | Run | Cycles | Misses / late | Max lateness | Max execution | Source |

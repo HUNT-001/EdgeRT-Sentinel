@@ -4336,6 +4336,150 @@
       "SCHED_FIFO (RT=1)",
       "30-pass fault set, fixed build 9cd0c37"
      ]
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill motiond, drive",
+     "value": "45 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_motiond: n=30 | watchdog_trip_ms n=30 min=45 median=56 max=67 | zero_speed_ms n=30 min=45 median=56 max=67 | drive_zero_ms n=30 min=45 median=56 max=67",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill motiond, detected",
+     "value": "45 / 56 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_motiond: n=30 | watchdog_trip_ms n=30 min=45 median=56 max=67",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze motiond, drive",
+     "value": "48 / 53 / 67",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_motiond: n=30 | watchdog_trip_ms n=30 min=48 median=53 max=66 | zero_speed_ms n=30 min=48 median=53 max=67 | drive_zero_ms n=30 min=48 median=53 max=67",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze motiond, detected",
+     "value": "48 / 53 / 66",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_motiond: n=30 | watchdog_trip_ms n=30 min=48 median=53 max=66",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill safetyd, drive",
+     "value": "81 / 88 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_safetyd: n=30 | detect_ms n=30 min=181 median=186 max=192 | supervisor_lost_ms n=30 min=81 median=88 max=109 | zero_speed_ms n=30 min=81 median=88 max=109 | drive_zero_ms n=30 min=81 median=88 max=109",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill safetyd, detected",
+     "value": "81 / 88 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_safetyd: n=30 | detect_ms n=30 min=181 median=186 max=192 | supervisor_lost_ms n=30 min=81 median=88 max=109",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze safetyd, drive",
+     "value": "84 / 94 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_safetyd: n=30 | detect_ms n=30 min=182 median=185.5 max=193 | supervisor_lost_ms n=30 min=84 median=94 max=106 | zero_speed_ms n=30 min=84 median=94 max=106 | drive_zero_ms n=30 min=84 median=94 max=106",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze safetyd, detected",
+     "value": "84 / 94 / 106",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_safetyd: n=30 | detect_ms n=30 min=182 median=185.5 max=193 | supervisor_lost_ms n=30 min=84 median=94 max=106",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill actuatord, drive",
+     "value": "77 / 89 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_actuatord: n=30 | detect_ms n=30 min=183 median=187 max=193 | drive_zero_ms n=30 min=77 median=89 max=102",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill actuatord, detected",
+     "value": "183 / 187 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_actuatord: n=30 | detect_ms n=30 min=183 median=187 max=193",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze actuatord, drive",
+     "value": "80 / 95 / 109",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_actuatord: n=30 | detect_ms n=30 min=183 median=186 max=201 | drive_zero_ms n=30 min=80 median=95 max=109",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze actuatord, detected",
+     "value": "183 / 186 / 201",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_actuatord: n=30 | detect_ms n=30 min=183 median=186 max=201",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill riskd, drive",
+     "value": "183 / 186.5 / 192",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_riskd: n=30 | detect_ms n=30 min=83 median=86 max=92 | zero_speed_ms n=30 min=183 median=186.5 max=192 | drive_zero_ms n=30 min=183 median=186.5 max=192",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, kill riskd, detected",
+     "value": "83 / 86 / 92",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_kill_riskd: n=30 | detect_ms n=30 min=83 median=86 max=92",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze riskd, drive",
+     "value": "182 / 187 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_riskd: n=30 | detect_ms n=30 min=82 median=87 max=93 | zero_speed_ms n=30 min=182 median=187 max=193 | drive_zero_ms n=30 min=182 median=187 max=193",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
+    },
+    {
+     "label": "Table: QEMU/KVM, n = 30, freeze riskd, detected",
+     "value": "82 / 87 / 93",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261211-044646_summary.txt",
+     "match": "fault_freeze_riskd: n=30 | detect_ms n=30 min=82 median=87 max=93",
+     "run": "n = 30; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15"
     }
    ],
    "note": "Runs of 2026-11-19 and 2026-11-22 on QNX 8.0 under QEMU, RT=1, guest clock (not verified). Short runs wrote their logs to the QEMU disk and were unaffected. 10-minute runs with logs on the QEMU disk stalled the whole stack (safetyd tripped twice); with logs in RAM the same run is clean (one run). Emulated timing only."
@@ -5686,6 +5830,198 @@
      "load": "4 x 'loadgen burn' SCHED_FIFO priority 56, 10 s",
      "build": "commit 9cd0c37",
      "detail": "drive_sim output 0 at the same millisecond; no non-zero command after the trip."
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill motiond, drive",
+     "value": "56 / 56 / 57",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_motiond: n=10 | watchdog_trip_ms n=10 min=56 median=56 max=57 | zero_speed_ms n=10 min=56 median=56 max=57 | drive_zero_ms n=10 min=56 median=56 max=57",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill motiond, detected",
+     "value": "56 / 56 / 57",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_motiond: n=10 | watchdog_trip_ms n=10 min=56 median=56 max=57",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze motiond, drive",
+     "value": "52 / 57 / 58",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_motiond: n=10 | watchdog_trip_ms n=10 min=52 median=57 max=58 | zero_speed_ms n=10 min=52 median=57 max=58 | drive_zero_ms n=10 min=52 median=57 max=58",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze motiond, detected",
+     "value": "52 / 57 / 58",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_motiond: n=10 | watchdog_trip_ms n=10 min=52 median=57 max=58",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill safetyd, drive",
+     "value": "91 / 95.5 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_safetyd: n=10 | detect_ms n=10 min=147 median=151 max=153 | supervisor_lost_ms n=10 min=91 median=95.5 max=102 | zero_speed_ms n=10 min=91 median=95.5 max=102 | drive_zero_ms n=10 min=91 median=95.5 max=102",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill safetyd, detected",
+     "value": "91 / 95.5 / 102",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_safetyd: n=10 | detect_ms n=10 min=147 median=151 max=153 | supervisor_lost_ms n=10 min=91 median=95.5 max=102",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze safetyd, drive",
+     "value": "91 / 101.5 / 107",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_safetyd: n=10 | detect_ms n=10 min=147 median=151 max=153 | supervisor_lost_ms n=10 min=91 median=101.5 max=107 | zero_speed_ms n=10 min=91 median=101.5 max=107 | drive_zero_ms n=10 min=91 median=101.5 max=107",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze safetyd, detected",
+     "value": "91 / 101.5 / 107",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_safetyd: n=10 | detect_ms n=10 min=147 median=151 max=153 | supervisor_lost_ms n=10 min=91 median=101.5 max=107",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill actuatord, drive",
+     "value": "89 / 89 / 100",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_actuatord: n=10 | detect_ms n=10 min=145 median=151 max=152 | drive_zero_ms n=10 min=89 median=89 max=100",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill actuatord, detected",
+     "value": "145 / 151 / 152",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_actuatord: n=10 | detect_ms n=10 min=145 median=151 max=152",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze actuatord, drive",
+     "value": "92 / 96.5 / 104",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_actuatord: n=10 | detect_ms n=10 min=143 median=162.5 max=163 | drive_zero_ms n=10 min=92 median=96.5 max=104",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze actuatord, detected",
+     "value": "143 / 162.5 / 163",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_actuatord: n=10 | detect_ms n=10 min=143 median=162.5 max=163",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill riskd, drive",
+     "value": "190 / 191 / 193",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_riskd: n=10 | detect_ms n=10 min=50 median=51 max=53 | zero_speed_ms n=10 min=190 median=191 max=193 | drive_zero_ms n=10 min=190 median=191 max=193",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, kill riskd, detected",
+     "value": "50 / 51 / 53",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_kill_riskd: n=10 | detect_ms n=10 min=50 median=51 max=53",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze riskd, drive",
+     "value": "190 / 191 / 192",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_riskd: n=10 | detect_ms n=10 min=50 median=51 max=52 | zero_speed_ms n=10 min=190 median=191 max=192 | drive_zero_ms n=10 min=190 median=191 max=192",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
+    },
+    {
+     "label": "Table: Pi 4, n = 10, freeze riskd, detected",
+     "value": "50 / 51 / 52",
+     "unit": "ms",
+     "source": "docs/results/repeats/faults_20261214-184845_summary.txt",
+     "match": "fault_freeze_riskd: n=10 | detect_ms n=10 min=50 median=51 max=52",
+     "run": "n = 10; fixed build 9cd0c37; scripts/result_tables.py",
+     "date": "2026-12-15",
+     "board": "Raspberry Pi 4 (4 GB), QNX 8.0 aarch64le",
+     "connection": "Wi-Fi SSH from the WSL host (jobs driven over SSH; logs in RAM on the Pi)",
+     "load": "no CPU load"
     }
    ],
    "disclaimer": "Each entry names its board and connection. Single sets, no load variation; the ESP32 output pin was not connected to anything, and the Pi uses a software drive model (drive_sim)."

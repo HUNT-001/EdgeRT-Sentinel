@@ -7,14 +7,26 @@ Scope and labels. There is no severity or likelihood scoring and no compliance c
 - **ESP32-S3 external deadman:** a real board, in two sets of runs (sections below).
 - **`drive_sim` is a software model** of a hardware deadman, not hardware. Its "drive" times are the model's output.
 
-Times are ms from injection, **min / median / max**, from [evidence.json](results/evidence.json). Process and input rows come
-from the final-build KVM 30-pass set, 420 captures with no job lost
-([summary](results/repeats/faults_20261205-final30_summary.txt)). That set predates the latch-release fix
-([safety_policy.md](safety_policy.md)); the same cases ran again on the fixed build (60 captures, n = 3 per case,
-[summary](results/repeats/faults_20261206-132710_summary.txt)) and are not pooled with it. Concurrent-fault and restart
-rows are older TCG (emulation) sets and say so.
+Times are ms from injection, **min / median / max**, from [evidence.json](results/evidence.json). The generated table
+below is from the fixed build (9cd0c37): [VM](results/repeats/faults_20261211-044646_summary.txt) (420 captures, none lost)
+and [Pi 4](results/repeats/faults_20261214-184845_summary.txt) (139 captures, one job lost to a power cut). The detailed
+rows further down, the input, concurrent and restart rows and ESP32 sets 1 and 2 were measured before the priority fix (builds older than 9cd0c37).
 
-## Process faults (KVM, n = 30)
+## Fault times, fixed build
+
+<!-- gen:faults -->
+Times are ms after the injection, min / median / max, kill ; freeze. **Detected:** for `actuatord` and `riskd` faults, the first telemetry sample showing a non-NORMAL state, sampled every 100 ms, so it can read up to 100 ms late; for `safetyd` faults, `actuatord`'s `SUPERVISOR_LOST` time; for `motiond` faults, `safetyd`'s watchdog trip.
+
+| Fault (kill ; freeze) | Caught by | Time to drive output 0, VM (n = 30) | Time to drive output 0, Pi 4 (n = 10) | Detected, VM | Detected, Pi 4 |
+|---|---|---|---|---|---|
+| motiond | `safetyd` watchdog | 45 / 56 / 67 ; 48 / 53 / 67 | 56 / 56 / 57 ; 52 / 57 / 58 | 45 / 56 / 67 ; 48 / 53 / 66 | 56 / 56 / 57 ; 52 / 57 / 58 |
+| safetyd | `actuatord` supervision | 81 / 88 / 109 ; 84 / 94 / 106 | 91 / 95.5 / 102 ; 91 / 101.5 / 107 | 81 / 88 / 109 ; 84 / 94 / 106 | 91 / 95.5 / 102 ; 91 / 101.5 / 107 |
+| actuatord | `motiond`; `drive_sim` deadman | 77 / 89 / 102 ; 80 / 95 / 109 | 89 / 89 / 100 ; 92 / 96.5 / 104 | 183 / 187 / 193 ; 183 / 186 / 201 | 145 / 151 / 152 ; 143 / 162.5 / 163 |
+| riskd | `motiond` | 183 / 186.5 / 192 ; 182 / 187 / 193 | 190 / 191 / 193 ; 190 / 191 / 192 | 83 / 86 / 92 ; 82 / 87 / 93 | 50 / 51 / 53 ; 50 / 51 / 52 |
+| telemetryd | nothing needed | none | none | none | none |
+<!-- /gen -->
+
+## Process faults (KVM, n = 30; measured before the priority fix (builds older than 9cd0c37))
 
 | Failure mode | Effect | Detecting mechanism | Measured (ms) | Evidence | Residual risk |
 |---|---|---|---|---|---|
@@ -29,7 +41,7 @@ rows are older TCG (emulation) sets and say so.
 | telemetryd killed | events lost, no control effect | counted (`tele_failed` 120 in every run); not a safety fault | none (30 runs, no state change, 0 deadline misses) | [final30](results/repeats/faults_20261205-final30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_kill_telemetryd_20261202-015202_stack.txt) | loss of the record; batching can lose up to 20 ms of events at process exit |
 | telemetryd frozen | same | same | none (30 runs, no state change, 0 deadline misses) | [final30](results/repeats/faults_20261205-final30_summary.txt), [loss count, 1 run](results/runtime/qnx_fault_freeze_telemetryd_20261202-015224_stack.txt) | same |
 
-## Input faults (KVM, n = 30)
+## Input faults (KVM, n = 30; measured before the priority fix (builds older than 9cd0c37))
 
 Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm_final30_summary.txt)).
 
@@ -40,7 +52,7 @@ Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm
 | Invalid frames, 100 ms burst (the scenario tested) | **DEGRADED only, no SAFE STOP**; back to NORMAL about 580 ms later | risk core rejects the frames (RISK_INVALID) | DEGRADED 0 / 0 / 1; NORMAL again 579 / 580 / 581 | [sensor set](results/repeats/sensor_kvm_final30_summary.txt) | a short burst only limits speed (DEGRADED limit, [safety_policy.md](safety_policy.md)). Invalid input lasting 10 control cycles latches SAFE STOP by the controller rule (unit-tested; no QNX capture of that case). The capture's final SAFE STOP is SENSOR_STALE after the replay ends. A plausible wrong value passes |
 | Low confidence | SAFE STOP | risk response not usable (RISK_INVALID) | SAFE STOP 180 / 180 / 181; zero applied 179 / 180 / 180 | [sensor set](results/repeats/sensor_kvm_final30_summary.txt), [capture](results/runtime/qnx_low_confidence_20261201-125051_stack.txt) | depends on the sensor reporting its confidence honestly; one sensor, no cross-check |
 
-## Concurrent faults (TCG emulation, 2026-12-03)
+## Concurrent faults (TCG emulation, 2026-12-03; measured before the priority fix (builds older than 9cd0c37))
 
 10 runs each, [summary](results/repeats/faults_20261203-045716_summary.txt). Times are from the first injection. Not repeated on KVM.
 
@@ -51,6 +63,8 @@ Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm
 | safetyd + actuatord frozen | same | drive deadman only | drive 145 / 158 / 258 | [concurrent](results/repeats/faults_20261203-045716_summary.txt) | same |
 
 ## Restart
+
+Rows here were measured before the priority fix (builds older than 9cd0c37).
 
 | Failure mode | Effect | Detecting mechanism | Measured | Evidence | Residual risk |
 |---|---|---|---|---|---|
@@ -69,6 +83,31 @@ Times are ms from the scripted fault onset ([summary](results/repeats/sensor_kvm
 | QNX kernel shutdown | same | **none inside the guest** | 6 occurrences (1 TCG, 5 KVM, none on the Pi), same instruction, after SIGSTOP; a standalone program (no EdgeRT code) did not reproduce it in 120,000 SIGSTOP cycles | [first four](results/repeats/kernel_shutdowns_to_20261204.txt), [fifth](results/repeats/kernel_shutdown_20261204-192511.txt), [safety_policy.md](safety_policy.md) | **uncovered by anything inside the guest**; cause unknown; not tested with the board |
 
 ## ESP32-S3 external deadman
+
+**Three batches on the fixed build (9cd0c37), Pi mini UART, 10 armed runs per case, 2026-12-14** ([1](results/esp32/esp32_20261214-222237_summary.txt), [2](results/esp32/esp32_20261214-224002_summary.txt), [3](results/esp32/esp32_20261214-225646_summary.txt)). Output pin not connected.
+
+<!-- gen:esp32 -->
+| Batch | Case | Result (min / median / max where three figures) |
+|---|---|---|
+| 1: no load | healthy: false trips | 0 of 10 |
+| 1: no load | `actuatord` frozen: injection to board trip | 169 / 184 / 198 ms |
+| 1: no load | `drive_sim` killed: injection to board trip | 82 / 88 / 95 ms |
+| 1: no load | all processes stopped (SIGSTOP): board silence at trip | 100001 / 100002 / 100009 µs |
+| 1: no load | all processes stopped: board stayed latched | 10 of 10 |
+| 2: 4 loops at priority 5 | healthy: false trips | 0 of 10 |
+| 2: 4 loops at priority 5 | `actuatord` frozen: injection to board trip | 172 / 179.5 / 190 ms |
+| 2: 4 loops at priority 5 | `drive_sim` killed: injection to board trip | 87 / 91 / 98 ms |
+| 2: 4 loops at priority 5 | all processes stopped (SIGSTOP): board silence at trip | 100001 / 100002 / 100009 µs |
+| 2: 4 loops at priority 5 | all processes stopped: board stayed latched | 10 of 10 |
+| 3: 4 loops at priority 50 | `safetyd` trip after load start | 74 / 86.5 / 91 ms |
+| 3: 4 loops at priority 50 | `actuatord` applies 0 after load start | 74 / 86.5 / 91 ms |
+| 3: 4 loops at priority 50 | largest keepalive gap at the board (timeout 100 ms) | 41342 / 52377.5 / 54646 µs |
+| 3: 4 loops at priority 56 | `safetyd` trip after load start | 75 / 83 / 92 ms |
+| 3: 4 loops at priority 56 | `actuatord` applies 0 after load start | 75 / 83 / 92 ms |
+| 3: 4 loops at priority 56 | largest keepalive gap at the board (timeout 100 ms) | 36430 / 46965 / 53260 µs |
+<!-- /gen -->
+
+**Earlier sets 1 and 2, measured before the priority fix (builds older than 9cd0c37):**
 
 A real ESP32-S3 holds an enable output (GPIO4) only while `drive_sim` keeps sending keepalives, and latches after 100 ms
 without a valid one ([notes](../hw/esp32_deadman/README.md)). Two sets of 40 runs, 10 per case, 40 of 40 armed in each.
@@ -104,6 +143,8 @@ press: 1000 keepalives counted by the board, 0 bad, 25 of 25 report lines well-f
 | **stack_stop**: every process stopped with SIGSTOP for 8 s | board trips, latched | 10 / 10 tripped after 100.001 / 100.002 / 100.009 ms of board-clock silence; latched until the next press 10 / 10 | **not an OS freeze**: the kernel keeps running. Run 4: a BOOT press about 8.8 s after the trip re-armed the board, so its latch was judged only up to that press |
 
 ## Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
+
+Fault times on the fixed build are in the table at the top. The rows below were measured before the priority fix (builds older than 9cd0c37).
 
 QNX 8.0 on the board, controlled from the host over Wi-Fi SSH ([bring-up notes](rpi_bringup.md)). **n = 10 per fault case**:
 a small sample, not a distribution. Times are ms from injection on the target clock, build with the latch-release fix,

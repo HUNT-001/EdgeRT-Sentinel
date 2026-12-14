@@ -33,7 +33,7 @@ ESP32-S3 with its output marked "not connected".
 ### 0:45 - 1:15 Healthy approach run on the Pi  [YOU FILM]
 
 **Screen:** the Pi on camera, its console showing the `approach` run and the `MOTION summary` line
-(`cycles=476 misses=0 late=0 max_late_us=573`, from
+(`cycles=476 misses=0 late=0 max_late_us=573`, measured before the priority fix (builds older than 9cd0c37), from
 [run_20261206-005453_summary.txt](results/pi4/run_20261206-005453_summary.txt)). Label: Raspberry Pi 4, over Wi-Fi SSH.
 
 > "This is the healthy case on a Raspberry Pi 4, driven over Wi-Fi. The robot approaches an obstacle, the risk engine
@@ -46,7 +46,7 @@ the latch-release fix; say "recorded 6 December" rather than implying it is the 
 
 **Screen:** workbench **Recorded replay**, recording `qnx_rearm_double_restart_rearm_20261203-021713` (virtual machine,
 `hold_far` scenario). Play it once and pause on each beat; the timeline and state strip carry the labels. Numbers are
-from this one recording ([log](results/runtime/qnx_rearm_double_restart_rearm_20261203-021713_stack.txt)).
+from this one recording, measured before the priority fix (builds older than 9cd0c37) ([log](results/runtime/qnx_rearm_double_restart_rearm_20261203-021713_stack.txt)).
 
 | Beat | On screen | Narration |
 |---|---|---|
@@ -57,8 +57,9 @@ from this one recording ([log](results/runtime/qnx_rearm_double_restart_rearm_20
 | 5 Operator reset | `reset_request` at 323301, `operator_reset` at 323361 | "Only an operator reset, with healthy inputs, releases it." |
 | 6 Normal | DEGRADED at 323363 (10 mm/s), NORMAL at 323863 | "Speed ramps back, and half a second later the state is normal." |
 
-Over 30 runs in the virtual machine, zero speed came 44 to 67 milliseconds after a motiond kill; on the Pi, ten
-runs, 56 ([summary](results/repeats/faults_20261205-final30_summary.txt)). The 10 / 10 versus 0 / 10 figures are
+Over 30 runs in the virtual machine, the drive output reached 0 45 to 67 milliseconds after a motiond kill; on the
+Pi, ten runs, median 56 (fixed build; [VM](results/repeats/faults_20261211-044646_summary.txt),
+[Pi](results/repeats/faults_20261214-184845_summary.txt)). The 10 / 10 versus 0 / 10 figures are
 virtual machine, TCG emulation ([safety_policy.md](safety_policy.md)). Say "virtual machine"; it is not hardware timing.
 
 **Check before filming:** the viewer's state list includes "REARM PENDING" (state 3), so it should appear in the state
@@ -67,14 +68,14 @@ If they are not, film the log lines next to the state strip rather than narratin
 
 ### 2:05 - 2:25 Freeze actuatord  [YOU FILM: screen recording]
 
-**Screen:** replay `qnx_fault_freeze_actuatord_20261203-021402`; highlight `DRIVE ... output=0 src=deadman`.
+**Screen:** replay `qnx_fault_freeze_actuatord_20261203-021402` (label: "measured before the priority fix (builds older than 9cd0c37)"); highlight `DRIVE ... output=0 src=deadman`.
 
 > "Now the actuator itself freezes. No software command can reach it. The deadman stops seeing refreshes and drives the
 > output to zero. Here it is a software model; real hardware needs a real one."
 
 ### 2:25 - 2:45 Freeze the whole OS: the ESP32  [YOU FILM: board and screen]
 
-**Screen:** the board on camera, then its `ESP trip` report line (for example
+**Screen:** (the virtual-machine clip and its log were measured before the priority fix (builds older than 9cd0c37)) the board on camera, then its `ESP trip` report line (for example
 `ESP trip t_us=17111628 gap_us=100008 ...` in [set 1](results/esp32/esp32_20261206-034903_console.log.gz)). The onboard
 LED turns **steady red** when the board latches. Label: virtual machine stopped from the host, board on a USB-UART
 through QEMU passthrough.
@@ -93,7 +94,7 @@ through QEMU passthrough.
 
 ### 2:45 - 2:55 Kill safetyd  [YOU FILM: screen recording]
 
-**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258`; highlight the timeline line
+**Screen:** replay `qnx_fault_kill_safetyd_20261203-021258` (label: "measured before the priority fix (builds older than 9cd0c37)"); highlight the timeline line
 "actuatord: safetyd supervisor lost (gap 111 ms)".
 
 > "Kill the watchdog. The actuator notices the missing supervisor pulses, here after 111 milliseconds, and latches
@@ -101,17 +102,20 @@ through QEMU passthrough.
 
 ### 2:55 - 3:15 Tables  [EDITOR]
 
-**Screen, first 10 s:** fault table (ms after injection, min / median / max; KVM virtual machine, n = 30; Pi column n = 10
-median, over Wi-Fi SSH).
+**Screen, first 10 s:** fault table (time to drive output 0, ms, min / median / max, kill ; freeze; fixed build 9cd0c37;
+KVM virtual machine n = 30, Pi 4 n = 10 over Wi-Fi SSH; drive_sim: software model).
 
-| Fault: kill ; freeze | Zero output (VM) | Pi 4 (n = 10) |
-|---|---|---|
-| motiond | 44/56/67 ; 47/51/60 | 56 ; 58 |
-| safetyd | 82/94.5/106 ; 82/93.5/111 | 102 ; 98 |
-| actuatord (deadman model) | 77/88.5/111 ; 81/94/111 | 89 ; 97 |
-| riskd | 182/184/200 ; 180/186/200 | 192 ; 192 |
+<!-- gen:demo -->
+| Fault (kill ; freeze) | Caught by | Time to drive output 0, VM (n = 30) | Time to drive output 0, Pi 4 (n = 10) |
+|---|---|---|---|
+| motiond | `safetyd` watchdog | 45 / 56 / 67 ; 48 / 53 / 67 | 56 / 56 / 57 ; 52 / 57 / 58 |
+| safetyd | `actuatord` supervision | 81 / 88 / 109 ; 84 / 94 / 106 | 91 / 95.5 / 102 ; 91 / 101.5 / 107 |
+| actuatord | `motiond`; `drive_sim` deadman | 77 / 89 / 102 ; 80 / 95 / 109 | 89 / 89 / 100 ; 92 / 96.5 / 104 |
+| riskd | `motiond` | 183 / 186.5 / 192 ; 182 / 187 / 193 | 190 / 191 / 193 ; 190 / 191 / 192 |
+| telemetryd | nothing needed | none | none |
+<!-- /gen -->
 
-**Screen, next 10 s:** IPC table from [ipc_optimisation.md](ipc_optimisation.md) (median / worst µs, verdict).
+**Screen, next 10 s:** IPC table from [ipc_optimisation.md](ipc_optimisation.md) (median / worst µs, verdict). Label on screen: "measured before the priority fix (builds older than 9cd0c37)".
 
 | Change | µs | Verdict |
 |---|---|---|
@@ -127,7 +131,7 @@ median, over Wi-Fi SSH).
 
 ### 3:15 - 3:30 Evidence viewer  [YOU FILM: screen recording]
 
-**Screen:** **Evidence** tab. Pick "QNX fault: kill actuatord, drive_sim ... output 0 by deadman lapse" (103 ms), open its
+**Screen:** **Evidence** tab (this capture was measured before the priority fix (builds older than 9cd0c37)). Pick "QNX fault: kill actuatord, drive_sim ... output 0 by deadman lapse" (103 ms), open its
 source; show `INJECT t_ms 35790` and `DRIVE t_ms 35893` in `qnx_fault_kill_actuatord_20261201-170511_stack.txt`.
 
 The source window opens at the highlighted `DRIVE` line (413). **Scroll to the top** to show `INJECT t_ms=35790` on line 3.
@@ -138,7 +142,7 @@ The source window opens at the highlighted `DRIVE` line (413). **Scroll to the t
 ### 3:30 - 3:45 Limits  [EDITOR]
 
 **Screen:** bullets: mostly a virtual machine, Pi n = 10 per fault over Wi-Fi; 10 unexplained trips in 2,769 runs;
-6 kernel shutdowns, VM only; deadman is a software model; board drives nothing; prototype, not certified.
+6 kernel shutdowns, none on the Pi; one Pi job lost to a power outage; deadman is a software model; board drives nothing; prototype, not certified.
 
 > "Limits. Mostly a virtual machine; the Pi has ten runs per fault. Ten trips in 2,769 runs are unexplained, the kernel
 > shut down six times, the deadman is software, the board drives nothing."

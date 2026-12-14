@@ -85,7 +85,23 @@ actuatord again when refreshes resume. Logic: `DriveDeadman` in `edgert_control.
 It closes the software gap only in the model: a real drive still needs the real relay. The model's refresh is a
 pulse from the actuatord loop, so a loop that keeps pulsing while wedged would not be caught.
 
-## Fault repeats on QNX (30 passes, final build, KVM virtual machine)
+## Fault repeats on QNX (fixed build 9cd0c37)
+KVM virtual machine, 30 passes: `faults_20261211-044646_summary.txt`, 420 captures, none lost, 0 unexplained trips.
+Raspberry Pi 4, n = 10 over Wi-Fi SSH: `faults_20261214-184845_summary.txt`, 139 captures, one job lost to a power cut.
+
+<!-- gen:faults -->
+Times are ms after the injection, min / median / max, kill ; freeze. **Detected:** for `actuatord` and `riskd` faults, the first telemetry sample showing a non-NORMAL state, sampled every 100 ms, so it can read up to 100 ms late; for `safetyd` faults, `actuatord`'s `SUPERVISOR_LOST` time; for `motiond` faults, `safetyd`'s watchdog trip.
+
+| Fault (kill ; freeze) | Caught by | Time to drive output 0, VM (n = 30) | Time to drive output 0, Pi 4 (n = 10) | Detected, VM | Detected, Pi 4 |
+|---|---|---|---|---|---|
+| motiond | `safetyd` watchdog | 45 / 56 / 67 ; 48 / 53 / 67 | 56 / 56 / 57 ; 52 / 57 / 58 | 45 / 56 / 67 ; 48 / 53 / 66 | 56 / 56 / 57 ; 52 / 57 / 58 |
+| safetyd | `actuatord` supervision | 81 / 88 / 109 ; 84 / 94 / 106 | 91 / 95.5 / 102 ; 91 / 101.5 / 107 | 81 / 88 / 109 ; 84 / 94 / 106 | 91 / 95.5 / 102 ; 91 / 101.5 / 107 |
+| actuatord | `motiond`; `drive_sim` deadman | 77 / 89 / 102 ; 80 / 95 / 109 | 89 / 89 / 100 ; 92 / 96.5 / 104 | 183 / 187 / 193 ; 183 / 186 / 201 | 145 / 151 / 152 ; 143 / 162.5 / 163 |
+| riskd | `motiond` | 183 / 186.5 / 192 ; 182 / 187 / 193 | 190 / 191 / 193 ; 190 / 191 / 192 | 83 / 86 / 92 ; 82 / 87 / 93 | 50 / 51 / 53 ; 50 / 51 / 52 |
+| telemetryd | nothing needed | none | none | none | none |
+<!-- /gen -->
+
+## Fault repeats on QNX (30 passes, KVM virtual machine; measured before the priority fix (builds older than 9cd0c37))
 Each fault was injected 30 times on QNX 8.0 under QEMU with KVM, `qnx_autorun.py --kvm faults --repeat 10` in three batches (commit 2cb78a7): 420 captures, no job lost. Times are ms from the injection to the
 captured event, min / median / max. Source: `docs/results/repeats/faults_20261205-final30_summary.txt` (per-run rows in the `.csv`).
 
@@ -127,6 +143,8 @@ command within 6 s, and the 700 control cycles show 0 deadline misses. The loss 
 - Not a certified safety function. Thresholds are unvalidated against a real plant.
 
 ## Stress variants (item 6, QNX under QEMU, 2026-12-03)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Four fault cases were rerun 10 times each with background load: a CPU burner (2 x `loadgen burn`, SCHED_FIFO prio 5, below every stack process and
 below the shell) and telemetry overload (2 x `loadgen flood`, prio 19, sends events to telemetryd as fast as it replies; the flood's own events are
 removed from the captured stream and counted). 80 captures in one boot, 0 lost to a guest failure. Times are ms after the injection (min / median / max);
@@ -149,6 +167,8 @@ cause is not proven. They are the same kind of event as the 4 of 430 in the unlo
 Emulated timing only (QEMU TCG, guest clock not verified); this does not claim anything about real hardware.
 
 ## Concurrent faults (item 7, QNX under QEMU, 2026-12-03)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Three two-fault cases, 10 runs each, one boot (`qnx_autorun.py concurrent --repeat 10`, `scripts/qnx_combo.sh`). Times in ms after the first injection (min / median / max);
 the second injection follows the first by `second_inject_ms` (a second `faultinj` process has to start on the emulated guest). Source:
 `docs/results/repeats/faults_20261203-045716_summary.txt`.
@@ -166,6 +186,8 @@ already 0 when the faults arrived. The other unexplained trip of this batch (rec
 Emulated timing; no real-hardware claim.
 
 ## Recovery timing (item 8, QNX under QEMU, 2026-12-03)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Four transient faults, 10 runs each (`qnx_autorun.py recovery --repeat 10`, `scripts/qnx_combo.sh recover_<svc>_freeze`): the process is SIGSTOPped at t0 and resumed
 (SIGCONT) 1 s later; the operator reset (`opctl reset`, stamped with `faultinj mark`) is requested at about t0 + 2.2 s. Every run ended in NORMAL (40 of 40), and in no run did the
 output become non-zero between the latch and the reset request (`moved_before_reset` = 0 in all four cases). Times in ms after t0, min / median / max, from the target's
@@ -220,6 +242,8 @@ until the operator reset. The workbench (`edgert workbench`) is not a script and
 connection; REARM_PENDING covers the restart of all latch holders. Emulated (QEMU); a marker file in RAM is not a hardware-backed non-volatile latch.
 
 ## Timing statistics (item 10, QNX under QEMU, 2026-12-03)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Observability only; no decision uses it. `edgert_loopstats.h` (`LoopStats`, unit-tested with known timestamps) records, per process, the period between activations (min, mean, max, standard
 deviation, maximum deviation from the mean = jitter) and the execution time of an activation (mean, max); each process prints one `STATS proc=... what=...` line at a graceful exit
 (SIGTERM; riskd now handles SIGTERM for that, nothing else about its decisions changed). Activation means: motiond = one 20 ms cycle; riskd = one risk request; actuatord = one ControlCommand
@@ -248,6 +272,8 @@ minimum 8.8 ms) are catch-up activations after a late one. This is emulated timi
 the 3 soaks so far (two with the current runtime) already differ in maximum lateness (3.4-9.2 ms), so a margin should not be read off one run.
 
 ## Soaks under KVM (2026-12-04)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Two 10-minute RAM soaks with `qnx_autorun.py --kvm soak`; the QEMU command line of each run (`--enable-kvm --cpu host`) is recorded in `docs/results/runtime/qnx_accel_*.txt`. A virtual machine on a
 Windows/WSL2 host, not real hardware.
 
@@ -261,6 +287,8 @@ KVM cuts the execution time of the control cycle by about a factor of ten on ave
 here is set by when the host schedules the virtual CPUs, which a guest cannot control. No safetyd trip in either soak (the SUPERVISOR_LOST line at the end of each log is the shutdown order).
 
 ## Stress and concurrent sets repeated under KVM (2026-12-04)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Same cases and counts as the TCG runs, REARM off as it was then (`--kvm --no-rearm stress concurrent --repeat 10`). The binaries are newer than in the TCG runs (timing statistics and REARM code
 were added in between), so this is not a controlled single-variable comparison.
 
@@ -277,6 +305,8 @@ SIGSTOP of motiond, one silent hang in a telemetryd freeze case; `faults_2026120
 used here. No process in this stack can act once the kernel is gone. Only an independent hardware deadman covers this case; `drive_sim` is a software model inside the same guest and stops with it.
 
 ## CPU burner at priority 49 (2026-12-04, KVM)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 One `loadgen burn --prio 49`, 10 runs of each of the four stress cases. The burner was chosen to sit just below motiond and riskd (launched at 50, motiond's receiver at 45), but motiond's control loop and safetyd's watchdog loop actually ran at 10 (see "Independent watchdog"), below the burner. One burner on 2 CPUs: it takes one CPU for the whole run and
 outranks the sensor replay, motiond's receiver, telemetryd and the test shell. Two burners were not tried, since they would also have starved the test itself.
 
@@ -285,6 +315,8 @@ modelled deadman zero 80 / 97.5 / 103 ms; freeze riskd, zero speed 182 / 185 / 2
 it says nothing about an overload of both CPUs above these priorities.
 
 ## IPC work: baseline and keep/revert rule (2026-12-04, KVM)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 Rule, fixed before measuring any change: workload `approach` x20 (about 12000 control cycles, REARM on). "Median cycle time" = median over the 20 runs of each run's median motiond execution time;
 "max" = the worst motiond execution time in all 20 runs. A change is kept only if both are lower than for the last kept configuration, deadline misses stay 0, and the 14-case fault set (x3) gives
 the same final state per case with reaction times consistent with the baseline. Otherwise it is reverted and recorded. "Max" is a single extreme value in a VM and varies a lot between runs, so
@@ -353,6 +385,8 @@ motiond execution median 66 us, p99 431 us, max 4849 us. Not rerun on the final 
 telemetry only, which the flood stress cases load).
 
 ## Reruns on the final build (2026-12-04, KVM, REARM on)
+*Figures in this section were measured before the priority fix (builds older than 9cd0c37).*
+
 | set | captures / jobs lost | unexplained trips | summary |
 |---|---|---|---|
 | stress: burner prio 5, telemetry flood | 78 / 2 | 0 | `faults_20261204-123147` |
