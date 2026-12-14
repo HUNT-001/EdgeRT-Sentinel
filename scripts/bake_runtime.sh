@@ -3,13 +3,13 @@
 # Run in the Ubuntu VM after scripts/build_qnx.sh. Rebuilds the image; then boot with run_qemu.sh.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-IMG="${IMG:-$HOME/edgert-qnxvm}"
+IMG="${IMG:-${EDGERT_VM_DIR:-$HOME/edgert-qnxvm}}"   # the same directory qnx_autorun and run_qemu.sh boot
 BIN="$ROOT/qnx/build/qnx-x86_64"
 QNX_SDP="${QNX_SDP:-$HOME/qnx800}"
 
 BINS="rt_probe link_probe riskd ipc_test actuatord safetyd motiond sensor_replayd telemetryd opctl latch_test faultinj drive_sim loadgen kstop"
 for b in $BINS; do [[ -f "$BIN/$b" ]] || { echo "error: $BIN/$b missing; run scripts/build_qnx.sh"; exit 2; }; done
-[[ -d "$IMG" ]] || { echo "error: image dir $IMG not found (set IMG)"; exit 2; }
+mkdir -p "$IMG"   # first run: mkqnximage --build below creates the image in it
 [[ -n "${QNX_TARGET:-}" ]] || source "$QNX_SDP/qnxsdp-env.sh" >/dev/null
 
 STAGE="$IMG/edgert_stage"; rm -rf "$STAGE"; mkdir -p "$STAGE"
@@ -28,6 +28,7 @@ SNIP="$IMG/local/snippets/data_files.custom"; mkdir -p "$(dirname "$SNIP")"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_combo.sh=$ROOT/scripts/qnx_combo.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_repro.sh=$ROOT/scripts/qnx_repro.sh"
   echo "[uid=0 gid=0 perms=755] home/root/qnx_esp32case.sh=$ROOT/scripts/qnx_esp32case.sh"
+  echo "[uid=0 gid=0 perms=755] home/root/qnx_demo.sh=$ROOT/scripts/qnx_demo.sh"
   for c in "$STAGE"/*.csv; do echo "[uid=0 gid=0 perms=644] home/root/$(basename "$c")=$c"; done
 } > "$SNIP"
 echo "snippet:"; cat "$SNIP"

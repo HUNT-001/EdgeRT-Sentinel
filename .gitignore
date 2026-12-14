@@ -27,3 +27,13 @@ build_risk/
 accelerator/hls/build_sweep_*/
 __pycache__/
 .venv/
+# raw console logs and local tool output: not scrubbed, do not publish (kept results are *.log.gz and *.txt under docs/results)
+*.log
+accelerator/**/dfx_runtime.txt
+# keys and credentials
+.env
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+wpa_supplicant*.conf

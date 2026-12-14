@@ -174,7 +174,7 @@ def main():
     ap.add_argument("--ssh-arch", default="aarch64le", help="which qnx/build/qnx-ARCH to copy with --deploy")
     ap.add_argument("--deploy", action="store_true", help="--ssh: copy binaries, scripts and scenario CSVs to --ssh-dir first")
     ap.add_argument("--target-label", default="ssh", help="--ssh: name recorded in the results instead of kvm/tcg (letters and digits)")
-    ap.add_argument("--ssh-opt", action="append", default=[], help="--ssh: extra ssh/scp option, as for -o (repeatable), e.g. HostName=192.168.1.7")
+    ap.add_argument("--ssh-opt", action="append", default=[], help="--ssh: extra ssh/scp option, as for -o (repeatable), e.g. HostName=192.0.2.7")
     ap.add_argument("--target-desc", help="--ssh: how reports describe the target, e.g. the board model and the connection")
     ap.add_argument("--ssh-cmd", help="--ssh: command that opens the target shell (testing the driver with a local shell)")
     ap.add_argument("--reconnect-tries", type=int, default=5, help="--ssh: attempts to open the target shell (also after a job lost the connection) before giving up; waits --reconnect-wait, doubling, at most 60 s")

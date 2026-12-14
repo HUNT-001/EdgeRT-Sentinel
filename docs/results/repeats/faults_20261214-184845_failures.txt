@@ -8,5 +8,5 @@ lemetryd
 @@INFO target_clock=2026-12-14T08:03:58Z (guest clock, not verified)
 @@INFO scenario=hold_far.csv rt=1 fault=freeze telemetryd fault_at_s=8 observe_s=6 stress=none rearm=1
 @@STACKLOG-BEGIN
-Timeout, server 10.182.65.165 not responding.
+Timeout, server <private-ip> not responding.
 

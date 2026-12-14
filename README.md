@@ -60,7 +60,7 @@ synthesised and co-simulated, not run on a board). `ipc_host.cpp` replaces the Q
 | OS | QNX 8.0 |
 | Targets | QEMU x86_64 (TCG or KVM); Raspberry Pi 4 (aarch64le) |
 | Toolchain | QNX 8.0 SDP (`qnx800`, `q++`) |
-| Host | Linux or WSL, Python 3.10+, `g++` |
+| Host | Linux or WSL, Python 3.10+ with `venv`, `g++`, `make` (Ubuntu: `sudo apt install python3-venv g++ make`) |
 
 ### Host only: workbench and replay, no QNX needed (about 5 minutes)
 
@@ -77,19 +77,37 @@ edgert workbench                       # open http://127.0.0.1:8765 (localhost o
 3. **Evidence** tab: click a number to see the line in its source file.
 
 Checks (venv active): `PYTHONPATH=host python3 scripts/verify_evidence.py` (every quoted number against its source),
-`bash scripts/run_tests.sh` (about 2 min, off-target tests), `bash scripts/run_sanitizers.sh` (ASan/UBSan and fuzz).
+`bash scripts/run_tests.sh` (about 7 min, off-target tests), `bash scripts/run_sanitizers.sh` (ASan/UBSan and fuzz).
 Host runs are not real time; their numbers are not QNX numbers.
 
 ### QNX under QEMU
 
-SDP in `~/qnx800` (or `QNX_SDP`), image directory `~/edgert-qnxvm` (or `EDGERT_VM_DIR`), venv active. `mkqnximage`
-asks for `sudo` to set up the network bridge.
+Needs, besides the venv above:
+
+- the QNX SDP 8.0 in `~/qnx800` (or set `QNX_SDP`), with its licence activated;
+- QEMU set up as QNX's QEMU target guide describes. `mkqnximage` uses `sudo` to set up the network bridge on each boot
+  and the script asks for the password in your terminal;
+- KVM is used if `/dev/kvm` is writable, otherwise QEMU emulates (slower, with different timing). `--kvm` makes it required.
+
+The image is built in `~/edgert-qnxvm` (or `EDGERT_VM_DIR`), which the first `--build` creates. Run one QEMU at a time.
 
 ```bash
-mkdir -p ~/edgert-qnxvm
-bash scripts/qnx_autorun.sh --build approach crash wedge   # build, bake the image, boot, run, collect (add --kvm if available)
-bash scripts/qnx_autorun.sh --build faults                 # fault coverage
+bash scripts/qnx_autorun.sh --build approach crash wedge   # build, bake the image, boot, run, collect (about 3 min)
+bash scripts/qnx_autorun.sh --build faults                 # every fault case once (about 5 min with KVM)
 ```
+
+`faults` rewrites `docs/results/workbench/fault_coverage.json` with your run. To go back to the committed results:
+`git checkout docs/results && git clean -fd docs/results`.
+
+#### Terminal demo (for a screen recording)
+
+```bash
+python3 scripts/qnx_demo.py --build     # afterwards without --build; --fault freeze freezes motiond instead of killing it
+```
+
+It boots the image first, then waits for Enter. Start the recorder and press Enter: about 19 s follow, in which the stack
+drives at 1000 mm/s, `motiond` is killed, `safetyd` trips and the actuator goes to 0. The lines shown are the processes'
+own log lines; the milliseconds are from one run under QEMU.
 
 ### QNX on a Raspberry Pi 4
 

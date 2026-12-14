@@ -45,7 +45,7 @@ Save the three outputs under `docs/results/runtime/`.
 ## One-command QNX runs
 `bash scripts/qnx_autorun.sh approach crash wedge` boots the image, drives the console, runs the captures and imports the console log
 into `docs/results/{recordings,runtime}`. `soak` adds a 10-minute run plus a diagnostic summary of the target's telemetry file. `--build`
-rebuilds and re-bakes the image first. Needs the SDP env (`~/qnx800`), the VM dir (`~/edgert-qnxvm`) and the repo venv.
+rebuilds and re-bakes the image first. Needs the SDP (`~/qnx800`) and the repo venv; the VM dir (`~/edgert-qnxvm`, or `EDGERT_VM_DIR`) is created by the first `--build`.
 
 Logging note: on the QEMU target, write logs to RAM, not the emulated disk. `qnx_capture.sh` defaults to `LOGDIR=/dev/shmem/edgert`.
 A 10-minute run with logs on the QEMU disk (`qnx_autorun.sh soakdisk`) stalled the whole stack for up to 330 ms and tripped safetyd twice.
