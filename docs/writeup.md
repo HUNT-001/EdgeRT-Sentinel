@@ -270,7 +270,6 @@ estimates; nothing has run on an FPGA board.
 - `motiond`'s deadline-miss counter measures from the actual wake time, so "0 misses" holds only for runs that were not stalled.
 - The other load tests used CPU burners and a telemetry flood that left at least one CPU free or ran at low priority.
 - The Pi has 4 cores and the stress cases were chosen for the virtual machine's 2.
-- The HLS reports that `evidence.json` cites are not in git, so a clean clone lists those entries as not verified.
 
 ## Limits and next steps
 

@@ -1,6 +1,6 @@
 # Raspberry Pi bring-up
 
-**Status (2026-12-10): clean runs, 3-repeat fault sets and one 10-repeat fault set on a Raspberry Pi 4 (4 GB). The newest set has 10 samples per case; `drive_sim` is the only deadman.**
+**Status (2026-12-14): the newest fault set (10 runs per case) and three ESP32 board batches ran on a Raspberry Pi 4 (4 GB) on the fixed build; see [writeup.md](writeup.md). `drive_sim` is a software model and the board's output is not connected.**
 
 ## Results: Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH
 

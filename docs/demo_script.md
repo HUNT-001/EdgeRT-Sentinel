@@ -153,8 +153,7 @@ The source window opens at the highlighted `DRIVE` line (413). **Scroll to the t
 
 > "Code, logs and checks are in the repository."
 
-**Before recording:** confirm the CI run on screen is green and is for the commit being shown (CI was green on
-`40e9c24`, the commit that carries the n = 10 Pi figures; any later push, including this note, needs its own run, so film the run for the commit you show).
+**Before recording:** confirm the CI run on screen is green and is for the commit being shown.
 
 ---
 

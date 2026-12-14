@@ -7,7 +7,7 @@ name = "edgert"
 version = "0.1.0"
 description = "EdgeRT Workbench - host tooling for EdgeRT Sentinel"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 dependencies = ["typer>=0.12", "pyyaml>=6"]
 
 [project.optional-dependencies]

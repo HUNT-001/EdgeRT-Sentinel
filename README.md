@@ -1,55 +1,105 @@
 # EdgeRT Sentinel
 
-A multi-process robotic safety runtime for QNX 8.0, a fixed-point risk engine that also synthesises with Vitis HLS, and a
-host workbench for fault-injection experiments.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-> **Research prototype.** Not certified and not suitable for controlling a real robot. Every QNX result here was measured
-> under QEMU (x86_64): it shows software behaviour on QNX, not target-hardware timing. There are no hardware measurements.
+**A QNX 8.0 safety runtime that stops a robot when its own software fails, including the software meant to notice.**
 
-## What is in it
+A robot must stop when its own software fails. So one process watches another, and a second watches the watcher. But a
+watchdog is software too, scheduled by the same kernel on the same CPUs, and it can be blinded. The answer is a small
+external board that shares neither: when the keepalives stop, it drops the enable line, whatever the computer is doing.
 
-- **Runtime** (`qnx/runtime`): `motiond` (50 Hz control), `riskd` (risk engine), `actuatord` (the only place a speed is
-  applied), `safetyd` (independent heartbeat watchdog), `telemetryd` (no control role). Plus `sensor_replayd` (scenario
-  source), `drive_sim` (a software model of a hardware deadman) and the `opctl` / `faultinj` tools.
-- **Risk engine** (`accelerator/`): Python golden model, C++ core shared by `riskd` and HLS, HLS kernel. `riskd` runs it
-  on the CPU; the FPGA kernel has been synthesised and co-simulated, not run on a board.
-- **Targets**: QNX 8.0 under QEMU (TCG and KVM) and a Raspberry Pi 4 (measured over Wi-Fi SSH); an ESP32-S3 external
-  deadman (`hw/esp32_deadman`) whose output pin was not connected to anything.
-- **Workbench** (`host/`): live host processes with a simulated plant, replay of QNX recordings with a causal timeline of
-  injected faults, and an evidence viewer that checks each number against its source file.
+**Headline result** (Raspberry Pi 4, four busy loops at SCHED_FIFO priority 50 for 10 s, 10 runs per figure, median):
 
-## Quick start: see it in about 5 minutes (Linux or WSL, no QNX)
+| | Software supervisor (`safetyd`) | External ESP32 board |
+|---|---|---|
+| Before the priority fix | blinded: tripped 10,008 ms after the load started, that is, after it ended | tripped at 110.5 ms |
+| After the fix | stop applied at 86.5 ms (priority 50) and 87.5 ms (priority 56), worst 92 ms | stayed armed; software stopped first |
 
-Needs Python 3.10+ and `g++`. The first block takes about 2 minutes.
+The blinding was a bug of mine (a pulse lowered the watchdog thread to priority 10), and it is fixed. The board still
+matters: with the loops at priority 63 no software layer ran and only the board tripped (101 / 112 / 124 ms, min /
+median / max). The board's output pin was **not connected to anything**, and `drive_sim` is a software model of a
+deadman. Sources: [before](docs/results/esp32/esp32_20261210-232640_summary.txt),
+[after](docs/results/esp32/esp32_20261211-042619_summary.txt),
+[priority 63](docs/results/esp32/esp32_20261211-031613_summary.txt).
+
+<!-- HERO: put the image or GIF at docs/media/hero.gif, then replace the line below with: ![EdgeRT Sentinel](docs/media/hero.gif) -->
+*[Hero image or GIF to be added]*
+
+> **Research prototype.** Not certified and not suitable for controlling a real robot. No motor or actuator was ever
+> driven. Virtual-machine (QEMU/KVM) numbers show software behaviour, not target timing; Raspberry Pi 4 numbers were
+> measured over Wi-Fi SSH.
+
+## Where the QNX connection is
+
+Runs on QNX 8.0 (QEMU x86_64 and Raspberry Pi 4 aarch64):
+
+| What | Where |
+|---|---|
+| `motiond`: 50 Hz control and SAFE STOP latch (priority 50) | [qnx/runtime/src/motiond.cpp](qnx/runtime/src/motiond.cpp) |
+| `riskd`: risk engine (50) | [qnx/runtime/src/riskd.cpp](qnx/runtime/src/riskd.cpp), [accelerator/src/risk_core.cpp](accelerator/src/risk_core.cpp) |
+| `actuatord`: the only place a speed is applied; watches `safetyd` (61) | [qnx/runtime/src/actuatord.cpp](qnx/runtime/src/actuatord.cpp) |
+| `safetyd`: independent heartbeat watchdog (60) | [qnx/runtime/src/safetyd.cpp](qnx/runtime/src/safetyd.cpp) |
+| `drive_sim` (62), `telemetryd` (20), `sensor_replayd` (30) | [qnx/runtime/src](qnx/runtime/src) |
+| `name_attach`, channels, `MsgSend`, `MsgSendPulse`, `TimerTimeout` | [qnx/runtime/src/ipc_qnx.cpp](qnx/runtime/src/ipc_qnx.cpp), protocol in [edgert_protocol.h](qnx/common/include/edgert_protocol.h) |
+| SCHED_FIFO priorities | set in [ipc_qnx.cpp](qnx/runtime/src/ipc_qnx.cpp), assigned in [scripts/stack_run.sh](scripts/stack_run.sh) |
+| The fixed-priority channel fix (`_NTO_CHF_FIXED_PRIORITY`) | `server_open` in [ipc_qnx.cpp](qnx/runtime/src/ipc_qnx.cpp); [analysis](docs/proposal_priority_fix.md), [reproducer](qnx/repro/pulseprio.c), [check](scripts/qnx_priocheck.sh) |
+| Raspberry Pi 4 runs | [fault set summary](docs/results/repeats/faults_20261214-184845_summary.txt), [docs/rpi_bringup.md](docs/rpi_bringup.md) |
+| QEMU/KVM runs | [fault set summary](docs/results/repeats/faults_20261211-044646_summary.txt), [recordings](docs/results/recordings) |
+
+Not QNX: the workbench (`host/`), the ESP32-S3 firmware (`hw/esp32_deadman`) and the HLS kernel (`accelerator/`,
+synthesised and co-simulated, not run on a board). `ipc_host.cpp` replaces the QNX transport for host builds only.
+
+## What I built during the submission period
+
+**[PLACEHOLDER: submission period dates, and what existed before them.]**
+
+## Build and run
+
+| | |
+|---|---|
+| OS | QNX 8.0 |
+| Targets | QEMU x86_64 (TCG or KVM); Raspberry Pi 4 (aarch64le) |
+| Toolchain | QNX 8.0 SDP (`qnx800`, `q++`) |
+| Host | Linux or WSL, Python 3.10+, `g++` |
+
+### Host only: workbench and replay, no QNX needed (about 5 minutes)
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate && pip install -e "host[dev]"
-(cd qnx/runtime && make HOST=1)        # builds the five services for this machine
+(cd qnx/runtime && make HOST=1)        # builds the services for this machine
 edgert workbench                       # open http://127.0.0.1:8765 (localhost only)
 ```
 
-1. **Recorded replay** tab: pick `qnx_fault_kill_motiond_20261203-021216` (a recording from the QNX virtual machine).
-   The causal timeline shows the injected kill, the watchdog trip and the actuator going to zero.
+1. **Recorded replay** tab: pick `qnx_fault_kill_motiond_20261203-021216`, a recording from the QNX virtual machine
+   (older build). The causal timeline shows the injected kill, the watchdog trip and the actuator going to zero.
 2. **Interactive** tab: the real services on this machine with a simulated robot. Use **Guided demo**: inject a fault,
    watch the stop, remove the fault, press **Operator reset**. This is a host simulation, not a QNX run.
-3. **Evidence** tab: click a number to see the line in its source file; **Fault coverage** lists what was and was not tested.
+3. **Evidence** tab: click a number to see the line in its source file.
 
-Checks (separate terminal, venv active): `PYTHONPATH=host python3 scripts/verify_evidence.py` (about 10 s; 13 entries
-cite HLS reports that are not in git and are listed as not verified), `bash scripts/run_tests.sh` (about 2 min, all
-off-target tests), `bash scripts/run_sanitizers.sh` (ASan/UBSan and full-range fuzz).
-
+Checks (venv active): `PYTHONPATH=host python3 scripts/verify_evidence.py` (every quoted number against its source),
+`bash scripts/run_tests.sh` (about 2 min, off-target tests), `bash scripts/run_sanitizers.sh` (ASan/UBSan and fuzz).
 Host runs are not real time; their numbers are not QNX numbers.
 
-## Run it on QNX 8.0 under QEMU
+### QNX under QEMU
 
-Needs the QNX SDP (`~/qnx800`) and a QEMU image directory; see [docs/runtime_test.md](docs/runtime_test.md).
+SDP in `~/qnx800` (or `QNX_SDP`), image directory `~/edgert-qnxvm` (or `EDGERT_VM_DIR`), venv active. `mkqnximage`
+asks for `sudo` to set up the network bridge.
 
 ```bash
-bash scripts/qnx_autorun.sh --build approach crash wedge
-bash scripts/qnx_autorun.sh --build faults
+mkdir -p ~/edgert-qnxvm
+bash scripts/qnx_autorun.sh --build approach crash wedge   # build, bake the image, boot, run, collect (add --kvm if available)
+bash scripts/qnx_autorun.sh --build faults                 # fault coverage
 ```
 
-Captures land in `docs/results/{recordings,runtime}`.
+### QNX on a Raspberry Pi 4
+
+A booted QNX 8.0 image with SSH key login under the alias `edgert-pi` (or `PI_HOST`); see [docs/rpi_bringup.md](docs/rpi_bringup.md).
+
+```bash
+source ~/qnx800/qnxsdp-env.sh
+ARCH=aarch64le bash scripts/build_qnx.sh
+bash scripts/pi_run.sh --deploy approach
+```
 
 ## Documentation
 
@@ -65,5 +115,5 @@ Captures land in `docs/results/{recordings,runtime}`.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The QNX SDP, target images and AMD tools are not part of this repository. The final HLS reports are
-committed in `docs/results/hls/risk_v2/`; `accelerator/reports/` is regenerated output and is not versioned.
+Apache-2.0, see [LICENSE](LICENSE). The workbench page embeds the Inter font (SIL Open Font License 1.1). The QNX SDP,
+target images and AMD tools are not part of this repository.
