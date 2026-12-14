@@ -381,6 +381,10 @@ The kernel-shutdown column is not in the summaries; it is the count in the secti
 elsewhere in this document (for example "4 of 430", "2 of 70") are parts of these totals, not separate counts.
 
 ### QNX kernel shutdown on SIGSTOP (open, serious)
+
+**One unexplained Raspberry Pi reboot (2026-12-14, fixed build 9cd0c37).** In the n = 10 fault set, SSH stopped answering during a `freeze telemetryd` job (job 52 of 140) and the Pi's monotonic clock had restarted
+when the run went on (21.7 minutes since boot in job 51, 37 seconds in job 53). The capture ends before any output from the fault, so whether this was a kernel shutdown after the SIGSTOP or a power
+problem is not known. It was not rerun. ([failure text](results/repeats/faults_20261214-184845_failures.txt), [summary](results/repeats/faults_20261214-184845_summary.txt))
 Five kernel shutdowns so far (1 TCG, 4 KVM, none on the Pi; the fifth, `kernel_shutdown_20261204-192511.txt`, in a 14-case fault run after SIGSTOP of motiond), **all at the same instruction, `0xffff80000006c37e` in `nto_process`, each within the lines after the injector sent SIGSTOP** (to motiond, riskd,
 safetyd twice): `docs/results/repeats/kernel_shutdowns_to_20261204.txt`. Console logs show about 620 SIGSTOP and 610 SIGKILL injections; no shutdown followed a SIGKILL. Silent guest hangs have
 also occurred, mostly around SIGSTOP (once in a job before any injection). The same address under both TCG and KVM points at the QNX kernel or this system's use of it rather than at the

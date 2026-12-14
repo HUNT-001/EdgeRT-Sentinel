@@ -1,0 +1,9 @@
+job 52/140 fault:freeze:telemetryd: TimeoutError: timed out after 120s waiting for end of capture fault_freeze_telemetryd. Last console text:
+lemetryd
+@@EDGERT-CAPTURE-BEGIN name=fault_freeze_telemetryd run=20261214-080358
+@@INFO uname=QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le
+@@INFO target_clock=2026-12-14T08:03:58Z (guest clock, not verified)
+@@INFO scenario=hold_far.csv rt=1 fault=freeze telemetryd fault_at_s=8 observe_s=6 stress=none rearm=1
+@@STACKLOG-BEGIN
+Timeout, server 10.182.65.165 not responding.
+

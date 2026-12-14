@@ -1,0 +1,502 @@
+# run 20261214-224002 on Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH: jobs esp32:healthy esp32:freeze_actuatord esp32:kill_drive esp32:stack_stop. source: run_20261214-224002_console.log.gz
+# target: QNX qnxpi 8.0.0 2026/06/05-16:21:14EDT RaspberryPi4B aarch64le | CPU:AARCH64 Release:8.0.0  FreeMem:3454MB/4032MB BootTime:Dec 14 11:14:31 UTC 2026 | Processor1: 1091555459 Cortex-A72 1500MHz FPU | Processor2: 1091555459 Cortex-A72 1500MHz FPU | Processor3: 1091555459 Cortex-A72 1500MHz FPU | Processor4: 1091555459 Cortex-A72 1500MHz FPU
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114006
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1556949 gap_ms=110
+STATS proc=actuatord what=command n=528 period_us min=19906 mean=20000 max=20072 sd=7 jitter_max=94 exec_us mean=15 max=108 median=1 p99=96
+STATS proc=actuatord what=drive_refresh n=882 period_us min=9124 mean=24137 max=33977 sd=4555 jitter_max=15013 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=882 deadman_lapses=0
+drive_sim: keepalives sent=872 failed=0
+STATS proc=safetyd what=loop n=2016 period_us min=843 mean=10040 max=11028 sd=995 jitter_max=9197 exec_us mean=4 max=114 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=960 period_us min=19855 mean=20000 max=20209 sd=17 jitter_max=209 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=791 period_us min=20000 mean=25596 max=31007 sd=4914 jitter_max=5596 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=528 misses=0 late=0 max_late_us=312 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=960 period_us min=19965 mean=20000 max=20027 sd=3 jitter_max=35 exec_us mean=72 max=218 median=55 p99=151
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114032
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=1408 deadman_lapses=1
+drive_sim: keepalives sent=1419 failed=0
+STATS proc=safetyd what=loop n=3863 period_us min=6006 mean=10023 max=11030 sd=989 jitter_max=4017 exec_us mean=4 max=128 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=1883 period_us min=8945 mean=20000 max=30923 sd=358 jitter_max=11055 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=1514 period_us min=20000 mean=25584 max=31013 sd=4964 jitter_max=5584 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=390 max_exec_us=11083 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1883 period_us min=19972 mean=20000 max=20032 sd=4 jitter_max=32 exec_us mean=85 max=11084 median=48 p99=167
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114116
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1622383 gap_ms=101
+STATS proc=actuatord what=command n=482 period_us min=19964 mean=20000 max=20058 sd=5 jitter_max=58 exec_us mean=16 max=111 median=1 p99=89
+STATS proc=actuatord what=drive_refresh n=668 period_us min=19940 mean=24187 max=36004 sd=4576 jitter_max=11817 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1502 period_us min=5853 mean=10059 max=11092 sd=963 jitter_max=4206 exec_us mean=3 max=105 median=0 p99=24
+STATS proc=safetyd what=heartbeat_rx n=703 period_us min=19896 mean=20000 max=20210 sd=14 jitter_max=210 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=590 period_us min=20000 mean=25608 max=31004 sd=4881 jitter_max=5608 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=573 max_exec_us=228 riskd_err=0 act_err=0 frames_rx=482 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=703 period_us min=19967 mean=20000 max=20039 sd=3 jitter_max=39 exec_us mean=71 max=228 median=55 p99=145
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114137
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1648645 gap_ms=8030
+STATS proc=actuatord what=command n=850 period_us min=42 mean=20000 max=8022128 sd=275137 jitter_max=8002128 exec_us mean=10 max=102 median=1 p99=77
+STATS proc=actuatord what=drive_refresh n=733 period_us min=217 mean=35001 max=8021934 sd=295644 jitter_max=7986934 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=733 deadman_lapses=1
+drive_sim: keepalives sent=727 failed=0
+SAFETYD trip t_ms=1648646 gap_ms=8021 reason=6
+STATS proc=safetyd what=loop n=2049 period_us min=41 mean=12001 max=8021925 sd=177129 jitter_max=8009924 exec_us mean=3 max=106 median=0 p99=24
+STATS proc=safetyd what=heartbeat_rx n=1177 period_us min=41 mean=20000 max=8022170 sd=233738 jitter_max=8002170 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=652 period_us min=20000 mean=37745 max=8031005 sd=313801 jitter_max=7993260 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=850 misses=0 late=401 max_late_us=8002758 max_exec_us=216 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1177 period_us min=43 mean=20000 max=8022132 sd=233737 jitter_max=8002132 exec_us mean=61 max=216 median=49 p99=133
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114208
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1677829 gap_ms=107
+STATS proc=actuatord what=command n=527 period_us min=19950 mean=20000 max=20060 sd=5 jitter_max=60 exec_us mean=15 max=119 median=1 p99=82
+STATS proc=actuatord what=drive_refresh n=836 period_us min=10982 mean=24198 max=31002 sd=4528 jitter_max=13215 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=836 deadman_lapses=0
+drive_sim: keepalives sent=827 failed=0
+STATS proc=safetyd what=loop n=1909 period_us min=6012 mean=10047 max=11015 sd=965 jitter_max=4035 exec_us mean=3 max=116 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=906 period_us min=19889 mean=20000 max=20220 sd=17 jitter_max=220 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=750 period_us min=20000 mean=25583 max=31004 sd=4909 jitter_max=5583 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=117 max_exec_us=234 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=906 period_us min=19977 mean=20000 max=20023 sd=3 jitter_max=23 exec_us mean=73 max=235 median=56 p99=144
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114233
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=435 deadman_lapses=1
+drive_sim: keepalives sent=424 failed=0
+STATS proc=safetyd what=loop n=1434 period_us min=6947 mean=10063 max=11030 sd=979 jitter_max=3117 exec_us mean=3 max=102 median=0 p99=26
+STATS proc=safetyd what=heartbeat_rx n=668 period_us min=19879 mean=20016 max=30913 sd=423 jitter_max=10897 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=560 period_us min=20000 mean=25785 max=31005 sd=4849 jitter_max=5785 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=1009 max_exec_us=11056 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=669 period_us min=19942 mean=20000 max=20055 sd=5 jitter_max=58 exec_us mean=5009 max=11057 median=127 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114253
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1721141 gap_ms=104
+STATS proc=actuatord what=command n=482 period_us min=19942 mean=20000 max=20044 sd=6 jitter_max=58 exec_us mean=15 max=96 median=1 p99=83
+STATS proc=actuatord what=drive_refresh n=757 period_us min=11071 mean=24149 max=31005 sd=4524 jitter_max=13079 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1714 period_us min=3860 mean=10051 max=11014 sd=971 jitter_max=6191 exec_us mean=3 max=114 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=809 period_us min=19914 mean=20000 max=20197 sd=13 jitter_max=197 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=668 period_us min=20000 mean=25793 max=31012 sd=4874 jitter_max=5793 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=805 max_exec_us=208 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=809 period_us min=19983 mean=20000 max=20020 sd=3 jitter_max=20 exec_us mean=70 max=209 median=55 p99=152
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114316
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1748434 gap_ms=8037
+STATS proc=actuatord what=command n=850 period_us min=42 mean=20000 max=8029030 sd=275373 jitter_max=8009030 exec_us mean=9 max=104 median=1 p99=74
+STATS proc=actuatord what=drive_refresh n=778 period_us min=122 mean=34320 max=8028936 sd=287211 jitter_max=7994615 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=778 deadman_lapses=1
+drive_sim: keepalives sent=767 failed=0
+SAFETYD trip t_ms=1748435 gap_ms=8028 reason=6
+STATS proc=safetyd what=loop n=2154 period_us min=41 mean=11902 max=8028896 sd=172905 jitter_max=8016994 exec_us mean=3 max=120 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=1229 period_us min=41 mean=20000 max=8029062 sd=228928 jitter_max=8009062 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=695 period_us min=20000 mean=36923 max=8038005 sd=304195 jitter_max=8001081 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=850 misses=0 late=402 max_late_us=8009851 max_exec_us=210 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1229 period_us min=41 mean=20000 max=8029035 sd=228927 jitter_max=8009035 exec_us mean=59 max=211 median=47 p99=131
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114348
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1775512 gap_ms=106
+STATS proc=actuatord what=command n=527 period_us min=19965 mean=20000 max=20045 sd=4 jitter_max=45 exec_us mean=15 max=99 median=1 p99=80
+STATS proc=actuatord what=drive_refresh n=751 period_us min=7151 mean=24098 max=31007 sd=4584 jitter_max=16947 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=751 deadman_lapses=0
+drive_sim: keepalives sent=743 failed=0
+STATS proc=safetyd what=loop n=1697 period_us min=901 mean=10049 max=11012 sd=985 jitter_max=9148 exec_us mean=3 max=113 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=800 period_us min=19903 mean=20000 max=20203 sd=16 jitter_max=203 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=665 period_us min=20000 mean=25649 max=30995 sd=4887 jitter_max=5649 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=56 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=800 period_us min=19975 mean=20000 max=20040 sd=3 jitter_max=40 exec_us mean=73 max=218 median=56 p99=141
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114411
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=442 deadman_lapses=1
+drive_sim: keepalives sent=430 failed=0
+STATS proc=safetyd what=loop n=1433 period_us min=6000 mean=10064 max=11032 sd=975 jitter_max=4063 exec_us mean=2 max=85 median=0 p99=22
+STATS proc=safetyd what=heartbeat_rx n=668 period_us min=8935 mean=20000 max=30950 sd=603 jitter_max=11065 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=567 period_us min=20000 mean=25445 max=31016 sd=4886 jitter_max=5571 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=644 max_exec_us=11107 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=668 period_us min=19979 mean=20000 max=20020 sd=3 jitter_max=21 exec_us mean=84 max=11107 median=48 p99=144
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114431
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1817109 gap_ms=105
+STATS proc=actuatord what=command n=482 period_us min=19964 mean=20000 max=20059 sd=7 jitter_max=59 exec_us mean=15 max=80 median=1 p99=77
+STATS proc=actuatord what=drive_refresh n=676 period_us min=11083 mean=23888 max=31008 sd=4500 jitter_max=12805 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1502 period_us min=3848 mean=10057 max=11021 sd=974 jitter_max=6209 exec_us mean=3 max=94 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=703 period_us min=19924 mean=20000 max=20185 sd=13 jitter_max=185 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=588 period_us min=20000 mean=25710 max=31003 sd=4867 jitter_max=5710 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=729 max_exec_us=200 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=703 period_us min=19981 mean=20000 max=20025 sd=3 jitter_max=25 exec_us mean=70 max=201 median=55 p99=134
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114452
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1842287 gap_ms=8027
+STATS proc=actuatord what=command n=851 period_us min=41 mean=20000 max=8039001 sd=275554 jitter_max=8019001 exec_us mean=9 max=118 median=1 p99=76
+STATS proc=actuatord what=drive_refresh n=696 period_us min=127 mean=35317 max=8027972 sd=303649 jitter_max=7992655 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=696 deadman_lapses=1
+drive_sim: keepalives sent=678 failed=0
+SAFETYD trip t_ms=1842288 gap_ms=8038 reason=6
+STATS proc=safetyd what=loop n=1943 period_us min=40 mean=12108 max=8027997 sd=182039 jitter_max=8015888 exec_us mean=2 max=124 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=1124 period_us min=40 mean=20000 max=8039055 sd=239699 jitter_max=8019055 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=611 period_us min=20000 mean=38528 max=8027997 sd=324052 jitter_max=7989469 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=851 misses=0 late=402 max_late_us=8020042 max_exec_us=229 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1124 period_us min=40 mean=20000 max=8039030 sd=239698 jitter_max=8019030 exec_us mean=60 max=229 median=48 p99=139
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114521
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1872496 gap_ms=107
+STATS proc=actuatord what=command n=528 period_us min=19970 mean=20000 max=20038 sd=4 jitter_max=38 exec_us mean=15 max=113 median=1 p99=83
+STATS proc=actuatord what=drive_refresh n=874 period_us min=9100 mean=24323 max=31012 sd=4630 jitter_max=15223 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=874 deadman_lapses=0
+drive_sim: keepalives sent=876 failed=0
+STATS proc=safetyd what=loop n=2012 period_us min=5845 mean=10043 max=11018 sd=974 jitter_max=4199 exec_us mean=3 max=110 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=958 period_us min=19898 mean=20000 max=20219 sd=16 jitter_max=219 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=790 period_us min=20000 mean=25591 max=31008 sd=4914 jitter_max=5591 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=528 misses=0 late=0 max_late_us=303 max_exec_us=226 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=958 period_us min=19977 mean=20000 max=20022 sd=3 jitter_max=23 exec_us mean=71 max=227 median=54 p99=141
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114548
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=571 deadman_lapses=1
+drive_sim: keepalives sent=559 failed=0
+STATS proc=safetyd what=loop n=1750 period_us min=1939 mean=10049 max=11025 sd=1000 jitter_max=8109 exec_us mean=3 max=48 median=0 p99=25
+STATS proc=safetyd what=heartbeat_rx n=826 period_us min=19927 mean=20013 max=30974 sd=382 jitter_max=10961 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=693 period_us min=20000 mean=25394 max=31018 sd=4925 jitter_max=5623 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=217 max_exec_us=11064 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=827 period_us min=19930 mean=20000 max=20079 sd=5 jitter_max=79 exec_us mean=5012 max=11065 median=128 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114611
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1919986 gap_ms=106
+STATS proc=actuatord what=command n=482 period_us min=19973 mean=20000 max=20040 sd=5 jitter_max=40 exec_us mean=15 max=105 median=1 p99=81
+STATS proc=actuatord what=drive_refresh n=797 period_us min=11071 mean=24226 max=31004 sd=4491 jitter_max=13155 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1818 period_us min=5011 mean=10047 max=11045 sd=983 jitter_max=5036 exec_us mean=3 max=110 median=0 p99=24
+STATS proc=safetyd what=heartbeat_rx n=861 period_us min=19916 mean=20000 max=20207 sd=12 jitter_max=207 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=713 period_us min=20000 mean=25632 max=31022 sd=4902 jitter_max=5632 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=298 max_exec_us=214 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=861 period_us min=19986 mean=20000 max=20020 sd=2 jitter_max=20 exec_us mean=67 max=215 median=53 p99=139
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114635
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1946228 gap_ms=8041
+STATS proc=actuatord what=command n=850 period_us min=41 mean=20000 max=8033081 sd=275513 jitter_max=8013081 exec_us mean=9 max=111 median=1 p99=74
+STATS proc=actuatord what=drive_refresh n=735 period_us min=215 mean=34877 max=8041985 sd=295985 jitter_max=8007108 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=735 deadman_lapses=1
+drive_sim: keepalives sent=724 failed=0
+SAFETYD trip t_ms=1946229 gap_ms=8032 reason=6
+STATS proc=safetyd what=loop n=2048 period_us min=41 mean=12003 max=8022020 sd=177175 jitter_max=8010017 exec_us mean=3 max=106 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=1176 period_us min=41 mean=20000 max=8033127 sd=234157 jitter_max=8013127 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=653 period_us min=20000 mean=37655 max=8041956 sd=313992 jitter_max=8004301 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=850 misses=0 late=402 max_late_us=8013190 max_exec_us=217 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1176 period_us min=41 mean=20000 max=8033109 sd=234157 jitter_max=8013109 exec_us mean=60 max=218 median=48 p99=132
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114705
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=1971180 gap_ms=116
+STATS proc=actuatord what=command n=528 period_us min=19926 mean=20000 max=20089 sd=8 jitter_max=89 exec_us mean=15 max=220 median=1 p99=77
+STATS proc=actuatord what=drive_refresh n=672 period_us min=18156 mean=23807 max=31007 sd=4494 jitter_max=7201 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=672 deadman_lapses=0
+drive_sim: keepalives sent=662 failed=0
+STATS proc=safetyd what=loop n=1486 period_us min=838 mean=10055 max=11024 sd=991 jitter_max=9217 exec_us mean=4 max=96 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=695 period_us min=19757 mean=20000 max=20250 sd=22 jitter_max=250 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=591 period_us min=20000 mean=25307 max=31003 sd=4902 jitter_max=5696 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=528 misses=0 late=0 max_late_us=365 max_exec_us=346 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=695 period_us min=19977 mean=20000 max=20031 sd=4 jitter_max=31 exec_us mean=71 max=346 median=53 p99=141
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114726
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=401 deadman_lapses=1
+drive_sim: keepalives sent=385 failed=0
+STATS proc=safetyd what=loop n=1328 period_us min=6999 mean=10069 max=11022 sd=973 jitter_max=3071 exec_us mean=3 max=118 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=615 period_us min=19910 mean=20018 max=30966 sd=443 jitter_max=10948 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=533 period_us min=20000 mean=25116 max=31006 sd=4900 jitter_max=5889 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=996 max_exec_us=11060 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=616 period_us min=19978 mean=20000 max=20030 sd=3 jitter_max=30 exec_us mean=5009 max=11060 median=124 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114745
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2012362 gap_ms=104
+STATS proc=actuatord what=command n=482 period_us min=19956 mean=20000 max=20069 sd=8 jitter_max=69 exec_us mean=15 max=104 median=1 p99=79
+STATS proc=actuatord what=drive_refresh n=717 period_us min=9137 mean=24001 max=31009 sd=4553 jitter_max=14864 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1607 period_us min=907 mean=10052 max=11020 sd=992 jitter_max=9145 exec_us mean=3 max=99 median=0 p99=31
+STATS proc=safetyd what=heartbeat_rx n=755 period_us min=19907 mean=20000 max=20203 sd=15 jitter_max=203 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=631 period_us min=20000 mean=25606 max=31002 sd=4890 jitter_max=5606 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=872 max_exec_us=211 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=755 period_us min=19983 mean=20000 max=20019 sd=2 jitter_max=19 exec_us mean=69 max=211 median=53 p99=137
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114807
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2035449 gap_ms=8035
+STATS proc=actuatord what=command n=850 period_us min=41 mean=20000 max=8027007 sd=275304 jitter_max=8007007 exec_us mean=9 max=104 median=1 p99=75
+STATS proc=actuatord what=drive_refresh n=607 period_us min=130 mean=37036 max=8035992 sd=325505 jitter_max=7998956 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=607 deadman_lapses=1
+drive_sim: keepalives sent=598 failed=0
+SAFETYD trip t_ms=2035450 gap_ms=8026 reason=6
+STATS proc=safetyd what=loop n=1732 period_us min=41 mean=12364 max=8026899 sd=192792 jitter_max=8014535 exec_us mean=3 max=127 median=0 p99=26
+STATS proc=safetyd what=heartbeat_rx n=1018 period_us min=41 mean=20000 max=8027088 sd=251517 jitter_max=8007088 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=528 period_us min=20000 mean=40611 max=8035935 sd=348978 jitter_max=7995324 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=850 misses=0 late=402 max_late_us=8007509 max_exec_us=219 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1018 period_us min=41 mean=20000 max=8027038 sd=251516 jitter_max=8007038 exec_us mean=60 max=219 median=48 p99=133
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-114835
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2060441 gap_ms=103
+STATS proc=actuatord what=command n=528 period_us min=19965 mean=20000 max=20070 sd=5 jitter_max=70 exec_us mean=14 max=108 median=1 p99=77
+STATS proc=actuatord what=drive_refresh n=666 period_us min=7152 mean=24019 max=31008 sd=4671 jitter_max=16867 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=666 deadman_lapses=0
+drive_sim: keepalives sent=656 failed=0
+STATS proc=safetyd what=loop n=1486 period_us min=4878 mean=10057 max=11031 sd=974 jitter_max=5179 exec_us mean=3 max=98 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=695 period_us min=19884 mean=20000 max=20207 sd=19 jitter_max=207 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=591 period_us min=20000 mean=25313 max=31003 sd=4896 jitter_max=5690 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=528 misses=0 late=0 max_late_us=351 max_exec_us=222 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=695 period_us min=19983 mean=20000 max=20028 sd=3 jitter_max=28 exec_us mean=71 max=222 median=56 p99=143
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-114855
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=444 deadman_lapses=1
+drive_sim: keepalives sent=436 failed=0
+STATS proc=safetyd what=loop n=1433 period_us min=6011 mean=10063 max=11013 sd=965 jitter_max=4052 exec_us mean=2 max=91 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=668 period_us min=8979 mean=20000 max=30895 sd=601 jitter_max=11021 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=568 period_us min=20000 mean=25381 max=30995 sd=4888 jitter_max=5614 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=281 max_exec_us=11055 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=668 period_us min=19973 mean=20000 max=20031 sd=3 jitter_max=31 exec_us mean=87 max=11056 median=48 p99=144
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-114916
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2101665 gap_ms=104
+STATS proc=actuatord what=command n=482 period_us min=19958 mean=20000 max=20074 sd=8 jitter_max=74 exec_us mean=16 max=133 median=1 p99=82
+STATS proc=actuatord what=drive_refresh n=675 period_us min=7129 mean=23923 max=31006 sd=4544 jitter_max=16794 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1501 period_us min=5002 mean=10059 max=11024 sd=961 jitter_max=5057 exec_us mean=3 max=80 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=702 period_us min=19882 mean=20000 max=20183 sd=15 jitter_max=183 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=592 period_us min=20000 mean=25499 max=30994 sd=4890 jitter_max=5499 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=203 max_exec_us=234 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=702 period_us min=19975 mean=20000 max=20032 sd=3 jitter_max=32 exec_us mean=72 max=235 median=56 p99=146
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-114937
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2125821 gap_ms=8035
+STATS proc=actuatord what=command n=851 period_us min=43 mean=20000 max=8036005 sd=275451 jitter_max=8016005 exec_us mean=9 max=130 median=1 p99=78
+STATS proc=actuatord what=drive_refresh n=647 period_us min=105 mean=36342 max=8035932 sd=315261 jitter_max=7999590 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=647 deadman_lapses=1
+drive_sim: keepalives sent=637 failed=0
+SAFETYD trip t_ms=2125822 gap_ms=8035 reason=6
+STATS proc=safetyd what=loop n=1837 period_us min=41 mean=12230 max=8024992 sd=187152 jitter_max=8012763 exec_us mean=3 max=96 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=1071 period_us min=41 mean=20000 max=8036051 sd=245477 jitter_max=8016051 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=570 period_us min=20000 mean=39441 max=8035864 sd=335853 jitter_max=7996423 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=851 misses=0 late=402 max_late_us=8016158 max_exec_us=236 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1071 period_us min=42 mean=20000 max=8036030 sd=245477 jitter_max=8016030 exec_us mean=60 max=236 median=48 p99=144
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-115005
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2152912 gap_ms=105
+STATS proc=actuatord what=command n=527 period_us min=19939 mean=20000 max=20044 sd=5 jitter_max=61 exec_us mean=15 max=108 median=1 p99=81
+STATS proc=actuatord what=drive_refresh n=751 period_us min=9111 mean=24112 max=31006 sd=4630 jitter_max=15000 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=751 deadman_lapses=0
+drive_sim: keepalives sent=738 failed=0
+STATS proc=safetyd what=loop n=1697 period_us min=2904 mean=10051 max=11025 sd=972 jitter_max=7147 exec_us mean=3 max=109 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=800 period_us min=19914 mean=20000 max=20207 sd=16 jitter_max=207 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=667 period_us min=20000 mean=25590 max=30995 sd=4897 jitter_max=5590 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=938 max_exec_us=215 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=800 period_us min=19976 mean=20000 max=20032 sd=3 jitter_max=32 exec_us mean=72 max=216 median=54 p99=146
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-115028
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=438 deadman_lapses=1
+drive_sim: keepalives sent=425 failed=0
+STATS proc=safetyd what=loop n=1434 period_us min=1899 mean=10060 max=11045 sd=992 jitter_max=8161 exec_us mean=2 max=109 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=668 period_us min=19912 mean=20016 max=30959 sd=425 jitter_max=10943 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=569 period_us min=20000 mean=25357 max=31003 sd=4900 jitter_max=5646 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=449 misses=0 late=0 max_late_us=830 max_exec_us=11044 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=669 period_us min=19983 mean=20000 max=20019 sd=3 jitter_max=19 exec_us mean=4997 max=11045 median=129 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-115048
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2195277 gap_ms=103
+STATS proc=actuatord what=command n=482 period_us min=19948 mean=20000 max=20078 sd=8 jitter_max=78 exec_us mean=15 max=103 median=1 p99=80
+STATS proc=actuatord what=drive_refresh n=715 period_us min=10987 mean=24054 max=31007 sd=4561 jitter_max=13066 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1607 period_us min=2902 mean=10053 max=11044 sd=977 jitter_max=7151 exec_us mean=3 max=74 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=755 period_us min=19928 mean=20000 max=20202 sd=14 jitter_max=202 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=633 period_us min=20000 mean=25546 max=31002 sd=4892 jitter_max=5546 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=250 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=755 period_us min=19976 mean=20000 max=20026 sd=3 jitter_max=26 exec_us mean=70 max=219 median=54 p99=140
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-115110
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2222733 gap_ms=8025
+STATS proc=actuatord what=command n=851 period_us min=41 mean=20000 max=8037103 sd=275488 jitter_max=8017103 exec_us mean=9 max=105 median=1 p99=76
+STATS proc=actuatord what=drive_refresh n=774 period_us min=225 mean=34477 max=8025984 sd=287843 jitter_max=7991508 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=774 deadman_lapses=1
+drive_sim: keepalives sent=763 failed=0
+SAFETYD trip t_ms=2222734 gap_ms=8036 reason=6
+STATS proc=safetyd what=loop n=2153 period_us min=40 mean=11903 max=8026011 sd=172883 jitter_max=8014108 exec_us mean=3 max=118 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=1229 period_us min=40 mean=20000 max=8037154 sd=229159 jitter_max=8017154 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=695 period_us min=20000 mean=36905 max=8026011 sd=303740 jitter_max=7989106 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=851 misses=0 late=402 max_late_us=8018093 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1229 period_us min=41 mean=20000 max=8037128 sd=229159 jitter_max=8017128 exec_us mean=60 max=219 median=48 p99=133
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-115142
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2248786 gap_ms=113
+STATS proc=actuatord what=command n=527 period_us min=19945 mean=20000 max=20049 sd=5 jitter_max=55 exec_us mean=15 max=106 median=1 p99=80
+STATS proc=actuatord what=drive_refresh n=707 period_us min=7153 mean=24113 max=31008 sd=4652 jitter_max=16960 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=707 deadman_lapses=0
+drive_sim: keepalives sent=696 failed=0
+STATS proc=safetyd what=loop n=1591 period_us min=1885 mean=10053 max=11024 sd=976 jitter_max=8168 exec_us mean=3 max=108 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=747 period_us min=19908 mean=20000 max=20209 sd=16 jitter_max=209 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=622 period_us min=20000 mean=25741 max=31000 sd=4867 jitter_max=5741 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=940 max_exec_us=222 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=747 period_us min=19983 mean=20000 max=20023 sd=2 jitter_max=23 exec_us mean=73 max=222 median=57 p99=139
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-115204
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=482 deadman_lapses=1
+drive_sim: keepalives sent=471 failed=0
+STATS proc=safetyd what=loop n=1539 period_us min=948 mean=10054 max=11027 sd=1006 jitter_max=9106 exec_us mean=3 max=105 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=721 period_us min=19912 mean=20015 max=30904 sd=407 jitter_max=10889 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=607 period_us min=20000 mean=25515 max=31005 sd=4891 jitter_max=5515 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=820 max_exec_us=11051 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=721 period_us min=19978 mean=20000 max=20027 sd=4 jitter_max=27 exec_us mean=5008 max=11052 median=125 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-115225
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2291095 gap_ms=104
+STATS proc=actuatord what=command n=482 period_us min=19949 mean=20000 max=20076 sd=8 jitter_max=76 exec_us mean=15 max=105 median=1 p99=78
+STATS proc=actuatord what=drive_refresh n=675 period_us min=9139 mean=23907 max=31000 sd=4546 jitter_max=14767 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1501 period_us min=3899 mean=10057 max=11021 sd=982 jitter_max=6158 exec_us mean=3 max=127 median=0 p99=21
+STATS proc=safetyd what=heartbeat_rx n=702 period_us min=19885 mean=20000 max=20208 sd=16 jitter_max=208 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=590 period_us min=20000 mean=25606 max=31015 sd=4882 jitter_max=5606 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=62 max_exec_us=214 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=702 period_us min=19983 mean=20000 max=20020 sd=3 jitter_max=20 exec_us mean=68 max=215 median=53 p99=136
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-115246
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2316400 gap_ms=8023
+STATS proc=actuatord what=command n=851 period_us min=41 mean=20000 max=8034989 sd=275416 jitter_max=8014989 exec_us mean=9 max=98 median=1 p99=80
+STATS proc=actuatord what=drive_refresh n=690 period_us min=139 mean=35627 max=8023997 sd=304810 jitter_max=7988369 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=690 deadman_lapses=1
+drive_sim: keepalives sent=683 failed=0
+SAFETYD trip t_ms=2316401 gap_ms=8034 reason=6
+STATS proc=safetyd what=loop n=1943 period_us min=41 mean=12107 max=8024012 sd=181948 jitter_max=8011905 exec_us mean=3 max=141 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=1124 period_us min=41 mean=20000 max=8035067 sd=239580 jitter_max=8015067 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=613 period_us min=20000 mean=38402 max=8024012 sd=323365 jitter_max=7985610 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=851 misses=0 late=402 max_late_us=8015387 max_exec_us=197 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1124 period_us min=42 mean=20000 max=8035020 sd=239578 jitter_max=8015020 exec_us mean=60 max=197 median=48 p99=142
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-115316
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2342453 gap_ms=106
+STATS proc=actuatord what=command n=527 period_us min=19953 mean=20000 max=20050 sd=6 jitter_max=50 exec_us mean=14 max=106 median=1 p99=78
+STATS proc=actuatord what=drive_refresh n=713 period_us min=9102 mean=23894 max=30999 sd=4577 jitter_max=14792 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=713 deadman_lapses=0
+drive_sim: keepalives sent=704 failed=0
+STATS proc=safetyd what=loop n=1591 period_us min=2954 mean=10054 max=11068 sd=978 jitter_max=7100 exec_us mean=3 max=128 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=747 period_us min=19914 mean=20000 max=20207 sd=18 jitter_max=207 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=625 period_us min=20000 mean=25596 max=31006 sd=4886 jitter_max=5596 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=796 max_exec_us=214 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=747 period_us min=19973 mean=20000 max=20028 sd=3 jitter_max=28 exec_us mean=70 max=214 median=55 p99=141
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-115338
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=482 deadman_lapses=1
+drive_sim: keepalives sent=471 failed=0
+STATS proc=safetyd what=loop n=1539 period_us min=2951 mean=10056 max=11023 sd=987 jitter_max=7105 exec_us mean=3 max=103 median=0 p99=29
+STATS proc=safetyd what=heartbeat_rx n=721 period_us min=19925 mean=20015 max=30883 sd=406 jitter_max=10867 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=605 period_us min=20000 mean=25606 max=31005 sd=4877 jitter_max=5606 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=923 max_exec_us=11059 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=721 period_us min=19974 mean=20000 max=20020 sd=3 jitter_max=26 exec_us mean=5007 max=11060 median=127 p99=10000
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-115359
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2385963 gap_ms=105
+STATS proc=actuatord what=command n=482 period_us min=19949 mean=20000 max=20083 sd=8 jitter_max=83 exec_us mean=15 max=115 median=1 p99=89
+STATS proc=actuatord what=drive_refresh n=703 period_us min=10993 mean=24465 max=31015 sd=4624 jitter_max=13472 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1607 period_us min=4958 mean=10054 max=11051 sd=975 jitter_max=5097 exec_us mean=3 max=93 median=0 p99=32
+STATS proc=safetyd what=heartbeat_rx n=755 period_us min=19906 mean=20000 max=20206 sd=16 jitter_max=206 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=625 period_us min=20000 mean=25869 max=30995 sd=4851 jitter_max=5869 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=317 max_exec_us=213 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=755 period_us min=19973 mean=20000 max=20035 sd=4 jitter_max=35 exec_us mean=69 max=214 median=53 p99=151
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-115421
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2411195 gap_ms=8021
+STATS proc=actuatord what=command n=850 period_us min=41 mean=20000 max=8033224 sd=275517 jitter_max=8013224 exec_us mean=10 max=115 median=1 p99=79
+STATS proc=actuatord what=drive_refresh n=683 period_us min=371 mean=35983 max=8032890 sd=306701 jitter_max=7996907 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=683 deadman_lapses=1
+drive_sim: keepalives sent=680 failed=0
+SAFETYD trip t_ms=2411196 gap_ms=8032 reason=6
+STATS proc=safetyd what=loop n=1942 period_us min=40 mean=12112 max=8021998 sd=181949 jitter_max=8009886 exec_us mean=3 max=237 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=1123 period_us min=40 mean=20000 max=8033206 sd=239631 jitter_max=8013206 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=610 period_us min=20000 mean=38573 max=8021998 sd=324074 jitter_max=7983425 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=850 misses=0 late=402 max_late_us=8013538 max_exec_us=223 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1123 period_us min=42 mean=20000 max=8033254 sd=239633 jitter_max=8013254 exec_us mean=60 max=223 median=48 p99=147
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_healthy run=20261214-115450
+@@INFO scenario=approach_stop.csv rt=1 case=healthy espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2437296 gap_ms=115
+STATS proc=actuatord what=command n=527 period_us min=19966 mean=20000 max=20046 sd=4 jitter_max=46 exec_us mean=15 max=118 median=1 p99=90
+STATS proc=actuatord what=drive_refresh n=718 period_us min=9115 mean=23743 max=31001 sd=4506 jitter_max=14629 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=718 deadman_lapses=0
+drive_sim: keepalives sent=700 failed=0
+STATS proc=safetyd what=loop n=1591 period_us min=907 mean=10052 max=11026 sd=992 jitter_max=9145 exec_us mean=3 max=81 median=0 p99=23
+STATS proc=safetyd what=heartbeat_rx n=747 period_us min=19888 mean=20000 max=20220 sd=18 jitter_max=220 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=637 period_us min=20000 mean=25130 max=31022 sd=4920 jitter_max=5891 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=527 misses=0 late=0 max_late_us=261 max_exec_us=226 riskd_err=0 act_err=0 frames_rx=401 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=747 period_us min=19986 mean=20000 max=20016 sd=2 jitter_max=16 exec_us mean=72 max=226 median=55 p99=147
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=401 errors=0
+@@EDGERT-CAPTURE-BEGIN name=esp32_freeze_actuatord run=20261214-115512
+@@INFO scenario=hold_far.csv rt=1 case=freeze_actuatord espdev=/dev/ser1 rearm=1
+drive_sim: stopped refreshes=443 deadman_lapses=1
+drive_sim: keepalives sent=433 failed=0
+STATS proc=safetyd what=loop n=1433 period_us min=6916 mean=10063 max=11081 sd=969 jitter_max=3147 exec_us mean=3 max=166 median=0 p99=33
+STATS proc=safetyd what=heartbeat_rx n=668 period_us min=8982 mean=20000 max=30961 sd=602 jitter_max=11018 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=575 period_us min=20000 mean=25106 max=31003 sd=4908 jitter_max=5897 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=448 misses=0 late=0 max_late_us=1038 max_exec_us=11035 riskd_err=0 act_err=202 frames_rx=449 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=668 period_us min=19961 mean=20000 max=20033 sd=4 jitter_max=39 exec_us mean=83 max=11035 median=47 p99=143
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_kill_drive run=20261214-115533
+@@INFO scenario=hold_far.csv rt=1 case=kill_drive espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2479719 gap_ms=103
+STATS proc=actuatord what=command n=482 period_us min=19960 mean=20000 max=20046 sd=6 jitter_max=46 exec_us mean=15 max=103 median=1 p99=88
+STATS proc=actuatord what=drive_refresh n=714 period_us min=7149 mean=24087 max=31007 sd=4604 jitter_max=16938 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=loop n=1606 period_us min=6003 mean=10056 max=11026 sd=971 jitter_max=4053 exec_us mean=3 max=94 median=0 p99=24
+STATS proc=safetyd what=heartbeat_rx n=755 period_us min=19919 mean=20000 max=20205 sd=13 jitter_max=205 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=629 period_us min=20000 mean=25672 max=31021 sd=4884 jitter_max=5672 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=482 misses=0 late=0 max_late_us=448 max_exec_us=218 riskd_err=0 act_err=0 frames_rx=483 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=755 period_us min=19984 mean=20000 max=20019 sd=2 jitter_max=19 exec_us mean=69 max=219 median=54 p99=141
+THREADS proc=motiond at_start=6 at_exit=6
+@@EDGERT-CAPTURE-BEGIN name=esp32_stack_stop run=20261214-115555
+@@INFO scenario=hold_far.csv rt=1 case=stack_stop espdev=/dev/ser1 rearm=1
+ACT SUPERVISOR_LOST t_ms=2503966 gap_ms=8026
+STATS proc=actuatord what=command n=851 period_us min=40 mean=20000 max=8038010 sd=275519 jitter_max=8018010 exec_us mean=10 max=110 median=1 p99=83
+STATS proc=actuatord what=drive_refresh n=654 period_us min=140 mean=35979 max=8026975 sd=313225 jitter_max=7990996 exec_us mean=0 max=0 median=0 p99=0
+drive_sim: stopped refreshes=654 deadman_lapses=1
+drive_sim: keepalives sent=643 failed=0
+SAFETYD trip t_ms=2503967 gap_ms=8037 reason=6
+STATS proc=safetyd what=loop n=1837 period_us min=38 mean=12229 max=8026999 sd=187199 jitter_max=8014770 exec_us mean=2 max=91 median=0 p99=24
+STATS proc=safetyd what=heartbeat_rx n=1071 period_us min=38 mean=20000 max=8038083 sd=245539 jitter_max=8018083 exec_us mean=0 max=0 median=0 p99=0
+STATS proc=safetyd what=supervisor_tx n=574 period_us min=20000 mean=39180 max=8026999 sd=334315 jitter_max=7987819 exec_us mean=0 max=0 median=0 p99=0
+MOTION summary cycles=851 misses=0 late=402 max_late_us=8018240 max_exec_us=226 riskd_err=0 act_err=0 frames_rx=801 tele_dropped=0 tele_failed=0
+STATS proc=motiond what=cycle n=1071 period_us min=40 mean=20000 max=8038029 sd=245538 jitter_max=8018029 exec_us mean=60 max=227 median=48 p99=143
+THREADS proc=motiond at_start=6 at_exit=6
+sensor_replayd: done sent=801 errors=0
