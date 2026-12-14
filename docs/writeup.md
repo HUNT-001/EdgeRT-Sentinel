@@ -215,12 +215,12 @@ estimates; nothing has run on an FPGA board.
   set-1 false trip, the 87.9 ms keepalive gap and the reset on port close did not appear in set 2, and the cause of
   the differences is not established. `stack_stop` is not an OS freeze; no real freeze or kernel loss was tested on the
   Pi. The board itself failing is not covered.
-- **Unexplained safety trips.** **10 in 2,127 captures**, all in the fail-safe direction: TCG 8 of 630, KVM 2 of 1,273,
-  Pi 0 of 224. Basis: the `faults_*_summary.txt` headers (32 sets; excludes soaks, sensor sets, ESP32 runs and
+- **Unexplained safety trips.** **10 in 2,769 captures**, all in the fail-safe direction: TCG 8 of 630, KVM 2 of 1,776,
+  Pi 0 of 363. Basis: the `faults_*_summary.txt` headers (36 sets; excludes soaks, sensor sets, ESP32 runs and
   standalone reproducers; [totals](results/repeats/faults_totals.txt), `scripts/repeat_totals.py`). The TCG 8 are 4 of 430,
   2 of 80 and 2 of 70; the two KVM trips are 1 of 420 (final 30-pass set) and 1 of 60 (latch-fix regression), both a
   freeze-`motiond` run that tripped before its injection. A stall of the whole guest is suspected, not proven.
-- **QNX kernel shutdown on SIGSTOP (open, serious).** Five kernel shutdowns so far (1 TCG, 4 KVM, none on the Pi), all at the same
+- **QNX kernel shutdown on SIGSTOP (open, serious).** Six kernel shutdowns so far (1 TCG, 5 KVM, none on the Pi), all at the same
   instruction in `nto_process`, each right after the injector sent SIGSTOP, which is how the freeze faults are made. A
   standalone program with no EdgeRT code did not reproduce it in 120,000 SIGSTOP cycles. No cause found. Silent guest
   hangs have also cost jobs, mostly around SIGSTOP. None occurred in the 30 freeze captures on the Pi or the 420 KVM
@@ -247,7 +247,7 @@ estimates; nothing has run on an FPGA board.
 | `drive_sim` is a software model | The "output goes to zero" lines are a process, not a motor driver; it would not catch a loop that keeps pulsing while wedged. | Wire a real relay or drive and repeat the actuator-fault cases. |
 | No real actuator | Nothing physical was ever moved or stopped. | Run against one real actuator on a bench, current-limited. |
 | Replayed sensors | The risk engine saw recorded distance files, not a live sensor, and no real plant dynamics. | Feed one live range sensor and compare the response with the replay. |
-| Unexplained kernel shutdowns | 5 QNX guest kernel shutdowns (1 TCG, 4 KVM, none on the Pi) right after SIGSTOP, same instruction; cause not found; a standalone reproducer did not reproduce them. Separately, the Pi rebooted once during a freeze job on 2026-12-14, cause unknown. | Collect a kernel dump and report it to QNX; until then treat freeze tests as able to lose the guest. |
+| Unexplained kernel shutdowns | 6 QNX guest kernel shutdowns (1 TCG, 5 KVM, none on the Pi) right after SIGSTOP, same instruction; cause not found; a standalone reproducer did not reproduce them. | Collect a kernel dump and report it to QNX; until then treat freeze tests as able to lose the guest. |
 | One stuck process | On the Pi, one stopped process in a standalone program ignored SIGKILL (1 of 7 variant runs). | Capture kernel state when it recurs; check with QNX whether it is expected. |
 | No learned AI component | The risk engine is a fixed physics model with hand-set thresholds; nothing adapts to data, and it cannot recognise objects or classify anything. | Any learned planner or perception would sit above this layer as an untrusted source (see Future work); none is built. |
 | Load at priority 62-63 on all cores | No software layer runs; only the unconnected ESP32 board tripped (10 of 10 at priority 63, 101 / 112 / 124 ms). Priorities 60-61 unmeasured. | Wire the board's output to the drive enable. |

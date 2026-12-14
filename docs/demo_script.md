@@ -137,11 +137,11 @@ The source window opens at the highlighted `DRIVE` line (413). **Scroll to the t
 
 ### 3:30 - 3:45 Limits  [EDITOR]
 
-**Screen:** bullets: mostly a virtual machine, Pi n = 10 per fault over Wi-Fi; 10 unexplained trips in 2,127 runs;
-5 kernel shutdowns, VM only; deadman is a software model; board drives nothing; prototype, not certified.
+**Screen:** bullets: mostly a virtual machine, Pi n = 10 per fault over Wi-Fi; 10 unexplained trips in 2,769 runs;
+6 kernel shutdowns, VM only; deadman is a software model; board drives nothing; prototype, not certified.
 
-> "Limits. Mostly a virtual machine; the Pi has ten runs per fault. Ten trips in 2,127 runs are unexplained, the kernel
-> shut down five times, the deadman is software, the board drives nothing."
+> "Limits. Mostly a virtual machine; the Pi has ten runs per fault. Ten trips in 2,769 runs are unexplained, the kernel
+> shut down six times, the deadman is software, the board drives nothing."
 
 ### 3:45 - 4:00 Repository and CI  [YOU FILM: screen recording]
 

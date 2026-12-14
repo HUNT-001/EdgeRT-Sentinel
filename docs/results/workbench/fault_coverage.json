@@ -7226,7 +7226,7 @@
    "fault_freeze_telemetryd": {
     "n": 9,
     "runs_with_problems": 0,
-    "guest_failures": 1,
+    "guest_failures": 0,
     "unexpected_trips": 0,
     "misses": {
      "n": 9,
@@ -7460,7 +7460,9 @@
     },
     "final_states": {
      "": 9
-    }
+    },
+    "lost_to_power_outage": 1,
+    "note": "n = 9: one job lost to a utility power cut (confirmed by the maintainer)"
    },
    "sensor_stale": {
     "n": 10,

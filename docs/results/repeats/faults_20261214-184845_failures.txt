@@ -1,3 +1,6 @@
+# correction: job 52/140 (fault:freeze:telemetryd) was lost to a utility power cut at the maintainer's site (confirmed by the maintainer), so that case has n = 9. It is not a kernel shutdown and not an unexplained reboot; the 'guest_failure' mark on that case refers to this.
+# raw failure text as recorded by the runner follows
+
 job 52/140 fault:freeze:telemetryd: TimeoutError: timed out after 120s waiting for end of capture fault_freeze_telemetryd. Last console text:
 lemetryd
 @@EDGERT-CAPTURE-BEGIN name=fault_freeze_telemetryd run=20261214-080358

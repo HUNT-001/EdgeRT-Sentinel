@@ -1,4 +1,5 @@
-# QNX repeated fault run 20261214-184845: 139 complete captures, 1 jobs lost to a guest hang or kernel shutdown. Times in ms after the injection; Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH, target clock. source: faults_20261214-184845.csv
+# QNX repeated fault run 20261214-184845: 139 complete captures, 1 jobs lost to a power outage (not a guest hang or kernel shutdown). Times in ms after the injection; Raspberry Pi 4 (4 GB), measured over Wi-Fi SSH, target clock. source: faults_20261214-184845.csv
+# correction: job 52/140 (fault:freeze:telemetryd) was lost to a utility power cut at the maintainer's site (confirmed by the maintainer), so that case has n = 9. It is not a kernel shutdown and not an unexplained reboot; the 'guest_failure' mark on that case refers to this.
 # note: main 9cd0c37: fixed-priority channels, actuatord 61, drive_sim 62
 fault_kill_motiond: n=10 | watchdog_trip_ms n=10 min=56 median=56 max=57 | zero_speed_ms n=10 min=56 median=56 max=57 | drive_zero_ms n=10 min=56 median=56 max=57 | final=none:10
 fault_freeze_motiond: n=10 | watchdog_trip_ms n=10 min=52 median=57 max=58 | zero_speed_ms n=10 min=52 median=57 max=58 | drive_zero_ms n=10 min=52 median=57 max=58 | final=none:10

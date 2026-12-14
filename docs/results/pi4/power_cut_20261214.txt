@@ -1,0 +1,47 @@
+# Raspberry Pi 4 (4 GB), Wi-Fi SSH: utility power cut during the n = 10 fault set of 2026-12-14 (confirmed by the maintainer)
+# Lost: job 52/140, fault:freeze:telemetryd (n = 9 for that case). Not a kernel shutdown; the Pi kernel-shutdown count stays 0.
+
+Boots, from the Pi's own reports (UTC; its clock is not independently verified):
+  07:41:57  boot time when the fault set started
+  08:04:31  boot after the power cut; monotonic clock 21.7 min since boot in job 51, 37 s in job 53
+  11:14:31  a further boot, after the fault set had ended and before the board runs started (cause not recorded)
+
+Runs after the power cut, each on a console log with every capture complete:
+  fault set jobs 53-140:      88 captures, 0 file-system error messages
+  board runs, no load:        40 captures, 0 file-system error messages
+  board runs, priority 5:     40 captures, 0 file-system error messages
+  board runs, priority 50/56: 20 captures, 0 file-system error messages
+(searched for: I/O error, input/output error, read-only file system, corrupt, bad file system, no space left)
+System log (sudo slog2info, 2508 lines, the boot of 11:14:31 only): no line matching qnx6, corrupt, i/o error, read-only, chkfs, dirty, unclean.
+No file-system check (chkqnx6fs) was run.
+
+Build: SHA-256 of the 26 binaries and case scripts in /data/home/qnxuser/edgert, compared after all runs with the local build of 9cd0c37: 26 of 26 equal, none missing.
+(safetyd, motiond and qnx_esp32case.sh were also compared before the board runs, after the further boot: equal.) Nothing was redeployed after the first boot.
+
+SHA-256 of the local build and scripts:
+6d91e8c849246b40a71469607a6b95928c0c2ba84a36a553353480a2e4a161a2 actuatord
+7c93ba25800c30d1be683935999153a9f6266c00eff2762245325de5dcdf4097 drive_sim
+cce2d48ae43916e6218c1f99709fa73fb1d2f8d2017581f230fc55bbbee04c42 esp_link_test
+2f380d1e5b8d4f62792362585d851747bb37cf6b62fd2f44c21a351e7f9ce677 faultinj
+d246a2a1f32c1a88dc2e1eebd7a299fe7920cbc3db797a71c10d1117c0704cc2 ipc_test
+6465bd1c47f9c330e2e10df1514ed783c2edb2dae40b9c8e085256cb7611850c kstop
+0a288e94c28bbf3c48cc43a0834a8714ec9955c1b7c4dd392b30dc51bbe74528 latch_test
+fc0b3a019c9f4d3f446e06ac260bccb64c33db0b58f1a86a93dac417ed2da6b7 link_probe
+e62d01d3c7605b4208f21764e5b25e2f2a34e67d7b91f301079b4b42c80751b5 loadgen
+963ae3625ac58279b2d9561c898c0e468ae0b9c91a52004dd133a0147cbd3e7a motiond
+c38acea547027917f24988f19b9dd3e66d727c477d28728b057b6b8df8d40790 opctl
+95c7def19748efeba22ec708a53bc5e7333f0c329428e0f01d260177412bfa91 riskcfg
+514f5fed0d7288e3eb764e4722afd861948968929fe8ca998355839c7d9c72ba riskd
+77574d3895bda817d4d4376ac1358459b3c3520e15f9520158e2b04778e0a707 rt_probe
+1b675838f07459c8150808e793cf6ad76e58ce942aa0ed9b55e1a13ee202407a safetyd
+fe8073eb2f115f4e37ecbe972da2580075a33bfc25a79c806ef0b580df930654 sensor_replayd
+e95b6e686a05534137617dd68c4de97b2630d81f0fb98902fc9849c2abb1dc06 telemetryd
+d2dfdf42e67e93cba574e906acc99c2d57a05976b5def5146f6c4d5000649b2a timedcall_test
+46f7259ce5df9a500cb6a6cafb62f35549d59880f0b19d77bf64d4a04938c0a4 stack_run.sh
+19ce46df0c39513275d5082008d5041704b680b0e677caf53f573442fc24c833 qnx_esp32case.sh
+bfc91fe8046b5b1acd54e8d318eeba21110e2b203d56285192e72d10cb57c68b qnx_faultcase.sh
+1e2fcde7b0406318953586e39c6ba5df0c86d8befc53a4e6ed01a02119531f5e qnx_latchcase.sh
+8d60697de6015065b979b9f89983cc6d8c058b2e4b165931c192612fb7cd7af7 qnx_resetcase.sh
+623235ed81a93e2754a0397c4a5ab9698e021e7979f68af9e3a640b67efc7378 qnx_capture.sh
+53b1901109c6a917061ef97da3ee02ac2cb4dcbd39b8aff49d0bad978a8f072c qnx_combo.sh
+785342b71d1821b9d87b662efb3d7f537800aa1b59306ebfc4866edc6f53a2b0 qnx_repro.sh
