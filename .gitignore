@@ -37,3 +37,7 @@ accelerator/**/dfx_runtime.txt
 id_rsa*
 id_ed25519*
 wpa_supplicant*.conf
+
+# local working notes (kept on disk, not published)
+/CLAUDE.md
+/TASKS.md

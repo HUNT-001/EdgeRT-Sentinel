@@ -84,3 +84,34 @@ def test_no_tracked_file_holds_a_private_address_or_key():
         text = data.decode(errors="replace")
         bad += [f"{name}: {m.group(0)[:40]}" for rx in (PRIVATE_IP, key) for m in rx.finditer(text)]
     assert not bad, bad[:20]
+
+
+def test_readme_headline_numbers_come_from_the_evidence_file():
+    """Every figure in the README headline must equal an entry in evidence.json (which the verifier checks against its source file)."""
+    import json
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    readme = open(os.path.join(root, "README.md"), encoding="utf-8").read()
+    ev = json.load(open(os.path.join(root, "docs", "results", "evidence.json"), encoding="utf-8"))
+    vals = {}
+    def walk(o):
+        if isinstance(o, dict):
+            if "source" in o and "match" in o:
+                vals[o["label"]] = [x.strip() for x in str(o["value"]).split("/")]
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(ev)
+    need = {
+        "ESP32 on the Pi UART, 4 busy loops at priority 50: load start to board trip (min / median / max)": [1],
+        "ESP32 on the Pi UART, 4 busy loops at priority 50: safetyd's own trip, after load start (min / median / max)": [1],
+        "Pi 4: 4 busy loops at priority 50: safetyd trip after load start, fixed-priority build (min / median / max)": [1],
+        "Pi 4: 4 busy loops at priority 56: safetyd trip after load start, fixed-priority build (min / median / max)": [1, 2],
+        "Pi 4: 4 busy loops at priority 63: external board trip after load start; no software stop during the load (min / median / max)": [0, 1, 2],
+    }
+    for label, idx in need.items():
+        for i in idx:
+            v = vals[label][i]
+            shown = f"{int(v):,}" if v.isdigit() and int(v) >= 1000 else v
+            assert shown in readme, (label, shown)

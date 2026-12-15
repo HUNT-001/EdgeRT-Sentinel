@@ -2,31 +2,38 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**A QNX 8.0 safety runtime that stops a robot when its own software fails, including the software meant to notice.**
+A robot must stop when its own software fails, including the software meant to notice the failure.
 
-A robot must stop when its own software fails. So one process watches another, and a second watches the watcher. But a
-watchdog is software too, scheduled by the same kernel on the same CPUs, and it can be blinded. The answer is a small
-external board that shares neither: when the keepalives stop, it drops the enable line, whatever the computer is doing.
+Picture a warehouse cart, or a medical cart in a corridor, whose control software hangs while it is moving. It must
+brake, and the supervisor that notices the hang must not hang with it. (An illustration, not a claim about any standard or product.)
 
-**Headline result** (Raspberry Pi 4, four busy loops at SCHED_FIFO priority 50 for 10 s, 10 runs per figure, median):
+**What the load test found.** On a Raspberry Pi 4, four busy loops at SCHED_FIFO priority 50 for 10 s blinded the
+software watchdog: `safetyd` tripped 10,008 ms after the load started, that is, after the load had ended (median of 10 runs). Only the
+external ESP32 board tripped, at 110.5 ms. The cause was my bug: a `SIGEV_PULSE_PRIO_INHERIT` pulse lowered the
+watchdog thread to priority 10, below the load. After I switched the channels to fixed priority
+(`_NTO_CHF_FIXED_PRIORITY`), the software stop arrives in about 87 ms: 86.5 ms with the load at priority 50 and
+87.5 ms at priority 56 (10 runs each, worst 92 ms). The board is still needed: with the loops at priority 63 no
+software layer ran and only the board tripped (101 / 112 / 124 ms, min / median / max). Sources:
+[before](docs/results/esp32/esp32_20261210-232640_summary.txt), [after](docs/results/esp32/esp32_20261211-042619_summary.txt), [priority 63](docs/results/esp32/esp32_20261211-031613_summary.txt).
 
-| | Software supervisor (`safetyd`) | External ESP32 board |
-|---|---|---|
-| Before the priority fix | blinded: tripped 10,008 ms after the load started, that is, after it ended | tripped at 110.5 ms |
-| After the fix | stop applied at 86.5 ms (priority 50) and 87.5 ms (priority 56), worst 92 ms | stayed armed; software stopped first |
-
-The blinding was a bug of mine (a pulse lowered the watchdog thread to priority 10), and it is fixed. The board still
-matters: with the loops at priority 63 no software layer ran and only the board tripped (101 / 112 / 124 ms, min /
-median / max). The board's output pin was **not connected to anything**, and `drive_sim` is a software model of a
-deadman. Sources: [before](docs/results/esp32/esp32_20261210-232640_summary.txt),
-[after](docs/results/esp32/esp32_20261211-042619_summary.txt),
-[priority 63](docs/results/esp32/esp32_20261211-031613_summary.txt).
+> **Limits, up front.** The ESP32 board's output pin was **not connected to anything**. `drive_sim` is a software model
+> of a deadman, not a motor driver. Nothing physical was ever driven or stopped. Not certified, not suitable for a real
+> robot. Virtual-machine (QEMU/KVM) numbers show software behaviour, not target timing; Raspberry Pi 4 numbers were
+> measured over Wi-Fi SSH.
 
 ![Terminal recording on QNX 8.0: motiond is killed, the safetyd watchdog trips and the drive output goes to 0](docs/media/hero.gif)
 
-> **Research prototype.** Not certified and not suitable for controlling a real robot. No motor or actuator was ever
-> driven. Virtual-machine (QEMU/KVM) numbers show software behaviour, not target timing; Raspberry Pi 4 numbers were
-> measured over Wi-Fi SSH.
+## Why QNX
+
+The design leans on what the QNX 8.0 microkernel provides, and the load test was a test of exactly these features:
+
+- **Process isolation.** Each service is its own process; a crash or kill of one leaves the others running and the fault is observable from outside.
+- **Priority scheduling.** SCHED_FIFO fixed priorities decide who runs under load (`safetyd` 60, `actuatord` 61, `drive_sim` 62, `motiond` and `riskd` 50).
+- **Message-passing IPC with priority inheritance.** A server runs at its caller's priority. That is what the bug above turned on: inherited priority from pulses pulled a thread down, and fixed-priority channels stopped it.
+- **Pulses and timers.** Heartbeats and supervision are pulses with no reply; a missing pulse becomes a stop. `TimerTimeout` bounds the blocking calls in the IPC layer.
+- **`name_attach` channels.** Services find each other by name,.
+
+I did not build or measure a Linux version, so this is not a comparison with Linux.
 
 ## Where the QNX connection is
 
