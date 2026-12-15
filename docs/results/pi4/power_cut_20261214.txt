@@ -1,10 +1,11 @@
 # Raspberry Pi 4 (4 GB), Wi-Fi SSH: utility power cut during the n = 10 fault set of 2026-12-14 (confirmed by the maintainer)
 # Lost: job 52/140, fault:freeze:telemetryd (n = 9 for that case). Not a kernel shutdown; the Pi kernel-shutdown count stays 0.
+# Both reboots below (08:04:31 and 11:14:31 UTC) were utility power cuts at the maintainer's site, reported by the maintainer (the operator); neither was a kernel shutdown.
 
 Boots, from the Pi's own reports (UTC; its clock is not independently verified):
   07:41:57  boot time when the fault set started
-  08:04:31  boot after the power cut; monotonic clock 21.7 min since boot in job 51, 37 s in job 53
-  11:14:31  a further boot, after the fault set had ended and before the board runs started (cause not recorded)
+  08:04:31  boot after the first power cut (during the fault set); monotonic clock 21.7 min since boot in job 51, 37 s in job 53
+  11:14:31  boot after a second power cut (about 16:44 IST), after the fault set had ended and before the board runs started; no job was running, so none was lost (cause reported by the maintainer, the operator)
 
 Runs after the power cut, each on a console log with every capture complete:
   fault set jobs 53-140:      88 captures, 0 file-system error messages
