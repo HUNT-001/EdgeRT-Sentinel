@@ -35,6 +35,14 @@ The design leans on what the QNX 8.0 microkernel provides, and the load test was
 
 I did not build or measure a Linux version, so this is not a comparison with Linux.
 
+## Architecture at a glance
+
+![Five QNX processes, an independent watchdog, a software deadman and an external ESP32 board](docs/media/architecture.gif)
+
+The external ESP32-S3 deadman on the Pi's UART: green is armed, red is tripped and latched after 100 ms with no keepalive.
+
+![ESP32-S3 deadman going from armed to tripped](docs/media/esp32_deadman.gif)
+
 ## Where the QNX connection is
 
 Runs on QNX 8.0 (QEMU x86_64 and Raspberry Pi 4 aarch64):
