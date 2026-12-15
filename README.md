@@ -22,8 +22,7 @@ deadman. Sources: [before](docs/results/esp32/esp32_20261210-232640_summary.txt)
 [after](docs/results/esp32/esp32_20261211-042619_summary.txt),
 [priority 63](docs/results/esp32/esp32_20261211-031613_summary.txt).
 
-<!-- HERO: put the image or GIF at docs/media/hero.gif, then replace the line below with: ![EdgeRT Sentinel](docs/media/hero.gif) -->
-*[Hero image or GIF to be added]*
+![Terminal recording on QNX 8.0: motiond is killed, the safetyd watchdog trips and the drive output goes to 0](docs/media/hero.gif)
 
 > **Research prototype.** Not certified and not suitable for controlling a real robot. No motor or actuator was ever
 > driven. Virtual-machine (QEMU/KVM) numbers show software behaviour, not target timing; Raspberry Pi 4 numbers were
