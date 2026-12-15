@@ -50,7 +50,15 @@ synthesised and co-simulated, not run on a board). `ipc_host.cpp` replaces the Q
 
 ## What I built during the submission period
 
-**[PLACEHOLDER: submission period dates, and what existed before them.]**
+Submission period: Nov 8 to Dec 15 2026. Nothing in this repository existed before Nov 8; everything was built during
+the period (the first commit is dated Nov 10). Built:
+
+- the QNX 8.0 runtime: `safetyd`, `motiond`, `actuatord`, `riskd`, `telemetryd`
+- the RACE risk engine
+- the host workbench
+- the ESP32 external deadman
+- the Pi 4 and QEMU test sets
+- the priority-inheritance bug found by the load test, and its fix
 
 ## Build and run
 

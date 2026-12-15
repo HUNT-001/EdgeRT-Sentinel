@@ -285,6 +285,7 @@ estimates; nothing has run on an FPGA board.
 | Deadline-miss counter | Counts from the actual wake time, so a stalled run can report 0 misses. | Count a release later than one period as a miss. |
 | No Linux baseline | No comparison with a Linux (for example PREEMPT_RT) build of the same stack. | Build the stack on Linux and run the same fault set. |
 | Pi results over Wi-Fi SSH, n = 10 | Pi fault figures are a small sample and the link is not a deterministic console. | Run n = 30 per case with a wired or serial console. |
+| Pi timings taken over Wi-Fi | The host-to-Pi link was Wi-Fi; the Wi-Fi driver's interrupts may add jitter to the Pi timings (not measured separately). | Repeat with a wired or serial console. |
 | ESP32 output pin not connected | The board decides to trip (10 of 10 in the runs), but its enable output drove nothing. | Connect the pin to a relay or the drive enable and measure the real stop. |
 
 ## Future work
